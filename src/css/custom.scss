@@ -1363,7 +1363,7 @@ details > .addon-param:first-of-type {
   content: '';
 }
 
-// An addon's pages line up under its name, not under its logo.
+// An addon's pages sit one step in from its name, not from its logo.
 .menu .addon-sidebar-logo > .menu__list {
-  padding-left: 1.6rem;
+  padding-left: calc(1.6rem + var(--ifm-menu-link-padding-horizontal));
 }

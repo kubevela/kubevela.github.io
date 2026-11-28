@@ -19,6 +19,9 @@ function addonItem(addon) {
     className: `addon-sidebar-logo addon-sidebar-logo-${addon.name}`,
     link: { type: 'doc', id: `${dir}/index` },
     items: [
+      // The addon's own page, also its name's link, so it isn't only reachable by clicking the name. A link, not a
+      // doc item, because the page's sidebar_label would win over this label.
+      { type: 'link', label: 'About', href: `/addons/${dir}/` },
       ...others,
       ...(definitions.length ? [{ type: 'category', label: 'Definitions', items: definitions }] : []),
       ...guide,
