@@ -523,7 +523,7 @@
     "message": "其他"
   },
   "docs.reportProblem.noteLabel": {
-    "message": "详细说明（可选）"
+    "message": "详细说明"
   },
   "docs.reportProblem.notePlaceholder": {
     "message": "哪个章节，你期望看到什么，实际看到了什么"

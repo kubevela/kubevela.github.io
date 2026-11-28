@@ -46,3 +46,5 @@ body:
     attributes:
       label: Details
       description: Which part of the page, what you expected, and what you saw. A suggested fix is very welcome.
+    validations:
+      required: true
