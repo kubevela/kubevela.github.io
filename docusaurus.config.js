@@ -382,7 +382,7 @@ const config = {
         lastVersion: '0.7',
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
-          current: {label: 'Workflow 0.8', path: 'next'},
+          current: {label: 'Workflow Next', path: 'next'},
           '0.7': {label: 'Workflow 0.7'},
           '0.6': {label: 'Workflow 0.6'},
         },
@@ -402,7 +402,7 @@ const config = {
         showLastUpdateTime: true,
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
-          current: {label: 'VelaUX 1.12', path: 'next'},
+          current: {label: 'VelaUX Next', path: 'next'},
           '1.9': {label: 'VelaUX 1.9'},
         },
         lastVersion: '1.9',
@@ -423,7 +423,7 @@ const config = {
         lastVersion: '0.9',
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
-          current: {label: 'Terraform Controller next', path: 'next'},
+          current: {label: 'Terraform Controller Next', path: 'next'},
           '0.9': {label: 'Terraform Controller 0.9'},
         },
       },
@@ -456,7 +456,7 @@ const config = {
         lastVersion: '1.9',
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
-          current: {label: 'Cluster Gateway 1.10', path: 'next'},
+          current: {label: 'Cluster Gateway Next', path: 'next'},
           '1.9': {label: 'Cluster Gateway 1.9'},
         },
       },
@@ -476,7 +476,7 @@ const config = {
         lastVersion: '1.7',
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
-          current: {label: 'Prism next', path: 'next'},
+          current: {label: 'Prism Next', path: 'next'},
           '1.7': {label: 'Prism 1.7'},
         },
       },
