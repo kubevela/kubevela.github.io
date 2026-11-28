@@ -644,8 +644,8 @@ html:not([data-kv-call='on']) div[class*='announcementBar_']:has(.kv-ann-only-ca
    navbar's version dropdowns are left out of it, and the announcement bar is
    left out of the phone layout. */
 @media (max-width: 996px) {
-  .navbar-sidebar .menu__list-item:has(> .menu__list-item-collapsible > .kv-version),
-  .navbar-sidebar .menu__list-item:has(> .menu__list-item-collapsible > .workflow-version-dropdown) {
+  .navbar-sidebar .menu__list-item:has(> .menu__list-item-collapsible > [class*='version-dropdown']),
+  .navbar-sidebar .menu__list-item:has(> .menu__list-item-collapsible > .kv-version) {
     display: none;
   }
 
@@ -1182,11 +1182,13 @@ html.plugin-id-prism {
     display: none;
   }
 }
-// Workflow has versions of its own, which mean nothing outside its section.
-html:not(.plugin-id-workflow) {
-  .navbar__item:has(> .workflow-version-dropdown),
-  .menu__list-item:has(> .menu__list-item-collapsible > .workflow-version-dropdown) {
-    display: none;
+// Each versioned product has versions of its own, which mean nothing outside its section.
+@each $id in workflow, velaux, prism, cluster-gateway, terraform {
+  html:not(.plugin-id-#{$id}) {
+    .navbar__item:has(> .#{$id}-version-dropdown),
+    .menu__list-item:has(> .menu__list-item-collapsible > .#{$id}-version-dropdown) {
+      display: none;
+    }
   }
 }
 

@@ -13,7 +13,7 @@ const RELEASE_DOCS_PATH = new RegExp(`^/docs/(${SECTIONS.map((s) => s.dir).join(
 // Pages that moved from the next docs into a section of their own (written by the split tooling). Each new URL
 // redirects from its old /docs/next/ one; released versions keep their own copies, so they need none. A page moved
 // into a versioned section lands in that section's next version.
-const VERSIONED_SECTIONS = ['workflow'];
+const VERSIONED_SECTIONS = ['workflow', 'velaux', 'prism', 'cluster-gateway', 'terraform'];
 const MOVED_FROM = Object.fromEntries(
   Object.values(require('./moved-docs.json')).map(({section, to, from_url}) => [
     `/${section}/${VERSIONED_SECTIONS.includes(section) ? 'next/' : ''}${to.replace(/(\/index)?\.mdx?$/, '')}`,
@@ -85,13 +85,13 @@ const config = {
           // KubeVela's versions only; hidden on the unversioned sections (custom.scss).
           className: 'kv-version',
         },
-        {
+        // Each versioned product's own versions, shown only in its section (custom.scss).
+        ...['workflow', 'velaux', 'prism', 'cluster-gateway', 'terraform'].map((id) => ({
           type: 'docsVersionDropdown',
-          docsPluginId: 'workflow',
+          docsPluginId: id,
           position: 'right',
-          // Workflow's versions; shown only on the Workflow section (custom.scss).
-          className: 'workflow-version-dropdown',
-        },
+          className: `${id}-version-dropdown`,
+        })),
         {
           type: 'dropdown',
           label: 'Documentation',
@@ -99,11 +99,11 @@ const config = {
           items: [
             {type: 'custom-product', docsPluginId: 'default', to: 'docs/', activeBaseRegex: '^(/zh)?/docs', html: sectionItem('default', 'KubeVela')},
             {type: 'custom-product', to: 'addons/getting-started/introduction', activeBaseRegex: '^(/zh)?/addons', html: sectionItem('addons', 'KubeVela Addons')},
-            {type: 'custom-product', to: 'velaux/getting-started/introduction', activeBaseRegex: '^(/zh)?/velaux', html: sectionItem('velaux', 'VelaUX')},
+            {type: 'custom-product', docsPluginId: 'velaux', to: 'velaux/getting-started/introduction', activeBaseRegex: '^(/zh)?/velaux', html: sectionItem('velaux', 'VelaUX')},
             {type: 'custom-product', docsPluginId: 'workflow', to: 'workflow/getting-started/introduction', activeBaseRegex: '^(/zh)?/workflow', html: sectionItem('workflow', 'Vela Workflow')},
-            {type: 'custom-product', to: 'cluster-gateway/getting-started/introduction', activeBaseRegex: '^(/zh)?/cluster-gateway', html: sectionItem('cluster-gateway', 'Cluster Gateway')},
-            {type: 'custom-product', to: 'prism/getting-started/introduction', activeBaseRegex: '^(/zh)?/prism', html: sectionItem('prism', 'Prism')},
-            {type: 'custom-product', to: 'terraform/getting-started/introduction', activeBaseRegex: '^(/zh)?/terraform', html: sectionItem('terraform', 'Terraform Controller')},
+            {type: 'custom-product', docsPluginId: 'cluster-gateway', to: 'cluster-gateway/getting-started/introduction', activeBaseRegex: '^(/zh)?/cluster-gateway', html: sectionItem('cluster-gateway', 'Cluster Gateway')},
+            {type: 'custom-product', docsPluginId: 'prism', to: 'prism/getting-started/introduction', activeBaseRegex: '^(/zh)?/prism', html: sectionItem('prism', 'Prism')},
+            {type: 'custom-product', docsPluginId: 'terraform', to: 'terraform/getting-started/introduction', activeBaseRegex: '^(/zh)?/terraform', html: sectionItem('terraform', 'Terraform Controller')},
           ],
         },
         {
@@ -391,8 +391,8 @@ const config = {
     [
       '@docusaurus/plugin-content-docs',
       {
-        // VelaUX is versioned by its own releases, not by KubeVela's. Its one version for now is 1.9, the release the
-        // velaux addon installs; it is cut as a version when the VelaUX 1.12 docs start.
+        // VelaUX is versioned by its own releases, not by KubeVela's. 1.9 is the release the velaux addon installs;
+        // next is the 1.12 line.
         id: 'velaux',
         path: 'velaux',
         routeBasePath: 'velaux',
@@ -402,14 +402,17 @@ const config = {
         showLastUpdateTime: true,
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
-          current: {label: 'VelaUX 1.9', banner: 'none'},
+          current: {label: 'VelaUX 1.12', path: 'next'},
+          '1.9': {label: 'VelaUX 1.9'},
         },
+        lastVersion: '1.9',
       },
     ],
     [
       '@docusaurus/plugin-content-docs',
       {
-        // Terraform follows terraform-controller and the cloud resource modules as they are now, so it is not versioned.
+        // Terraform is versioned by terraform-controller's releases. 0.9 is the one KubeVela pins; next is what lands
+        // on its master.
         id: 'terraform',
         path: 'terraform',
         routeBasePath: 'terraform',
@@ -417,6 +420,12 @@ const config = {
         editUrl: 'https://github.com/kubevela/kubevela.github.io/edit/main/',
         showLastUpdateAuthor: true,
         showLastUpdateTime: true,
+        lastVersion: '0.9',
+        versions: {
+          // The banner reads "<site title> <label>", so the label carries the product name.
+          current: {label: 'Terraform Controller next', path: 'next'},
+          '0.9': {label: 'Terraform Controller 0.9'},
+        },
       },
     ],
     [
@@ -435,8 +444,8 @@ const config = {
     [
       '@docusaurus/plugin-content-docs',
       {
-        // Cluster Gateway is a small standalone section describing the version KubeVela's next release pins; its
-        // multi-cluster use stays in the KubeVela docs. Not versioned.
+        // Cluster Gateway is versioned by its own releases; its multi-cluster use stays in the KubeVela docs. 1.9 is the
+        // line KubeVela 1.10 and 1.11 pin; next is 1.10, which KubeVela 1.12 pins.
         id: 'cluster-gateway',
         path: 'cluster-gateway',
         routeBasePath: 'cluster-gateway',
@@ -444,12 +453,19 @@ const config = {
         editUrl: 'https://github.com/kubevela/kubevela.github.io/edit/main/',
         showLastUpdateAuthor: true,
         showLastUpdateTime: true,
+        lastVersion: '1.9',
+        versions: {
+          // The banner reads "<site title> <label>", so the label carries the product name.
+          current: {label: 'Cluster Gateway 1.10', path: 'next'},
+          '1.9': {label: 'Cluster Gateway 1.9'},
+        },
       },
     ],
     [
       '@docusaurus/plugin-content-docs',
       {
-        // Prism, KubeVela's aggregated API extensions, describing the version the vela-prism addon runs. Not versioned.
+        // Prism, KubeVela's aggregated API extensions, versioned by its own releases. 1.7 is the release the vela-prism
+        // addon runs; next is what lands on its master.
         id: 'prism',
         path: 'prism',
         routeBasePath: 'prism',
@@ -457,6 +473,12 @@ const config = {
         editUrl: 'https://github.com/kubevela/kubevela.github.io/edit/main/',
         showLastUpdateAuthor: true,
         showLastUpdateTime: true,
+        lastVersion: '1.7',
+        versions: {
+          // The banner reads "<site title> <label>", so the label carries the product name.
+          current: {label: 'Prism next', path: 'next'},
+          '1.7': {label: 'Prism 1.7'},
+        },
       },
     ],
     [

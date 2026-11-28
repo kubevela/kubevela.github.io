@@ -1,0 +1,109 @@
+{
+  "cluster-gateway": [
+    {
+      "type": "category",
+      "label": "Getting Started",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/getting-started",
+        "description": "What Cluster Gateway is, installing it, and a first run with two clusters."
+      },
+      "items": [
+        "getting-started/introduction",
+        "getting-started/install",
+        "getting-started/quick-start"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Concepts",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/concepts",
+        "description": "How a request reaches a member cluster, and how a cluster is modelled as a Secret."
+      },
+      "items": [
+        "concepts/proxy-path",
+        "concepts/cluster-secrets"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Guides",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/guides",
+        "description": "Registering clusters, and controlling whose identity reaches them."
+      },
+      "items": [
+        "guides/register-clusters",
+        "guides/identity-exchange"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Examples",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/examples",
+        "description": "Complete worked examples on two k3d clusters, each with the output it gives."
+      },
+      "items": [
+        "examples/read-only-member",
+        "examples/kubeconfig-per-cluster",
+        "examples/identity-exchange",
+        "examples/go-client"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Operate",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/operate",
+        "description": "Configuring, scaling, upgrading and troubleshooting a running gateway."
+      },
+      "items": [
+        "operate/configuration",
+        "operate/high-availability",
+        "operate/upgrade",
+        "operate/troubleshooting"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Contributor Onboarding",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/developer",
+        "description": "Working on the cluster-gateway repository: building, running, testing and getting a change merged."
+      },
+      "items": [
+        "developer/overview",
+        "developer/build-and-run",
+        "developer/testing",
+        "developer/code-generation"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Reference",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/reference",
+        "description": "The API, and the version each KubeVela release ships."
+      },
+      "items": [
+        "reference/api",
+        "reference/versions"
+      ]
+    }
+  ]
+}
