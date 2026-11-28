@@ -55,7 +55,7 @@ vela show random-id
 |            NAME            |                            DESCRIPTION                             |                           TYPE                            | REQUIRED | DEFAULT | IMMUTABLE |
 +----------------------------+--------------------------------------------------------------------+-----------------------------------------------------------+----------+---------+-----------+
 | byte_length                | How many random bytes the ID has.                                  | number                                                    | false    |         |           |
-| writeConnectionSecretToRef | The secret which the cloud resource connection will be written to. | [writeConnectionSecretToRef](#writeConnectionSecretToRef) | false    |         |           |
+| writeConnectionSecretToRef | The secret which the cloud resource connection will be written to. | [writeConnectionSecretToRef](#writeconnectionsecrettoref) | false    |         |           |
 +----------------------------+--------------------------------------------------------------------+-----------------------------------------------------------+----------+---------+-----------+
 
 

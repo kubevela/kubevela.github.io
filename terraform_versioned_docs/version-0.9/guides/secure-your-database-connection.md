@@ -3,7 +3,7 @@ title: Secure your Database Connection
 ---
 
 In the guide [Provision and Binding Cloud Resources](consume-cloud-services.md) and [Provision a Database and Import a SQL File for initialization](provision-and-initiate-database.md),
-a database's public host `DB_PUBLIC_HOS` is used to connect by business component. It's necessary when you want to have
+a database's public host `DB_PUBLIC_HOST` is used to connect by business component. It's necessary when you want to have
 a try, create a PoC, or use the database outside a cloud provider. But it's not secure for production use of database.
 
 This tutorial will talk about how to secure your database connection.
@@ -18,7 +18,7 @@ In the [reference doc for Alibaba Cloud RDS](../reference/alibaba-rds.md), these
 | allocate_public_connection | Whether to allocate public connection for a RDS instance.                                                                      | bool   | false    |         |
 
 Set `vswitch_id` to the same as one of VSwitch of your ACK cluster, or a new VSwitch which belongs to the VPC of the cluster.
-Set `allocation_public_connection` to `false` to disable internet connection.
+Set `allocate_public_connection` to `false` to disable internet connection.
 
 Then using `DB_HOST` in business component to securely connect the database by intranet connection
 
