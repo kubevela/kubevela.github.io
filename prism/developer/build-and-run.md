@@ -22,7 +22,7 @@ The Makefile has no target for the binary on its own; `make` with no target runs
 ## Build the image
 
 ```shell
-make image-apiserver IMG_TAG=dev ARCH=arm64
+make image-apiserver IMG_TAG=dev ARCH=arm64   # drop ARCH on amd64 nodes
 ```
 
 This builds `oamdev/vela-prism:dev` from `cmd/apiserver/Dockerfile`. `ARCH` defaults to `amd64`; set `arm64` on Apple silicon so the image runs on a local k3d cluster. The build takes under a minute once the Go modules are cached.

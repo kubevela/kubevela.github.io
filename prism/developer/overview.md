@@ -15,7 +15,7 @@ These pages are for working on [kubevela/prism](https://github.com/kubevela/pris
 
 | Tool | Version | Why |
 | --- | --- | --- |
-| Go | 1.27.1, from `go.mod` | Everything. With `GOTOOLCHAIN=auto` (the default) an older Go fetches it for you. |
+| Go | 1.27.1, from `go.mod` | Everything. With `GOTOOLCHAIN=auto` (the default), Go 1.21 or later fetches it for you. |
 | Docker | any recent | Building the image. |
 | envtest assets | Kubernetes 1.37, as in CI (1.31 passes too) | The unit tests start a real kube-apiserver and etcd. |
 | k3d | 5.x | A cluster with KubeVela to run your build on. |
@@ -41,7 +41,7 @@ A new API is a package under `pkg/apis/` with a type that implements the `rest` 
 
 ## Reviews and releases
 
-[`CODEOWNERS`](https://github.com/kubevela/prism/blob/master/.github/CODEOWNERS) lists the maintainers who review every path. A pull request runs `UnitTest` and CodeQL (see [Testing](./testing.md#ci)) and is merged into `master` by a maintainer once it has at least one approval.
+[`CODEOWNERS`](https://github.com/kubevela/prism/blob/master/.github/CODEOWNERS) lists the maintainers who review every path. A pull request that changes code runs `UnitTest` and CodeQL; Markdown- and image-only changes skip them (see [Testing](./testing.md#ci)). It is merged into `master` by a maintainer once it has at least one approval.
 
 Pushing to `master` builds and pushes `oamdev/vela-prism:latest` (and `ghcr.io/kubevela/oamdev/vela-prism`) for amd64 and arm64; pushing a `v*` tag builds that tag. A tag also runs `HelmChart`, which publishes the chart to [kubevela/charts](https://github.com/kubevela/charts). Users get a new version through the addon, so a release isn't finished until the image in [`addons/vela-prism/parameter.cue`](https://github.com/kubevela/catalog/blob/master/addons/vela-prism/parameter.cue) in the catalog is bumped.
 

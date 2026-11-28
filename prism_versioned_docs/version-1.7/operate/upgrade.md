@@ -23,7 +23,7 @@ vela addon enable vela-prism image=oamdev/vela-prism:v1.7.0
 
 ```shell
 helm upgrade vela-prism kubevela/vela-prism --version 1.6.0 -n vela-system \
-  --set image.tag=v1.7.0 --wait
+  --reuse-values --set image.tag=v1.7.0 --wait
 ```
 
 With Helm 4, add `--server-side=false`. Helm 4 applies server-side by default, and the chart's patch Job owns the APIServices' `caBundle`, so the upgrade fails on a field conflict:

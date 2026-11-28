@@ -19,7 +19,7 @@ A module to create a private database setup
  network_name | The name of the VCP to provision this in to | `string` | true |  
  project | The name of the GCP project | `string` | true |  
  require_ssl | Require SSL connections or not | `bool` | false |  
- users | A list of users that belong to a database instance. Example: `[{name: 'user1', password: 'secret'}]` | `list(object({     name     = string     password = string   }))` | false |  
+ users | A list of users that belong to a database instance. Example: `[{name: 'user1', password: 'secret'}]` | `list(object({ name = string, password = string }))` | false |  
  writeConnectionSecretToRef | The secret which the cloud resource connection will be written to | [writeConnectionSecretToRef](#writeconnectionsecrettoref) | false |  
 
 

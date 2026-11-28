@@ -25,8 +25,7 @@ EC_API_KEY: <KEY>
 Then create the config from it, and delete the file:
 
 ```shell
-vela config create ec-provider -t terraform-ec -f ec-provider.yaml
-rm ec-provider.yaml
+vela config create ec-provider -t terraform-ec -f ec-provider.yaml && rm ec-provider.yaml
 ```
 
 `name=ec` names the Terraform Provider. The addon's `elastic-ec-deployment` component type uses the Provider `ec` in the `default` namespace, so keep that name unless you set `providerRef` on your components.

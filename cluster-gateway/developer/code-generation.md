@@ -13,7 +13,7 @@ Most of the generated code has a Makefile target. Change the types, then regener
 | `pkg/generated/clientset/` | The `cluster.core.oam.dev/v1alpha1` types | `make client-gen` (`client-gen` v0.37.1) |
 | `pkg/apis/cluster/v1alpha1/zz_generated.deepcopy.go` | The `ClusterGateway` and `VirtualCluster` types | none: see below |
 
-`make test` and `make` run `generate` and `generate-openapi` (and `make test` also `manifests`) before they build anything, so the first three stay up to date on their own. `client-gen` isn't part of either: run it when you add a type or change what the client needs. At `v1.10.0-alpha.1`, each of these targets reproduces the committed files exactly.
+`make test` runs `generate`, `generate-openapi` and `manifests` before it builds anything, so the first three stay up to date whenever you run the tests; plain `make` runs only `generate` and `generate-openapi`, so run `make manifests` after changing an API type. `client-gen` isn't part of either: run it when you add a type or change what the client needs. At `v1.10.0-alpha.1`, each of these targets reproduces the committed files exactly.
 
 `openapi-gen` prints a list of `API rule violation: names_match` lines for the apimachinery types on every run. They're expected, and don't fail the build.
 
@@ -33,7 +33,7 @@ Nothing regenerates `pkg/apis/cluster/v1alpha1/zz_generated.deepcopy.go`:
 * `go generate ./pkg/apis/...` stops on a leftover `apiregister-gen` directive in `pkg/apis/doc.go`, and the `controller-gen` directive in `generate.go` fails on missing `go.sum` entries.
 * Running `controller-gen object` on `./pkg/apis/cluster/...` stops on the REST storage fields of `ClusterGatewayHealth` and `ClusterGatewayProxy` (`invalid field type: interface{Get(...)}`), though it writes the file first.
 
-So when you add a field to these types, update `DeepCopyInto` by hand, following the pattern of the fields around it, or run the `controller-gen` command above and keep only the hunks for your field:
+So when you add a field to these types, update `DeepCopyInto` by hand, following the pattern of the fields around it, or run the `controller-gen` command below and keep only the hunks for your field:
 
 ```shell
 controller-gen object:headerFile=hack/boilerplate.go.txt paths=./pkg/apis/cluster/...

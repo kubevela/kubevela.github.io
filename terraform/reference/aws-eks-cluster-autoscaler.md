@@ -31,13 +31,13 @@ AWS Eks-Cluster-Autoscaler
  helm_release_name | Helm release name | string | false |  
  helm_repo_url | Helm repository | string | false |  
  k8s_irsa_role_create | Whether to create IRSA role and annotate service account | bool | false |  
- k8s_namespace | The K8s namespace in which the cluster-autoscaler service account has been created | string | false |  
+ k8s_namespace | The K8s namespace in which the cluster-autoscaler service account has been created | string | false |
  k8s_rbac_create | Whether to create and use RBAC resources | bool | false |  
  k8s_service_account_create | Whether to create Service Account | bool | false |  
  k8s_service_account_name | The k8s cluster-autoscaler service account name |  | false |  
  settings | Additional settings which will be passed to the Helm chart values, see https://hub.helm.sh/charts/stable/cluster-autoscaler | map(any) | false |  
  values | Additional yaml encoded values which will be passed to the Helm chart, see https://hub.helm.sh/charts/stable/cluster-autoscaler | string | false |  
- writeConnectionSecretToRef | The secret which the cloud resource connection will be written to | [writeConnectionSecretToRef](#writeconnectionsecrettoref) | false |  
+ writeConnectionSecretToRef | The secret which the cloud resource connection will be written to | [writeConnectionSecretToRef](#writeconnectionsecrettoref) | false |
 
 
 #### writeConnectionSecretToRef

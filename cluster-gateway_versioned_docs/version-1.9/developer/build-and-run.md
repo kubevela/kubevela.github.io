@@ -11,7 +11,7 @@ cd cluster-gateway
 git remote add upstream https://github.com/oam-dev/cluster-gateway.git
 ```
 
-Fork [oam-dev/cluster-gateway](https://github.com/oam-dev/cluster-gateway) first, and branch from `master`.
+Fork [oam-dev/cluster-gateway](https://github.com/oam-dev/cluster-gateway) first. New work branches from `master`; to build the 1.9 line these pages describe, `git checkout v1.9.2` (or `release-1.9` for a fix to it).
 
 ## Build the binary
 
@@ -34,7 +34,7 @@ Usage:
 ## Build the image
 
 ```shell
-make gateway IMG_TAG=dev ARCH=arm64
+make gateway IMG_TAG=dev ARCH=arm64   # drop ARCH on amd64 nodes
 ```
 
 `make gateway` builds `oamdev/cluster-gateway:<IMG_TAG>` from `cmd/apiserver/Dockerfile`, for `linux/amd64` unless you set `ARCH`. Set it to your cluster nodes' architecture: on Apple silicon, k3d and kind nodes are `arm64`. `make ocm-addon-manager` builds the addon manager the same way, and `make image` builds both.
@@ -77,7 +77,7 @@ ok
 
 `prepare` uses the kubeconfig in `KUBECONFIG` (or `~/.kube/config`) and its current context, which is why it switches context first. It writes to `open-cluster-management-credentials`, the chart's default Secret namespace.
 
-For a member cluster too, use the [Quick Start](../getting-started/quick-start.md)'s two clusters in place of `cg-dev`, since they share a Docker network: follow it from step 1, import the image into the hub with `k3d image import oamdev/cluster-gateway:dev -c hub`, and install with `--set tag=dev`. Below, use `-c hub` where it says `-c cg-dev`.
+For a member cluster too, use the [Quick Start](../getting-started/quick-start.md)'s `hub` and `member` clusters in place of `cg-dev`, since they share a Docker network: follow it from step 1 with the hub as the current context (`kubectl config use-context k3d-hub`), import the image with `k3d image import oamdev/cluster-gateway:dev -c hub`, and install with `--set tag=dev`. In the steps below, import with `-c hub` and run `kubectl` against `k3d-hub`, and clean up as the Quick Start does (`k3d cluster delete hub member`, then `docker network rm multicluster`).
 
 ## Iterate
 

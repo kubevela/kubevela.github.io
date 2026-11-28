@@ -39,7 +39,7 @@ As shipped in the `terraform-gcp` addon, `gcp-mq` points at an AWS module, [clou
  publicly_accessible | Whether to enable connections from applications outside of the VPC that hosts the broker's subnets | bool | false |  
  security_group_description | The Security Group description. | string | false |  
  security_group_enabled | Whether to create Security Group. | bool | false |  
- security_group_rules | A list of maps of Security Group rules.  The values of map is fully complated with `aws_security_group_rule` resource.  To get more info see https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule .  | list(any) | false |  
+ security_group_rules | A list of maps of Security Group rules.  The values of map is fully complated with `aws_security_group_rule` resource.  To get more info see https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule .  | list(any) | false |
  security_group_use_name_prefix | Whether to create a default Security Group with unique name beginning with the normalized prefix. | bool | false |  
  security_groups | A list of Security Group IDs to associate with AmazonMQ. | list(string) | false |  
  ssm_parameter_name_format | SSM parameter name format | string | false |  
@@ -47,7 +47,7 @@ As shipped in the `terraform-gcp` addon, `gcp-mq` points at an AWS module, [clou
  subnet_ids | List of VPC subnet IDs | list(string) | true |  
  use_aws_owned_key | Boolean to enable an AWS owned Key Management Service (KMS) Customer Master Key (CMK) for Amazon MQ encryption that is not in your account | bool | false |  
  vpc_id | VPC ID to create the broker in | string | true |  
- writeConnectionSecretToRef | The secret which the cloud resource connection will be written to | [writeConnectionSecretToRef](#writeconnectionsecrettoref) | false |  
+ writeConnectionSecretToRef | The secret which the cloud resource connection will be written to | [writeConnectionSecretToRef](#writeconnectionsecrettoref) | false |
 
 
 #### writeConnectionSecretToRef

@@ -28,7 +28,7 @@ CFG_UID=$(kubectl get configuration <name> -n <namespace> -o jsonpath='{.metadat
 kubectl logs job/$CFG_UID-apply -n <controllerNamespace> -c terraform-executor
 ```
 
-A remote module is cloned by the `git-configuration` init container first. If the clone fails, the Pod stops at `Init:Error` and the Configuration stays `ProvisioningAndChecking`, so read that container's log: `kubectl logs job/<name>-apply -n <namespace> -c git-configuration`. `TerraformInitError` is for `terraform init` itself failing.
+A remote module is cloned by the `git-configuration` init container first. If the clone fails, the Pod stops at `Init:Error` and the Configuration stays `ProvisioningAndChecking`, so read that container's log: `kubectl logs job/<name>-apply -n <namespace> -c git-configuration`, or `job/$CFG_UID-apply -n <controllerNamespace>` with `controllerNamespace` set. `TerraformInitError` is for `terraform init` itself failing.
 
 ## Common cases
 

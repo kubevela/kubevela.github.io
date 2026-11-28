@@ -29,11 +29,11 @@ Set up a GKE cluster connected as part of shared VPC
  private_cluster_config | Values to fill the cluster private_cluster_config block | map(any) | true |  
  project | The GCP project of the Network the cluster is in |  | true |  
  region | The GCP region | string | true |  
- release_channel | Set the release channel: `UNSPECIFIED`, `RAPID`, `REGULAR` or `STABLE` | string | false |  
+ release_channel | Set the release channel: `UNSPECIFIED`, `RAPID`, `REGULAR` or `STABLE` | string | false |
  remove_default_node_pool | An override to remove the node pool, doesnt make much sense to me either | bool | false |  
  resource_labels |  | map(any) | false |  
  subnetwork | The name of the sub-net to use |  | true |  
- writeConnectionSecretToRef | The secret which the cloud resource connection will be written to | [writeConnectionSecretToRef](#writeconnectionsecrettoref) | false |  
+ writeConnectionSecretToRef | The secret which the cloud resource connection will be written to | [writeConnectionSecretToRef](#writeconnectionsecrettoref) | false |
  zones |  |  | true |  
 
 
