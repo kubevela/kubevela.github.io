@@ -77,11 +77,13 @@ Each team's `dev` ServiceAccount has `view` in its own namespace, and nothing el
 ## 3. A kubeconfig per team
 
 ```shell
+OPERATOR=$(kubectl config view --minify -o jsonpath='{.users[0].name}')
 for team in team-a team-b; do
   kubectl config view --minify --raw > $team.kubeconfig
   kubectl --kubeconfig $team.kubeconfig config set-credentials $team-dev \
     --token="$(kubectl create token dev -n $team --duration 1h)"
   kubectl --kubeconfig $team.kubeconfig config set-context --current --user=$team-dev
+  kubectl --kubeconfig $team.kubeconfig config unset "users.$OPERATOR"
 done
 ```
 

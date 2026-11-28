@@ -95,6 +95,8 @@ kubectl label secret member --namespace open-cluster-management-credentials \
 
 ### Dynamic
 
+`Dynamic` needs Cluster Gateway 1.9.2 (KubeVela 1.10.10 or 1.11.2); 1.9.0-alpha.2 can't read it.
+
 The gateway runs a command to get a credential, the same way kubectl runs a kubeconfig `exec` plugin. The `exec` key holds the plugin configuration as JSON (`command`, `args`, `env`, `apiVersion`), and the command prints an `ExecCredential` with a token or a client certificate and key. The gateway caches the credential until a minute before its `expirationTimestamp`, then runs the command again; a credential with no expiry is fetched on every request.
 
 ```yaml

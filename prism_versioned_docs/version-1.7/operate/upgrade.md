@@ -23,20 +23,20 @@ vela addon enable vela-prism image=oamdev/vela-prism:v1.7.0
 
 ```shell
 helm upgrade vela-prism kubevela/vela-prism --version 1.6.0 -n vela-system \
-  --set image.tag=v1.7.0 --server-side=false --wait
+  --set image.tag=v1.7.0 --wait
 ```
 
-With Helm 4, `--server-side=false` is needed. Helm 4 applies server-side by default, and the chart's patch Job owns the APIServices' `caBundle`, so the upgrade fails on a field conflict:
+With Helm 4, add `--server-side=false`. Helm 4 applies server-side by default, and the chart's patch Job owns the APIServices' `caBundle`, so the upgrade fails on a field conflict:
 
 ```console
 Error: UPGRADE FAILED: conflict occurred while applying object /v1alpha1.prism.oam.dev apiregistration.k8s.io/v1, Kind=APIService: Apply failed with 1 conflict: conflict with "patch" using apiregistration.k8s.io/v1: .spec.caBundle
 ```
 
-Helm 3 applies client-side and doesn't need it.
+Helm 3 applies client-side, and doesn't have the flag.
 
 ## Between the addon and the chart
 
-The two register the same APIServices, so remove one before installing the other: `vela addon disable vela-prism`, then the chart, or `helm uninstall` (and delete the `vela-prism` Secret it leaves), then the addon.
+The two register the same APIServices, so remove one before installing the other: `vela addon disable vela-prism`, then the chart, or `helm uninstall vela-prism -n vela-system` (and delete the `vela-prism` Secret it leaves), then the addon.
 
 ## What changed
 

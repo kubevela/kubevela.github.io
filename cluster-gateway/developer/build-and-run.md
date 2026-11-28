@@ -6,7 +6,7 @@ description: Build the cluster-gateway binary and image, run your build on a k3d
 ## Get the code
 
 ```shell
-git clone https://github.com/<you>/cluster-gateway.git
+git clone https://github.com/YOUR_GITHUB_USER/cluster-gateway.git  # your fork
 cd cluster-gateway
 git remote add upstream https://github.com/oam-dev/cluster-gateway.git
 ```
@@ -77,7 +77,7 @@ ok
 
 `prepare` uses the kubeconfig in `KUBECONFIG` (or `~/.kube/config`) and its current context, which is why it switches context first. It writes to `open-cluster-management-credentials`, the chart's default Secret namespace.
 
-For a member cluster too, follow the [Quick Start](../getting-started/quick-start.md) from step 1 with `--set tag=dev` and the image imported into the hub.
+For a member cluster too, use the [Quick Start](../getting-started/quick-start.md)'s two clusters in place of `cg-dev`, since they share a Docker network: follow it from step 1, import the image into the hub with `k3d image import oamdev/cluster-gateway:dev -c hub`, and install with `--set tag=dev`. Below, use `-c hub` where it says `-c cg-dev`.
 
 ## Iterate
 

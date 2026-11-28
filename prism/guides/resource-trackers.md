@@ -55,7 +55,7 @@ subjects:
     apiGroup: rbac.authorization.k8s.io
 ```
 
-For `vela status --tree --detail` to show each resource's state, the user also reads the resources themselves; the built-in `view` ClusterRole, bound in the namespace, covers Deployments, Services and the rest.
+For `vela status --tree --detail` to show each resource's state, the user also reads the resources themselves; the built-in `view` ClusterRole, bound in the namespace, covers the common built-in kinds such as Deployments and Services. It leaves out Secrets and most custom resources, so grant read on those separately if the Application dispatches them.
 
 ## Grant it wherever someone can view
 
@@ -79,7 +79,7 @@ rules:
     verbs: ["get", "list"]
 ```
 
-With that in place, `kubectl create rolebinding bob-view -n team-a --clusterrole=view --user=bob` is all Bob needs.
+With that in place, `kubectl create rolebinding bob-view -n team-a --clusterrole=view --user=bob` is all Bob needs to read the Applications and their trackers. `vela status --tree` also needs the cluster list: see [Clusters](./clusters.md#what-the-vela-cli-needs).
 
 ## How the vela CLI uses it
 

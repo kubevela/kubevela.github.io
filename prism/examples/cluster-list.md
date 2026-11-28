@@ -47,6 +47,7 @@ kubectl config view --minify --raw > carol.kubeconfig
 kubectl --kubeconfig carol.kubeconfig config set-credentials carol \
   --token="$(kubectl create token carol -n dev --duration 1h)"
 kubectl --kubeconfig carol.kubeconfig config set-context --current --user=carol
+kubectl --kubeconfig carol.kubeconfig config unset "users.$(kubectl config view --minify -o jsonpath='{.users[0].name}')"
 ```
 
 ## 3. List and filter

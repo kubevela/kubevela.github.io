@@ -3,7 +3,7 @@ title: Versions
 description: The Prism version each KubeVela release gets, and what changed between Prism versions.
 ---
 
-KubeVela doesn't ship Prism. vela-core doesn't depend on it, its chart doesn't install it, and no release pins it. What a hub runs is whatever the `vela-prism` addon in the [catalog](https://github.com/kubevela/catalog/tree/master/addons/catalog/vela-prism) held when the addon was enabled or last upgraded. Since June 2023 that has been the `v1.7.0` image, so every KubeVela release still supported gets v1.7.0:
+KubeVela doesn't ship Prism. vela-core doesn't depend on it, its chart doesn't install it, and no release pins it. What a hub runs is whatever the `vela-prism` addon in the [catalog](https://github.com/kubevela/catalog/tree/master/addons/vela-prism) held when the addon was enabled or last upgraded. Since June 2023 that has been the `v1.7.0` image, so every KubeVela release still supported gets v1.7.0:
 
 | KubeVela | Prism (addon image) | Published chart |
 | --- | --- | --- |

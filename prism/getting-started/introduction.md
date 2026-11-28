@@ -23,7 +23,7 @@ kubectl get grafanadashboards      # dashboards in the Grafana named "default"
 ## Who it's for
 
 * **Platform teams handing out access.** ResourceTrackers are cluster-scoped and record every object every Application dispatched, and cluster Secrets hold credentials. Neither is safe to hand to an application team. Prism's views of them can be granted per namespace, or with no credentials in them, using plain RBAC.
-* **Application teams on a shared hub.** With read access to `apprt` in their namespace, `vela status --tree` works for them without any cluster-wide permission.
+* **Application teams on a shared hub.** With read access to `apprt` in their namespace, `vela status --tree` works for them without cluster-wide access to ResourceTrackers; the only cluster-wide read it still needs is the cluster list, which holds no credentials (see [Clusters](../guides/clusters.md#what-the-vela-cli-needs)).
 * **Anyone managing Grafana as code.** Dashboards and datasources become Kubernetes objects, so an Application, a GitOps tool or `kubectl apply` can manage them, and Grafana stays the only place they're stored.
 
 ## How it relates to KubeVela
