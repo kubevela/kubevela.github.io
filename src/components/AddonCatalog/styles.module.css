@@ -165,3 +165,6 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* A link to a category lands with its heading below the sticky navbar. */
+.section { scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem); }
