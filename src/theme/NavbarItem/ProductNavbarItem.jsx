@@ -86,6 +86,12 @@ function Expandable({id, active, link, label, children}) {
             onClick={(e) => {
               e.preventDefault();
               toggleCollapsed();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === ' ') {
+                e.preventDefault();
+                toggleCollapsed();
+              }
             }}>
             {label}
           </a>
