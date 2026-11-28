@@ -1349,12 +1349,14 @@ details > .addon-param:first-of-type {
   --addon-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7z'/%3E%3Cpath d='M3 7l9 5 9-5M12 12v10'/%3E%3C/svg%3E");
 }
 
-.addon-sidebar-logo > .menu__list-item-collapsible > .menu__link {
+.addon-sidebar-logo > .menu__list-item-collapsible > .menu__link,
+.addon-sidebar-logo > .menu__link {
   display: flex;
   align-items: center;
 }
 
-.addon-sidebar-logo > .menu__list-item-collapsible > .menu__link::before {
+.addon-sidebar-logo > .menu__list-item-collapsible > .menu__link::before,
+.addon-sidebar-logo > .menu__link::before {
   flex: none;
   width: 1.1rem;
   height: 1.1rem;

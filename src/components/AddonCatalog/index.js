@@ -1,9 +1,7 @@
-import React, {useEffect, useMemo, useState} from 'react';
-import {useLocation} from '@docusaurus/router';
+import React, {useMemo, useState} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {kubevelaList as kubevela} from '@site/src/components/addon-kubevela';
-import categoryId from './categoryId';
 import styles from './styles.module.css';
 
 // The catalog's tabs. KubeVela's own addons have a tab of their own, whichever registry they are in.
@@ -44,23 +42,6 @@ export default function AddonCatalog({addons}) {
   const [query, setQuery] = useState('');
   const [registry, setRegistry] = useState('verified');
   const inTab = (id) => addons.filter(TABS.find(([t]) => t === id)[2]);
-  // A link to #kubevela or #experimental opens that tab; one to a category opens the tab holding it, at the category.
-  const {hash} = useLocation();
-  useEffect(() => {
-    let id;
-    try {
-      id = decodeURIComponent(hash.replace(/^#/, ''));
-    } catch {
-      return;
-    }
-    if (!id) return;
-    const tab = TABS.find(([t]) => t === id);
-    const holder = tab ? tab[0] : TABS.find(([t, , has]) => addons.some((a) => has(a) && categoryId(a.category || 'Other') === id))?.[0];
-    if (!holder) return;
-    setQuery('');
-    setRegistry(holder);
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
-  }, [hash, addons]);
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return inTab(registry).filter(
@@ -101,7 +82,7 @@ export default function AddonCatalog({addons}) {
         </div>
       </div>
       {byCategory(shown).map(([category, group]) => (
-        <section key={category} id={categoryId(category)} className={styles.section}>
+        <section key={category}>
           <h2 className={styles.category}>{category}</h2>
           <div className={styles.grid}>
             {group.map((a) => (

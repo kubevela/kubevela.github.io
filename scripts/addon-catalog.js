@@ -112,4 +112,41 @@ function readAddonCatalog() {
   }
 }
 
-module.exports = { loadAddonCatalog, readAddonCatalog, STATIC_DIR, SKIP: SKIP };
+// sidebarGroups is the verified addons by category, as [category, addons] pairs: KubeVela first, then by name, with
+// uncategorised ones last as Other. Experimental addons are left to the catalog page.
+function sidebarGroups(addons) {
+  const groups = new Map();
+  for (const a of addons.filter((x) => !x.experimental)) {
+    const c = a.category || 'Other';
+    groups.set(c, [...(groups.get(c) || []), a]);
+  }
+  const rank = (c) => (c === 'KubeVela' ? 0 : c === 'Other' ? 2 : 1);
+  return [...groups].sort(([x], [y]) => rank(x) - rank(y) || x.localeCompare(y));
+}
+
+// otherSidebarsSection is the Addon Catalog section every other docs sidebar ends with: each verified addon by
+// category, linking to its page, which the Addons section's own sidebar takes over from.
+function otherSidebarsSection(addons) {
+  if (!addons.length) return null;
+  return {
+    type: 'category',
+    label: 'Addon Catalog',
+    href: '/addons/catalog/',
+    collapsible: true,
+    collapsed: true,
+    items: sidebarGroups(addons).map(([label, group]) => ({
+      type: 'category',
+      label,
+      collapsible: true,
+      collapsed: true,
+      items: group.map((a) => ({
+        type: 'link',
+        label: a.name,
+        href: `/addons/catalog/${a.name}/`,
+        className: `addon-sidebar-logo addon-sidebar-logo-${a.name}`,
+      })),
+    })),
+  };
+}
+
+module.exports = { loadAddonCatalog, readAddonCatalog, sidebarGroups, otherSidebarsSection, STATIC_DIR, SKIP: SKIP };

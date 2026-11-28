@@ -2,7 +2,7 @@
 // section is not versioned.
 const fs = require('fs');
 const path = require('path');
-const { readAddonCatalog } = require('./scripts/addon-catalog');
+const { readAddonCatalog, sidebarGroups } = require('./scripts/addon-catalog');
 
 // addonItem lists an addon's pages in the version the catalog calls latest: its overview as the category's link,
 // then parameters, definitions, guide and versions. Older versions' pages are reached from the version menu.
@@ -33,20 +33,17 @@ function addonItem(addon) {
 // catalog is the generated catalog: the verified addons by category, KubeVela's own first. Experimental addons are
 // left out of the sidebar and found from the catalog page. Without the generated pages it is the catalog page alone.
 function catalog() {
-  const groups = new Map();
-  for (const a of readAddonCatalog().filter((x) => !x.experimental)) {
-    const c = a.category || 'Other';
-    groups.set(c, [...(groups.get(c) || []), a]);
-  }
-  const rank = (c) => (c === 'KubeVela' ? 0 : c === 'Other' ? 2 : 1);
   return {
     type: 'category',
     label: 'Addon Catalog',
     collapsed: false,
     link: { type: 'doc', id: 'catalog' },
-    items: [...groups]
-      .sort(([x], [y]) => rank(x) - rank(y) || x.localeCompare(y))
-      .map(([label, addons]) => ({ type: 'category', label, collapsed: true, items: addons.map(addonItem) })),
+    items: sidebarGroups(readAddonCatalog()).map(([label, addons]) => ({
+      type: 'category',
+      label,
+      collapsed: true,
+      items: addons.map(addonItem),
+    })),
   };
 }
 

@@ -1,5 +1,10 @@
 const { fromGitHub } = require('./scripts/announcement');
-const { loadAddonCatalog, STATIC_DIR: ADDON_STATIC_DIR, SKIP: ADDON_CATALOG_SKIPPED } = require('./scripts/addon-catalog');
+const {
+  loadAddonCatalog,
+  otherSidebarsSection,
+  STATIC_DIR: ADDON_STATIC_DIR,
+  SKIP: ADDON_CATALOG_SKIPPED,
+} = require('./scripts/addon-catalog');
 
 // Copy release-notes/ and upgrade-guides/ into every docs version before any plugin
 // loads. See scripts/sync-release-pages.js.
@@ -520,35 +525,6 @@ const config = {
   clientModules: [require.resolve('./src/clientModules/callTime.js'), require.resolve('./src/clientModules/konami.js')],
 };
 
-// addAddonsMenu puts an Addons menu after Documentation, on every page: the catalog, then KubeVela's own addons, each
-// category of the verified ones, and the experimental ones, each opening the catalog at it.
-function addAddonsMenu(addons) {
-  const categoryId = require('./src/components/AddonCatalog/categoryId');
-  const at = (id) => `/addons/catalog/#${id}`;
-  const categories = [...new Set(addons.filter((a) => !a.experimental && a.category !== 'KubeVela').map((a) => a.category || 'Other'))]
-    .sort((x, y) => (x === 'Other') - (y === 'Other') || x.localeCompare(y));
-  // Each category needs an anchor of its own, and the tabs' ids are taken.
-  const ids = new Map([['verified', 'Verified'], ['kubevela', 'KubeVela'], ['experimental', 'Experimental']]);
-  for (const c of categories) {
-    const id = categoryId(c);
-    if (ids.has(id)) throw new Error(`[addon-catalog] categories "${ids.get(id)}" and "${c}" share the anchor #${id}`);
-    ids.set(id, c);
-  }
-  const items = [{label: 'Addon Catalog', to: '/addons/catalog/'}];
-  if (addons.length) {
-    items.push(
-      {label: 'KubeVela', to: at('kubevela')},
-      ...categories.map((c) => ({label: c, to: at(categoryId(c))})),
-      {label: 'Experimental', to: at('experimental')},
-    );
-  }
-  // Docusaurus loads the config more than once, so the menu replaces any made before.
-  const nav = config.themeConfig.navbar.items.filter((i) => i.label !== 'Addons');
-  const docs = nav.findIndex((i) => i.label === 'Documentation');
-  nav.splice(docs + 1, 0, {type: 'dropdown', label: 'Addons', position: 'left', to: '/addons/catalog/', items});
-  config.themeConfig.navbar.items = nav;
-}
-
 // The announcement bar and the next community call are read from GitHub at
 // build time; with nothing to announce the site has no bar. The generated
 // addon catalog pages are fetched then too, before the docs load.
@@ -563,7 +539,8 @@ module.exports = async function createConfig() {
   }
   config.customFields = { ...config.customFields, nextCall };
   const addons = loadAddonCatalog();
-  addAddonsMenu(addons);
+  // The Addon Catalog section the other docs sidebars end with (src/theme/DocSidebar).
+  config.customFields = {...config.customFields, addonSidebar: otherSidebarsSection(addons)};
   config.staticDirectories = ['static', ADDON_STATIC_DIR];
   config.stylesheets = [...(config.stylesheets || []), '/addon-logos/sidebar.css'];
   // A build that skips the catalog on purpose (ADDON_CATALOG=skip) has links to addon pages with nowhere to go.
