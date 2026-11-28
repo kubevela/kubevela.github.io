@@ -83,8 +83,8 @@ export default function ReportProblem() {
   const unversioned = versions.length === 1 && version.version === 'current' && version.label === 'Next';
   const versionName = unversioned
     ? ''
-    : version.label === version.version
-      ? version.version
+    : version.label === version.version || version.label.endsWith(` ${version.version}`)
+      ? version.label
       : `${version.label} (${version.version})`;
   const href = issueUrl({
     title: metadata.title,
@@ -93,6 +93,7 @@ export default function ReportProblem() {
       siteConfig.trailingSlash && !metadata.permalink.endsWith('/') ? `${metadata.permalink}/` : metadata.permalink,
       siteConfig.url,
     ).href,
+    permalink: metadata.permalink,
     section: version.pluginId,
     version: versionName,
     category,

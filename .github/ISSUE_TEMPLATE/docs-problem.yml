@@ -2,6 +2,7 @@ name: Docs problem
 description: Something on a kubevela.io docs page is wrong, out of date or hard to follow.
 title: "Docs: "
 labels: ["type/docs"]
+type: Bug
 body:
   - type: markdown
     attributes:
@@ -25,7 +26,7 @@ body:
     id: version
     attributes:
       label: Docs version
-      description: The version of the section the page is in, for example `v1.11`, `Next` or `Workflow 0.7`. Leave it empty for a section with no versions (Addons, Terraform, Cluster Gateway, Prism, Videos).
+      description: The version of the section the page is in, for example `v1.11`, `Next` or `VelaUX 1.9`. Leave it empty for a section with no versions (Addons, Videos).
       placeholder: v1.11
   - type: dropdown
     id: category
