@@ -3,7 +3,7 @@ title: Introduction
 description: What the Terraform controller is, who it is for, and how KubeVela uses it to provision cloud resources.
 ---
 
-[terraform-controller](https://github.com/kubevela/terraform-controller) runs Terraform from inside Kubernetes. You give it Terraform (inline HCL, or a module in a git repository) as a `Configuration` object, and it runs `terraform init` and `terraform apply` in a Job, keeps the state in the cluster, and writes the Terraform outputs into a Secret your workloads can read. Delete the `Configuration` and it runs `terraform destroy`.
+[terraform-controller](https://github.com/kubevela/terraform-controller) runs Terraform from inside Kubernetes. You give it Terraform (inline HCL, or a module in a git repository) as a `Configuration` object, and it runs `terraform init` and `terraform apply` in a Job, keeps the state in the cluster by default (or in S3 with `backendType: s3`), and, if you set `writeConnectionSecretToRef`, writes the Terraform outputs into a Secret your workloads can read. Delete the `Configuration` and it runs `terraform destroy`, unless `deleteResource` is `false`.
 
 It is how KubeVela provisions cloud resources: an RDS database, an OSS or S3 bucket, a VPC, a DNS zone. The resource sits in the same Application as the workload that uses it, and the connection details reach that workload as a Secret, with no hand-off between teams.
 

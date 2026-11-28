@@ -51,7 +51,7 @@ Now ask for a longer name:
 
 ```shell
 kubectl patch configuration pet --type merge -p '{"spec":{"variable":{"length":4}}}'
-sleep 5
+kubectl wait configuration/pet --for=jsonpath='{.status.apply.state}'=ProvisioningAndChecking --timeout=1m
 kubectl wait configuration/pet --for=jsonpath='{.status.apply.state}'=Available --timeout=10m
 kubectl get configuration pet
 ```

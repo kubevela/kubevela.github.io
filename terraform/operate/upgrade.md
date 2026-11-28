@@ -5,12 +5,7 @@ description: Upgrade terraform-controller with Helm or the KubeVela addon, upgra
 
 ## With Helm
 
-```shell
-helm repo update kubevela
-helm upgrade terraform-controller kubevela/terraform-controller --version 0.9.1 -n <namespace> --reuse-values
-```
-
-Helm installs a chart's `crds/` on the first install and never touches them again, so apply the new release's CRDs yourself:
+Helm installs a chart's `crds/` on the first install and never touches them again, so apply the new release's CRDs yourself first, before the new controller starts writing:
 
 ```shell
 kubectl apply --server-side --force-conflicts \
@@ -18,7 +13,14 @@ kubectl apply --server-side --force-conflicts \
   -f https://raw.githubusercontent.com/kubevela/terraform-controller/v0.9.1/chart/crds/terraform.core.oam.dev_providers.yaml
 ```
 
-Without that, a field added since your first install (`spec.gitRef` arrived in 0.8.0) is dropped by the API server when it is written: the Configuration is accepted, and the field is silently gone.
+Without the new CRDs, a field added since your first install (`spec.gitRef` arrived in 0.8.0) is dropped by the API server when it is written: the Configuration is accepted, and the field is silently gone.
+
+Then upgrade the chart:
+
+```shell
+helm repo update kubevela
+helm upgrade terraform-controller kubevela/terraform-controller --version 0.9.1 -n <namespace> --reuse-values
+```
 
 ## With the KubeVela addon
 
@@ -47,7 +49,7 @@ Secrets the controller created since 0.7.10 carry these labels already, so nothi
 
 ### To 0.9.0
 
-- The controller and the images it starts are pinned by digest: `terraformImage` is `oamdev/docker-terraform:1.1.6` (Terraform 1.1.9 on Alpine 3.24), `gitImage` and `busyboxImage` no longer float on `latest`. If you mirror images, mirror these.
+- The images the controller starts are pinned by digest, and no longer float on `latest`: `terraformImage` is `oamdev/docker-terraform:1.1.6@sha256:92a21948dfb27dd2e842077adcc769dd85bcf8b1e0785eb0abcf24895858b881` (Terraform 1.1.9 on Alpine 3.24), with `gitImage` and `busyboxImage` pinned the same way in the chart's values. The controller's own image is the release tag. If you mirror images, mirror these digests.
 - Built with Go 1.27.1 and Kubernetes client libraries v0.37. The `linux/arm64` image now really contains an arm64 controller.
 - `jobNodeSelector` works as a map or a JSON string; a value wrapped in single quotes, the old workaround, keeps working.
 - `spec.remote` with `gitCredentialsSecretReference` works with current `alpine/git` (OpenSSH 10).

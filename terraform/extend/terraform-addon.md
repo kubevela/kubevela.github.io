@@ -15,10 +15,11 @@ If it has been supported by Terraform Controller, you can continue to extend the
 
 ## Prepare metadata for the Cloud Provider
 
-- Clone oam-dev/catalog
+- Clone kubevela/catalog, and work from its root
 
 ```bash
 $ git clone https://github.com/kubevela/catalog.git
+$ cd catalog
 ```
   
 - Prepare a metadata file
@@ -75,8 +76,11 @@ metadata.yaml readme.md     resources     template.yaml
 
 Enable the addon Check whether a `Provider` is created whose name is the same as your cloud provider.
 
+`vela addon enable` takes the credentials as parameters only. Read them into variables first, so they aren't saved in your shell history; they are still in the command's arguments while it runs, so do this on a machine only you use:
+
 ```shell
-$ vela addon enable ./addons/terraform-tencent TENCENTCLOUD_SECRET_ID=xxx TENCENTCLOUD_SECRET_KEY=yyy TENCENTCLOUD_REGION=ap-chengdu
+$ read -rs TENCENTCLOUD_SECRET_ID; read -rs TENCENTCLOUD_SECRET_KEY
+$ vela addon enable ./addons/terraform-tencent TENCENTCLOUD_SECRET_ID="$TENCENTCLOUD_SECRET_ID" TENCENTCLOUD_SECRET_KEY="$TENCENTCLOUD_SECRET_KEY" TENCENTCLOUD_REGION=ap-chengdu
 I0207 10:15:14.005269   32481 apply.go:106] "patching object" name="addon-terraform-tencent" resource="core.oam.dev/v1beta1, Kind=Application"
 I0207 10:15:14.138645   32481 apply.go:106] "patching object" name="addon-secret-terraform-tencent" resource="/v1, Kind=Secret"
 Addon: terraform-tencent enabled Successfully.

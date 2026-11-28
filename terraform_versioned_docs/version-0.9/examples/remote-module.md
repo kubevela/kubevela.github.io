@@ -16,6 +16,7 @@ apiVersion: terraform.core.oam.dev/v1beta2
 kind: Configuration
 metadata:
   name: random-remote
+  namespace: default
 spec:
   remote: https://github.com/kubevela/terraform-controller.git
   path: examples/tf-native/random
@@ -29,8 +30,8 @@ spec:
 
 ```shell
 kubectl apply -f remote.yaml
-kubectl wait configuration/random-remote --for=jsonpath='{.status.apply.state}'=Available --timeout=10m
-kubectl get configuration random-remote
+kubectl wait configuration/random-remote --for=jsonpath='{.status.apply.state}'=Available --timeout=10m -n default
+kubectl get configuration random-remote -n default
 ```
 
 ```console
@@ -43,7 +44,7 @@ random-remote   Available             36s
 The apply Job's pod clones the repository in its `git-configuration` init container:
 
 ```shell
-kubectl logs job/random-remote-apply -c git-configuration
+kubectl logs job/random-remote-apply -c git-configuration -n default
 ```
 
 ```console
@@ -53,7 +54,7 @@ Cloning into '/opt/tf-backend'...
 Terraform's own output is in the main container, `terraform-executor` (it is coloured; `| sed 's/\x1b\[[0-9;]*m//g'` strips the escapes):
 
 ```shell
-kubectl logs job/random-remote-apply -c terraform-executor | tail -6
+kubectl logs job/random-remote-apply -c terraform-executor -n default | tail -6
 ```
 
 ```console
@@ -67,7 +68,7 @@ random_id = "b489e985fcee6157"
 And the output in the connection Secret:
 
 ```shell
-kubectl get secret random-remote-conn -o jsonpath='{.data.random_id}' | base64 -d; echo
+kubectl get secret random-remote-conn -o jsonpath='{.data.random_id}' -n default | base64 -d; echo
 ```
 
 ```console
@@ -82,6 +83,6 @@ kubectl delete -f remote.yaml
 
 ## Notes
 
-- `remote` takes a public repository over HTTPS. For a private one, use an SSH URL and `gitCredentialsSecretReference`, naming a Secret in the Configuration's namespace with the private key under `ssh-privatekey` (the `kubernetes.io/ssh-auth` layout) and the host's key under `known_hosts`.
+- `remote` takes a public repository over HTTPS. For a private one, use an SSH URL and `gitCredentialsSecretReference`, naming the Secret's `name` and `namespace`, where the namespace is the one the Terraform Jobs run in (the Configuration's own, or `controllerNamespace` when that's set), with the private key under `ssh-privatekey` (the `kubernetes.io/ssh-auth` layout) and the host's key under `known_hosts`.
 - `gitRef` takes one of `branch`, `tag` or `commit`. Without it, the default branch is cloned, so a change to the repository changes what the next apply runs.
 - A KubeVela component type does the same with `schematic.terraform.type: remote`, `configuration: <repository URL>` and `path`: see [Extend Cloud Resources](../extend/cloud-resource-component.md).
