@@ -120,7 +120,7 @@ The command runs inside the gateway's container, and the `oamdev/cluster-gateway
 
 ### Cloud provider clusters
 
-Cluster Gateway 1.10.0-alpha.1 has no built-in support for EKS, GKE or AKS credentials: a managed cluster uses one of the three types above. For short-lived cloud tokens, `Dynamic` with a custom image is the way to refresh them.
+Cluster Gateway 1.9.2 has no built-in support for EKS, GKE or AKS credentials: a managed cluster uses one of the three types above. For short-lived cloud tokens, `Dynamic` with a custom image is the way to refresh them.
 
 `vela cluster join` doesn't keep an exec plugin. Given a kubeconfig whose user is an exec plugin (the usual EKS kubeconfig), it runs the plugin once on your machine and stores the token it gets as a `ServiceAccountToken` Secret. That token stops working when it expires, about 15 minutes later for EKS. Join such clusters with a ServiceAccount token instead.
 

@@ -21,7 +21,7 @@ flowchart LR
 
 | Field | Key | What it holds |
 | --- | --- | --- |
-| Label | `cluster.core.oam.dev/cluster-credential-type` | **Required.** `X509Certificate`, `ServiceAccountToken` or `Dynamic`. A Secret without it is not a cluster: it's left out of the list, and reads of it return NotFound. |
+| Label | `cluster.core.oam.dev/cluster-credential-type` | **Required.** `X509Certificate`, `ServiceAccountToken` or `Dynamic` (`Dynamic` from 1.9.2; 1.9.0-alpha.2 can't read it). A Secret without it is not a cluster: it's left out of the list, and reads of it return NotFound. |
 | Label | `cluster.core.oam.dev/cluster-endpoint-type` | `Const` (the default) or `ClusterProxy`, for clusters reached through OCM's cluster-proxy. |
 | Data | `endpoint` | **Required for `Const`.** The member cluster's kube-apiserver URL, as the gateway's pods can reach it. |
 | Data | `ca.crt` (or `ca`) | The CA that signed the member's serving certificate. Leave it out and the gateway skips TLS verification. |

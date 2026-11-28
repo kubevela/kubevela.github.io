@@ -13,7 +13,7 @@ Most of the generated code has a Makefile target. Change the types, then regener
 | `pkg/generated/clientset/` | The `cluster.core.oam.dev/v1alpha1` types | `make client-gen` (`client-gen` v0.31.1) |
 | `pkg/apis/cluster/v1alpha1/zz_generated.deepcopy.go` | The `ClusterGateway` and `VirtualCluster` types | none: see below |
 
-`make test` and `make` run `generate` and `generate-openapi` (and `make test` also `manifests`) before they build anything, so the first three stay up to date on their own. `client-gen` isn't part of either: run it when you add a type or change what the client needs. At `v1.10.0-alpha.1`, each of these targets reproduces the committed files exactly.
+`make test` and `make` run `generate` and `generate-openapi` (and `make test` also `manifests`) before they build anything, so the first three stay up to date on their own. `client-gen` isn't part of either: run it when you add a type or change what the client needs.
 
 `openapi-gen` prints a list of `API rule violation: names_match` lines for the apimachinery types on every run. They're expected, and don't fail the build.
 

@@ -8,7 +8,7 @@ Cluster Gateway is configured with command-line flags. With the standalone chart
 
 ## Gateway flags
 
-These are the gateway's own flags, the same in 1.9.2 and 1.10.0-alpha.1:
+These are the gateway's own flags in 1.9.2:
 
 | Flag | Default | What it does |
 | --- | --- | --- |
@@ -32,8 +32,6 @@ It's built on the Kubernetes API server library, so it also takes the standard a
 | `--enable-priority-and-fairness` | `true` | API priority and fairness on the gateway's own requests. vela-core's chart turns it off. |
 | `--feature-gates` | | The [feature gates](#feature-gates) below. |
 | `-v` | `0` | Log verbosity. |
-
-1.10.0-alpha.1 dropped the etcd flags and the `component:Gate=value` form of `--feature-gates`: see [Upgrade](./upgrade.md).
 
 ## Feature gates
 

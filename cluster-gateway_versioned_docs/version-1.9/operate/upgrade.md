@@ -1,6 +1,6 @@
 ---
 title: Upgrade
-description: Upgrade Cluster Gateway with KubeVela or on its own, and what changed from 1.9.2 to 1.10.0-alpha.1.
+description: Upgrade Cluster Gateway with KubeVela or on its own, and what changed from 1.9.0-alpha.2 to 1.9.2.
 ---
 
 The gateway stores nothing, so an upgrade is a rollout of the new image: cluster Secrets stay as they are, and the new pods read them as they start. Requests in flight on an old pod are cut off when it stops, so run more than one replica (see [High Availability](./high-availability.md)) if a watch or `exec` dropping mid-upgrade matters.
@@ -26,15 +26,9 @@ helm upgrade cluster-gateway ./cluster-gateway/charts/cluster-gateway \
 kubectl wait --for=condition=Available apiservice/v1alpha1.cluster.core.oam.dev --timeout=2m
 ```
 
-## 1.9.2 to 1.10.0-alpha.1
+## 1.9.0-alpha.2 to 1.9.2
 
-KubeVela 1.10.10 and 1.11.2 ship 1.9.2, and KubeVela 1.12 ships 1.10.0-alpha.1. Earlier 1.10 and 1.11 patches (1.10.0 to 1.10.9, 1.11.0, 1.11.1) run 1.9.0-alpha.2; from there, the [1.9.0-alpha.2 to 1.9.2 notes](../reference/versions.md#upgrade-notes) apply as well, and ask nothing more of you. The API, the cluster Secret format and the gateway's own flags are the same in both. 1.10.0-alpha.1 builds the server on `k8s.io/apiserver` directly, in place of the `apiserver-runtime` library 1.9.2 used, and moves to Kubernetes 0.37 and Go 1.27. Three things change if you set the gateway's arguments yourself:
-
-* The etcd flags (`--etcd-servers` and the rest) are gone; the gateway never used etcd. A Deployment that still passes one stops at startup with `unknown flag`.
-* `--feature-gates` takes `Gate=value` pairs only. 1.9.2 also took the `component:Gate=value` form, which 1.10.0-alpha.1 rejects as an unrecognized gate.
-* The `MutatingAdmissionPolicy` admission plugin is off unless you list it in `--enable-admission-plugins`.
-
-Neither chart passes an etcd flag or the `component:` form, so a chart install with its own values needs nothing.
+KubeVela 1.10.10 and 1.11.2 ship 1.9.2; earlier 1.10 and 1.11 patches (1.10.0 to 1.10.9, 1.11.0, 1.11.1) and KubeVela 1.9 run 1.9.0-alpha.2. Nothing changes for you: the API, the cluster Secret format and the gateway's flags are the same. 1.9.2 adds the `Dynamic` credential type, moves to Kubernetes 0.31 libraries and Go 1.23, and accepts the removed `APIPriorityAndFairness` gate instead of failing on it.
 
 ## Checking it
 
