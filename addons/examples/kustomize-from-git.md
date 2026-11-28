@@ -127,4 +127,4 @@ The Kustomization is deleted with the Application, and Flux deletes what it appl
 
 ## Reference
 
-- [fluxcd addon](../fluxcd.md#kustomize): every `kustomize` parameter.
+- [`kustomize`](/addons/catalog/fluxcd/definitions/kustomize), in the fluxcd addon: every parameter.

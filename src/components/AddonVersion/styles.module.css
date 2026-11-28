@@ -1,0 +1,12 @@
+.bar { display: flex; align-items: center; gap: .5rem; justify-content: flex-end; margin: -.5rem 0 1rem; min-width: 0; }
+.label { font-size: .8rem; font-weight: 600; color: var(--ifm-color-emphasis-700); }
+.select {
+  min-width: 0; max-width: 100%; text-overflow: ellipsis;
+  font: inherit; font-size: .85rem; padding: .3rem 2rem .3rem .65rem; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--ifm-color-emphasis-300); background-color: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base); appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='14' height='14'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right .55rem center;
+}
+.select:focus { outline: 2px solid var(--ifm-color-primary); outline-offset: 1px; }
+.banner { margin-bottom: 1.25rem; }
