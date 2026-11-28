@@ -26,6 +26,29 @@ jobs:
       - name: Check Link
         run: make check-sort
 
+  # GitHub drops an issue form it can't parse and shows readers a YAML error instead, so a broken one fails here.
+  check-issue-forms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Parse the issue forms
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - .github/ISSUE_TEMPLATE/*.yml <<'PY'
+          import sys, yaml
+          failed = False
+          for path in sys.argv[1:]:
+              try:
+                  form = yaml.safe_load(open(path))
+                  missing = [k for k in ("name", "description", "body") if k not in form]
+                  if missing:
+                      raise ValueError("missing " + ", ".join(missing))
+              except Exception as e:
+                  print(f"::error file={path}::{e}")
+                  failed = True
+          sys.exit(1 if failed else 0)
+          PY
+
   checks:
     runs-on: ubuntu-latest
     steps:
