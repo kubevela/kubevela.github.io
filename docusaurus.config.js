@@ -527,8 +527,8 @@ function addAddonsMenu(addons) {
   const at = (id) => `/addons/catalog/#${id}`;
   const categories = [...new Set(addons.filter((a) => !a.experimental && a.category !== 'KubeVela').map((a) => a.category || 'Other'))]
     .sort((x, y) => (x === 'Other') - (y === 'Other') || x.localeCompare(y));
-  // Each category needs an anchor of its own, and KubeVela and Experimental are taken by their tabs.
-  const ids = new Map([['kubevela', 'KubeVela'], ['experimental', 'Experimental']]);
+  // Each category needs an anchor of its own, and the tabs' ids are taken.
+  const ids = new Map([['verified', 'Verified'], ['kubevela', 'KubeVela'], ['experimental', 'Experimental']]);
   for (const c of categories) {
     const id = categoryId(c);
     if (ids.has(id)) throw new Error(`[addon-catalog] categories "${ids.get(id)}" and "${c}" share the anchor #${id}`);
