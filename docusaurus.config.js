@@ -63,6 +63,8 @@ const config = {
   },
   themes: ['@docusaurus/theme-mermaid'],
   themeConfig: {
+    // Opening a sidebar category closes its siblings, so one addon, version or section is open at a time.
+    docs: {sidebar: {autoCollapseCategories: true}},
     // The card shown when a page is shared on Slack, social sites and the like.
     image: 'img/social-card.png',
     algolia: {
@@ -525,6 +527,13 @@ function addAddonsMenu(addons) {
   const at = (id) => `/addons/catalog/#${id}`;
   const categories = [...new Set(addons.filter((a) => !a.experimental && a.category !== 'KubeVela').map((a) => a.category || 'Other'))]
     .sort((x, y) => (x === 'Other') - (y === 'Other') || x.localeCompare(y));
+  // Each category needs an anchor of its own, and KubeVela and Experimental are taken by their tabs.
+  const ids = new Map([['kubevela', 'KubeVela'], ['experimental', 'Experimental']]);
+  for (const c of categories) {
+    const id = categoryId(c);
+    if (ids.has(id)) throw new Error(`[addon-catalog] categories "${ids.get(id)}" and "${c}" share the anchor #${id}`);
+    ids.set(id, c);
+  }
   const items = [{label: 'Addon Catalog', to: '/addons/catalog/'}];
   if (addons.length) {
     items.push(

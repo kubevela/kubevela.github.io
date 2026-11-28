@@ -15,8 +15,8 @@ function addonItem(addon) {
   return {
     type: 'category',
     label: addon.name,
-    // Its logo, from the stylesheet scripts/addon-catalog.js writes.
-    className: addon.logo ? `addon-sidebar-logo addon-sidebar-logo-${addon.name}` : undefined,
+    // Its logo, from the stylesheet scripts/addon-catalog.js writes, or a placeholder.
+    className: `addon-sidebar-logo addon-sidebar-logo-${addon.name}`,
     link: { type: 'doc', id: `${dir}/index` },
     items: [
       ...others,

@@ -1343,7 +1343,12 @@ details > .addon-param:first-of-type {
   border-radius: 10px;
 }
 
-// An addon's logo before its name in the Addons sidebar (the URL comes from /addon-logos/sidebar.css).
+// An addon's logo before its name in the Addons sidebar (the URL comes from /addon-logos/sidebar.css); an addon
+// without one shows a plain package.
+:where(.addon-sidebar-logo) {
+  --addon-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7z'/%3E%3Cpath d='M3 7l9 5 9-5M12 12v10'/%3E%3C/svg%3E");
+}
+
 .addon-sidebar-logo > .menu__list-item-collapsible > .menu__link {
   display: flex;
   align-items: center;
@@ -1356,4 +1361,9 @@ details > .addon-param:first-of-type {
   margin-right: 0.5rem;
   background: var(--addon-logo) center / contain no-repeat;
   content: '';
+}
+
+// An addon's pages line up under its name, not under its logo.
+.menu .addon-sidebar-logo > .menu__list {
+  padding-left: 1.6rem;
 }

@@ -47,7 +47,12 @@ export default function AddonCatalog({addons}) {
   // A link to #kubevela or #experimental opens that tab; one to a category opens the tab holding it, at the category.
   const {hash} = useLocation();
   useEffect(() => {
-    const id = decodeURIComponent(hash.replace(/^#/, ''));
+    let id;
+    try {
+      id = decodeURIComponent(hash.replace(/^#/, ''));
+    } catch {
+      return;
+    }
     if (!id) return;
     const tab = TABS.find(([t]) => t === id);
     const holder = tab ? tab[0] : TABS.find(([t, , has]) => addons.some((a) => has(a) && categoryId(a.category || 'Other') === id))?.[0];
