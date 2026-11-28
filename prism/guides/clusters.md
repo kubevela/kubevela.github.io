@@ -25,7 +25,7 @@ Use `vela-clusters` or `clusters.prism.oam.dev` in commands. The short name `vc`
 | Entry | From |
 | --- | --- |
 | `local` | Always there, first: the hub itself, credential type `Internal`, endpoint `-`. |
-| One per cluster Secret | Secrets in the storage namespace (`vela-system`) with the `cluster.core.oam.dev/cluster-credential-type` label, which `vela cluster join` writes. A Secret without an endpoint is left out. |
+| One per cluster Secret | Secrets in the storage namespace (`vela-system`) with the `cluster.core.oam.dev/cluster-credential-type` label, which `vela cluster join` writes. A Secret with neither an `endpoint` nor a `cluster.core.oam.dev/cluster-endpoint-type` label is left out; with the label, `ENDPOINT` shows its value, such as `ClusterProxy`. |
 | One per OCM ManagedCluster | ManagedClusters with at least one client config, if OCM is installed, credential type `ManagedCluster`. `ACCEPTED` is the ManagedCluster's `hubAcceptsClient`. A Secret of the same name wins. |
 
 The alias is the Secret's `cluster.core.oam.dev/cluster-alias` annotation, which `vela cluster alias` sets. Labels are the Secret's or ManagedCluster's, minus any under `cluster.core.oam.dev/`; Prism adds `cluster.core.oam.dev/control-plane`, `true` only for `local`. Label selectors work on what you see: `kubectl get vela-clusters -l env=staging` drops `local`, and `-l cluster.core.oam.dev/control-plane=false` lists only the members.

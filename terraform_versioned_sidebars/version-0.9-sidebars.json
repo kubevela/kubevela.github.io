@@ -1,0 +1,355 @@
+{
+  "terraform": [
+    {
+      "type": "category",
+      "label": "Getting Started",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/getting-started"
+      },
+      "items": [
+        "getting-started/introduction",
+        "getting-started/install",
+        "getting-started/quick-start"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Concepts",
+      "link": {
+        "type": "generated-index",
+        "slug": "/concepts"
+      },
+      "items": [
+        "concepts/how-it-works"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Guides",
+      "link": {
+        "type": "generated-index",
+        "slug": "/guides"
+      },
+      "items": [
+        "guides/consume-cloud-services",
+        {
+          "type": "category",
+          "label": "Databases",
+          "items": [
+            "guides/provision-and-consume-database",
+            "guides/provision-and-initiate-database",
+            "guides/secure-your-database-connection",
+            "guides/provision-an-rds-instance-with-more-than-one-database",
+            "guides/provision-instance-and-database-separately"
+          ]
+        },
+        "guides/elastic-cloud-provider",
+        {
+          "type": "category",
+          "label": "Extend",
+          "items": [
+            "extend/cloud-resource-component",
+            "extend/terraform-addon"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Examples",
+      "link": {
+        "type": "generated-index",
+        "slug": "/examples"
+      },
+      "items": [
+        "examples/application-component",
+        "examples/remote-module",
+        "examples/kubernetes-backend",
+        "examples/update-and-delete",
+        "examples/cloud-resource-dry-run"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Operate",
+      "link": {
+        "type": "generated-index",
+        "slug": "/operate"
+      },
+      "items": [
+        "operate/configure",
+        "operate/upgrade",
+        "operate/troubleshooting"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Contributor Onboarding",
+      "link": {
+        "type": "generated-index",
+        "slug": "/developer"
+      },
+      "items": [
+        "developer/overview",
+        "developer/build-and-test",
+        "developer/pull-requests"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Reference",
+      "link": {
+        "type": "generated-index",
+        "slug": "/reference"
+      },
+      "items": [
+        "versions",
+        {
+          "type": "category",
+          "label": "Cloud Resources",
+          "link": {
+            "type": "doc",
+            "id": "reference/cloud-resources-list"
+          },
+          "items": [
+            {
+              "type": "category",
+              "label": "Alibaba Cloud",
+              "items": [
+                "reference/alibaba-ack",
+                "reference/alibaba-amqp",
+                "reference/alibaba-ask",
+                "reference/alibaba-deploy-website",
+                "reference/alibaba-dns",
+                "reference/alibaba-ecs",
+                "reference/alibaba-eip",
+                "reference/alibaba-eip-slb-ecs-rds",
+                "reference/alibaba-kms",
+                "reference/alibaba-kubernetes-networking",
+                "reference/alibaba-market-tensorflow",
+                "reference/alibaba-mns-queue",
+                "reference/alibaba-mns-topic",
+                "reference/alibaba-mongodb",
+                "reference/alibaba-mongodb-multi",
+                "reference/alibaba-mse",
+                "reference/alibaba-nas",
+                "reference/alibaba-network-with-nat",
+                "reference/alibaba-oss",
+                "reference/alibaba-oss-website",
+                "reference/alibaba-private-zone",
+                "reference/alibaba-rabbitmq",
+                "reference/alibaba-ram",
+                "reference/alibaba-ram-fc",
+                "reference/alibaba-rds",
+                "reference/alibaba-rds-preview",
+                "reference/alibaba-redis",
+                "reference/alibaba-remote-backend",
+                "reference/alibaba-rocketmq",
+                "reference/alibaba-sae-application",
+                "reference/alibaba-sae-auto-config-application",
+                "reference/alibaba-sae-namespace",
+                "reference/alibaba-security-group",
+                "reference/alibaba-slb",
+                "reference/alibaba-slb-acl",
+                "reference/alibaba-slb-listener",
+                "reference/alibaba-slb-rule",
+                "reference/alibaba-sls-project",
+                "reference/alibaba-sls-store",
+                "reference/alibaba-vpc",
+                "reference/alibaba-vpc-ecs-eip",
+                "reference/alibaba-vpc-privatelink-connection",
+                "reference/alibaba-vpn-gateway",
+                "reference/alibaba-vswitch"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "AWS",
+              "items": [
+                "reference/aws-acm",
+                "reference/aws-alb",
+                "reference/aws-autoscaling",
+                "reference/aws-bridgecrew-read-only",
+                "reference/aws-cis-alarms",
+                "reference/aws-cloudfront",
+                "reference/aws-cloudfront-s3-cdn",
+                "reference/aws-cloudwatch-cis-alarms",
+                "reference/aws-cloudwatch-log-group",
+                "reference/aws-cloudwatch-log-metric-filter",
+                "reference/aws-cloudwatch-metric-alarm",
+                "reference/aws-cloudwatch-metric-alarms",
+                "reference/aws-cloudwatch-metric-alarms-by-multiple-dimensions",
+                "reference/aws-config",
+                "reference/aws-delegation-sets",
+                "reference/aws-dynamodb-table",
+                "reference/aws-ec2-instance",
+                "reference/aws-ecs",
+                "reference/aws-eks",
+                "reference/aws-eks-cluster-autoscaler",
+                "reference/aws-eks-external-dns",
+                "reference/aws-eks-kube-state-metrics",
+                "reference/aws-eks-node-problem-detector",
+                "reference/aws-elasticache-redis",
+                "reference/aws-elb",
+                "reference/aws-emr",
+                "reference/aws-guardduty",
+                "reference/aws-iam-account",
+                "reference/aws-iam-assumable-role",
+                "reference/aws-iam-assumable-role-with-oidc",
+                "reference/aws-iam-assumable-role-with-saml",
+                "reference/aws-iam-assumable-roles",
+                "reference/aws-iam-assumable-roles-with-saml",
+                "reference/aws-iam-eks-role",
+                "reference/aws-iam-group-with-assumable-roles-policy",
+                "reference/aws-iam-group-with-policies",
+                "reference/aws-iam-nofile",
+                "reference/aws-iam-policy",
+                "reference/aws-iam-policy-document-aggregator",
+                "reference/aws-iam-read-only-policy",
+                "reference/aws-iam-role",
+                "reference/aws-iam-s3-user",
+                "reference/aws-iam-system-user",
+                "reference/aws-iam-user",
+                "reference/aws-key-pair",
+                "reference/aws-kms-key",
+                "reference/aws-lambda",
+                "reference/aws-lambda-do-it-all",
+                "reference/aws-lambda-with-inline-code",
+                "reference/aws-log-group",
+                "reference/aws-log-metric-filter",
+                "reference/aws-metric-alarm",
+                "reference/aws-metric-alarms-by-multiple-dimensions",
+                "reference/aws-mq",
+                "reference/aws-notify-slack",
+                "reference/aws-rds",
+                "reference/aws-rds-aurora",
+                "reference/aws-records",
+                "reference/aws-route53-alias",
+                "reference/aws-route53-cluster-hostname",
+                "reference/aws-route53-delegation-sets",
+                "reference/aws-route53-records",
+                "reference/aws-route53-zones",
+                "reference/aws-s3",
+                "reference/aws-s3-log-storage",
+                "reference/aws-secretsmanager-for-rollbar-access-tokens",
+                "reference/aws-security-group",
+                "reference/aws-security-hub",
+                "reference/aws-sns-topic",
+                "reference/aws-sqs",
+                "reference/aws-ssm-parameter-store",
+                "reference/aws-subnet",
+                "reference/aws-utils",
+                "reference/aws-vpc",
+                "reference/aws-zones"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Azure",
+              "items": [
+                "reference/azure-database-mariadb",
+                "reference/azure-resource-group",
+                "reference/azure-storage-account",
+                "reference/azure-subnet",
+                "reference/azure-virtual-network"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Baidu Cloud",
+              "items": [
+                "reference/baidu-vpc"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Elastic Cloud",
+              "items": [
+                "reference/elastic-ec-deployment"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Google Cloud",
+              "items": [
+                "reference/gcp-appengine",
+                "reference/gcp-audit-log",
+                "reference/gcp-backend-service",
+                "reference/gcp-basic-vpc-module",
+                "reference/gcp-bastion",
+                "reference/gcp-bootstrap",
+                "reference/gcp-cloudfunction",
+                "reference/gcp-cloudsql",
+                "reference/gcp-cluster",
+                "reference/gcp-compute-firewall",
+                "reference/gcp-compute-forwarding-rule",
+                "reference/gcp-compute-forwarding-rule-dcos",
+                "reference/gcp-compute-forwarding-rule-masters",
+                "reference/gcp-compute-forwarding-rule-public-agents",
+                "reference/gcp-config",
+                "reference/gcp-custom-role",
+                "reference/gcp-dcos",
+                "reference/gcp-dns-module",
+                "reference/gcp-elasticsearch",
+                "reference/gcp-environment-setup",
+                "reference/gcp-firewall-rules",
+                "reference/gcp-gci",
+                "reference/gcp-gcs",
+                "reference/gcp-gke-regional",
+                "reference/gcp-googlecomputeinstance",
+                "reference/gcp-hashicorp-suite",
+                "reference/gcp-helmrepo",
+                "reference/gcp-infrastructure",
+                "reference/gcp-instance",
+                "reference/gcp-instance-module",
+                "reference/gcp-kthw",
+                "reference/gcp-masters",
+                "reference/gcp-memorystore-redis",
+                "reference/gcp-mq",
+                "reference/gcp-network",
+                "reference/gcp-network-peering",
+                "reference/gcp-openwisp",
+                "reference/gcp-private-agents",
+                "reference/gcp-public-agents",
+                "reference/gcp-service",
+                "reference/gcp-service-account",
+                "reference/gcp-sfabric",
+                "reference/gcp-statebucket",
+                "reference/gcp-staticip",
+                "reference/gcp-storage",
+                "reference/gcp-subnet",
+                "reference/gcp-tested-oses",
+                "reference/gcp-vpc"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Tencent Cloud",
+              "items": [
+                "reference/tencent-subnet",
+                "reference/tencent-vpc"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "vSphere",
+              "items": [
+                "reference/vsphere-file",
+                "reference/vsphere-folder"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Other",
+              "items": [
+                "reference/deploy-website"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

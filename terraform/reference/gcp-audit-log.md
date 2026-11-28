@@ -15,7 +15,7 @@ Terraform module for configuring an integration with Google Cloud Platform Organ
  ------------ | ------------- | ------------- | ------------- | ------------- 
  bucket_force_destroy |  | bool | false |  
  bucket_labels | Set of labels which will be added to the audit log bucket | map(string) | false |  
- bucket_region | The region where the new bucket will be created, valid values for Multi-regions are (EU, US or ASIA) alternatively you can set a single region or Dual-regions follow the naming convention as outlined in the GCP bucket locations documentation https://cloud.google.com/storage/docs/locations#available-locations|string|US|false| | string | false |  
+ bucket_region | The region where the new bucket will be created, valid values for Multi-regions are (EU, US or ASIA) alternatively you can set a single region or Dual-regions follow the naming convention as outlined in the GCP bucket locations documentation https://cloud.google.com/storage/docs/locations#available-locations. Default: `US` | string | false |
  custom_filter | Customer defined Audit Log filter which will supersede all other filter options when defined | string | false |  
  enable_ubla | Boolean for enabling Uniform Bucket Level Access on the audit log bucket.  Default is true | bool | false |  
  existing_bucket_name | The name of an existing bucket you want to send the logs to | string | false |  
@@ -38,7 +38,7 @@ Terraform module for configuring an integration with Google Cloud Platform Organ
  service_account_private_key | The private key in JSON format, base64 encoded (required when use_existing_service_account is set to true) | string | false |  
  use_existing_service_account | Set this to true to use an existing Service Account | bool | false |  
  wait_time | Amount of time to wait before the next resource is provisioned. | string | false |  
- writeConnectionSecretToRef | The secret which the cloud resource connection will be written to | [writeConnectionSecretToRef](#writeConnectionSecretToRef) | false |  
+ writeConnectionSecretToRef | The secret which the cloud resource connection will be written to | [writeConnectionSecretToRef](#writeconnectionsecrettoref) | false |
 
 
 #### writeConnectionSecretToRef

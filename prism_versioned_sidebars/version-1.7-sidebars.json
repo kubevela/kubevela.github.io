@@ -1,0 +1,108 @@
+{
+  "prism": [
+    {
+      "type": "category",
+      "label": "Getting Started",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/getting-started",
+        "description": "What Prism is, installing it, and a first run with a namespace user."
+      },
+      "items": [
+        "getting-started/introduction",
+        "getting-started/install",
+        "getting-started/quick-start"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Concepts",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/concepts",
+        "description": "How an API with no storage of its own maps onto the objects behind it."
+      },
+      "items": [
+        "concepts/projections"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Guides",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/guides",
+        "description": "Each API Prism serves, and the RBAC that goes with it."
+      },
+      "items": [
+        "guides/resource-trackers",
+        "guides/clusters",
+        "guides/grafana",
+        "guides/dynamic-resources"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Examples",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/examples",
+        "description": "Complete worked examples on a k3d cluster, each with the output it gives."
+      },
+      "items": [
+        "examples/namespace-reader",
+        "examples/cluster-list",
+        "examples/grafana-with-kubectl",
+        "examples/grafana-from-an-application"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Operate",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/operate",
+        "description": "Configuring, upgrading and troubleshooting a running Prism."
+      },
+      "items": [
+        "operate/configuration",
+        "operate/upgrade",
+        "operate/troubleshooting"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Contributor Onboarding",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/developer",
+        "description": "Working on the prism repository: building, running, testing and getting a change merged."
+      },
+      "items": [
+        "developer/overview",
+        "developer/build-and-run",
+        "developer/testing"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Reference",
+      "collapsed": false,
+      "link": {
+        "type": "generated-index",
+        "slug": "/reference",
+        "description": "Each API and its fields, and the version each KubeVela release gets."
+      },
+      "items": [
+        "reference/api",
+        "reference/versions"
+      ]
+    }
+  ]
+}

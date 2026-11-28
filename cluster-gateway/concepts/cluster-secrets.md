@@ -51,7 +51,7 @@ How to write each one is in [Register Clusters](../guides/register-clusters.md).
 
 With the `SecretCache` feature gate on, which is the default, the gateway watches the Secret namespace and reads Secrets from that cache, so a new, changed or deleted Secret takes effect as soon as the watch delivers it. With the gate off, it reads the Secret from the hub on every request. Either way there is nothing to restart.
 
-A `Dynamic` credential is the exception: the gateway caches the credential the command prints until a minute before its `expirationTimestamp`, and each gateway replica keeps its own cache.
+A `Dynamic` credential is the exception: the gateway caches the credential the command prints until a minute before its `expirationTimestamp`, and each gateway replica keeps its own cache. A credential with no `expirationTimestamp` isn't cached: the command runs on every request.
 
 ## Who can read a cluster's credential
 

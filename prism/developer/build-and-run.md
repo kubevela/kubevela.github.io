@@ -22,7 +22,7 @@ The Makefile has no target for the binary on its own; `make` with no target runs
 ## Build the image
 
 ```shell
-make image-apiserver IMG_TAG=dev ARCH=arm64
+make image-apiserver IMG_TAG=dev ARCH=arm64   # drop ARCH on amd64 nodes
 ```
 
 This builds `oamdev/vela-prism:dev` from `cmd/apiserver/Dockerfile`. `ARCH` defaults to `amd64`; set `arm64` on Apple silicon so the image runs on a local k3d cluster. The build takes under a minute once the Go modules are cached.
@@ -43,7 +43,7 @@ cp -r charts /tmp/prism-chart
 sed -i.bak '/APIPriorityAndFairness/d' /tmp/prism-chart/templates/deployment.yaml
 helm upgrade --install vela-prism /tmp/prism-chart -n vela-system \
   --set image.tag=dev --set image.pullPolicy=Never \
-  --set dynamicAPI.enabled=false --server-side=false --wait
+  --set dynamicAPI.enabled=false --wait
 kubectl wait --for=condition=Available apiservice/v1alpha1.prism.oam.dev --timeout=2m
 kubectl get vela-clusters
 ```
@@ -53,12 +53,12 @@ NAME    ALIAS   CREDENTIAL_TYPE   ENDPOINT   ACCEPTED   LABELS
 local           Internal          -          true       cluster.core.oam.dev/control-plane=true
 ```
 
-`dynamicAPI.enabled=false` unless you're working on dynamic resources, since the empty dynamic group holds up namespace deletion (see [Dynamic Resources](../guides/dynamic-resources.md#turn-it-on)). `--server-side=false` is for Helm 4 (see [Upgrade](../operate/upgrade.md#with-the-chart)).
+`dynamicAPI.enabled=false` unless you're working on dynamic resources, since the empty dynamic group holds up namespace deletion (see [Dynamic Resources](../guides/dynamic-resources.md#turn-it-on)). With Helm 4, add `--server-side=false` (see [Upgrade](../operate/upgrade.md#with-the-chart)); Helm 3 doesn't have the flag.
 
 After a change, rebuild, import, and restart the pod:
 
 ```shell
-make image-apiserver IMG_TAG=dev ARCH=arm64
+make image-apiserver IMG_TAG=dev ARCH=arm64   # drop ARCH on amd64 nodes
 k3d image import oamdev/vela-prism:dev -c prism-demo
 kubectl rollout restart deployment/vela-prism -n vela-system
 ```

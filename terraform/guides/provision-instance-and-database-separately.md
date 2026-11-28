@@ -12,7 +12,7 @@ This guide will take Alibaba Cloud RDS as an example to show how to create an RD
 
 1. `terraform` addon has been enabled
 2. `terraform-alibaba` addon has been enabled, version >= 1.0.3 
-3. Credentials have been configured using `vela provider add terraform-alibaba`
+3. Alibaba Cloud credentials are configured as a Provider named `default`, the one these Applications use: see [Provision by Creating Application](consume-cloud-services.md#provision-by-creating-application). A Provider with another name needs `providerRef` on each component.
 If you have problems, you can follow to this [instruction](../getting-started/install.md) to setup.
 
 ## Steps
@@ -72,6 +72,25 @@ About 2 minutes later, you can check the app status by running `vela status`:
 
 ```shell
 vela status app-db-1 -n default
+```
+
+For a second database on the same instance, apply the same Application again with its own names and the same `existing_instance_id`:
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: app-db-2
+spec:
+  components:
+    - name: demo-database-2
+      type: alibaba-rds-database
+      properties:
+        region: <your-region>
+        existing_instance_id: <your-instance-id>
+        database_name: second_database
+        password: fake_password
+        account_name: second_db_account
 ```
 
 ## Conclusion

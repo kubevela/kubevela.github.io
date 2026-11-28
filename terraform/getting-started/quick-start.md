@@ -37,6 +37,7 @@ apiVersion: terraform.core.oam.dev/v1beta2
 kind: Configuration
 metadata:
   name: random-id
+  namespace: default
 spec:
   hcl: |
     resource "random_id" "server" {
@@ -55,8 +56,8 @@ spec:
 
 ```shell
 kubectl apply -f random.yaml
-kubectl wait configuration/random-id --for=jsonpath='{.status.apply.state}'=Available --timeout=10m
-kubectl get configuration random-id
+kubectl wait configuration/random-id --for=jsonpath='{.status.apply.state}'=Available --timeout=10m -n default
+kubectl get configuration random-id -n default
 ```
 
 The controller starts a Job that runs `terraform init` and `terraform apply`. It shows `ProvisioningAndChecking` while that runs; the first run pulls the Terraform image and the provider, so give it a minute or two. `Available` means the apply finished and the outputs are written:
@@ -71,7 +72,7 @@ random-id   Available             87s
 Each Terraform `output` becomes a key in the connection Secret:
 
 ```shell
-kubectl get secret random-conn -o jsonpath='{.data.random_id}' | base64 -d; echo
+kubectl get secret random-conn -o jsonpath='{.data.random_id}' -n default | base64 -d; echo
 ```
 
 ```console
@@ -81,7 +82,7 @@ kubectl get secret random-conn -o jsonpath='{.data.random_id}' | base64 -d; echo
 The same value is on the Configuration's status:
 
 ```shell
-kubectl get configuration random-id -o jsonpath='{.status.apply.outputs}'; echo
+kubectl get configuration random-id -o jsonpath='{.status.apply.outputs}' -n default; echo
 ```
 
 ```console

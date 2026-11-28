@@ -644,8 +644,8 @@ html:not([data-kv-call='on']) div[class*='announcementBar_']:has(.kv-ann-only-ca
    navbar's version dropdowns are left out of it, and the announcement bar is
    left out of the phone layout. */
 @media (max-width: 996px) {
-  .navbar-sidebar .menu__list-item:has(> .menu__list-item-collapsible > .kv-version),
-  .navbar-sidebar .menu__list-item:has(> .menu__list-item-collapsible > .workflow-version-dropdown) {
+  .navbar-sidebar .menu__list-item:has(> .menu__list-item-collapsible > [class*='version-dropdown']),
+  .navbar-sidebar .menu__list-item:has(> .menu__list-item-collapsible > .kv-version) {
     display: none;
   }
 
@@ -1182,11 +1182,13 @@ html.plugin-id-prism {
     display: none;
   }
 }
-// Workflow has versions of its own, which mean nothing outside its section.
-html:not(.plugin-id-workflow) {
-  .navbar__item:has(> .workflow-version-dropdown),
-  .menu__list-item:has(> .menu__list-item-collapsible > .workflow-version-dropdown) {
-    display: none;
+// Each versioned product has versions of its own, which mean nothing outside its section.
+@each $id in workflow, velaux, prism, cluster-gateway, terraform {
+  html:not(.plugin-id-#{$id}) {
+    .navbar__item:has(> .#{$id}-version-dropdown),
+    .menu__list-item:has(> .menu__list-item-collapsible > .#{$id}-version-dropdown) {
+      display: none;
+    }
   }
 }
 
@@ -1341,17 +1343,29 @@ details > .addon-param:first-of-type {
   border-radius: 10px;
 }
 
-// An addon's logo before its name in the Addons sidebar (the URL comes from /addon-logos/sidebar.css).
-.addon-sidebar-logo > .menu__list-item-collapsible > .menu__link {
+// An addon's logo before its name in the Addons sidebar (the URL comes from /addon-logos/sidebar.css); an addon
+// without one shows a plain package.
+:where(.addon-sidebar-logo) {
+  --addon-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7z'/%3E%3Cpath d='M3 7l9 5 9-5M12 12v10'/%3E%3C/svg%3E");
+}
+
+.addon-sidebar-logo > .menu__list-item-collapsible > .menu__link,
+.addon-sidebar-logo > .menu__link {
   display: flex;
   align-items: center;
 }
 
-.addon-sidebar-logo > .menu__list-item-collapsible > .menu__link::before {
+.addon-sidebar-logo > .menu__list-item-collapsible > .menu__link::before,
+.addon-sidebar-logo > .menu__link::before {
   flex: none;
   width: 1.1rem;
   height: 1.1rem;
   margin-right: 0.5rem;
   background: var(--addon-logo) center / contain no-repeat;
   content: '';
+}
+
+// An addon's pages sit one step in from its name, not from its logo.
+.menu .addon-sidebar-logo > .menu__list {
+  padding-left: calc(1.6rem + var(--ifm-menu-link-padding-horizontal));
 }

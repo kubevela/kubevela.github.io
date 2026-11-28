@@ -24,7 +24,12 @@ vela addon enable terraform values='{"jobBackoffLimit":"5","backend":{"namespace
 | `featureGates.AllowDeleteProvisioningResource` | `true` | Allow deleting a Configuration whose apply never finished; the destroy cleans up what it did create. |
 | `replicaCount` | `1` | Controller replicas. There is no leader election flag in the chart, so keep it at 1. |
 
-To remove `jobNodeSelector` once set, `helm upgrade --reset-then-reuse-values --set jobNodeSelector=null` (Helm 3.14 or later): with `--reuse-values`, Helm keeps the old map.
+To remove `jobNodeSelector` once set, use `--reset-then-reuse-values` (Helm 3.14 or later). It starts from the chart's defaults and applies your release's custom values over them, so the rest of your configuration stays, and `--set jobNodeSelector=null` then removes the key. With `--reuse-values` instead, Helm merges the old map back in:
+
+```shell
+helm upgrade terraform-controller kubevela/terraform-controller -n <namespace> \
+  --reset-then-reuse-values --set jobNodeSelector=null
+```
 
 ## Controller flags
 

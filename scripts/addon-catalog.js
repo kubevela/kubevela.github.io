@@ -112,4 +112,21 @@ function readAddonCatalog() {
   }
 }
 
-module.exports = { loadAddonCatalog, readAddonCatalog, STATIC_DIR, SKIP: SKIP };
+// sidebarGroups is the verified addons by category, as [category, addons] pairs: KubeVela first, then by name, with
+// uncategorised ones last as Other. Experimental addons are left to the catalog page.
+function sidebarGroups(addons) {
+  const groups = new Map();
+  for (const a of addons.filter((x) => !x.experimental)) {
+    const c = a.category || 'Other';
+    groups.set(c, [...(groups.get(c) || []), a]);
+  }
+  const rank = (c) => (c === 'KubeVela' ? 0 : c === 'Other' ? 2 : 1);
+  return [...groups].sort(([x], [y]) => rank(x) - rank(y) || x.localeCompare(y));
+}
+
+// menuGroups is what the phone menu lists under KubeVela Addons: each verified addon's name by category.
+function menuGroups(addons) {
+  return sidebarGroups(addons).map(([category, group]) => ({ category, addons: group.map((a) => a.name) }));
+}
+
+module.exports = { loadAddonCatalog, readAddonCatalog, sidebarGroups, menuGroups, STATIC_DIR, SKIP: SKIP };

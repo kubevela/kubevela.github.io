@@ -26,6 +26,62 @@ jobs:
       - name: Check Link
         run: make check-sort
 
+  # GitHub drops an issue form it can't parse and shows readers a YAML error instead, so a broken one fails here.
+  check-issue-forms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Parse the issue forms
+        run: |
+          python3 -m pip install --quiet pyyaml==6.0.2
+          python3 - .github/ISSUE_TEMPLATE/*.yml <<'PY'
+          import sys, yaml
+
+          TYPES = {"markdown", "input", "textarea", "dropdown", "checkboxes"}
+
+          def problems(form):
+              if not isinstance(form, dict):
+                  return ["not a mapping"]
+              out = [f"missing {k}" for k in ("name", "description", "body") if k not in form]
+              body = form.get("body")
+              if not isinstance(body, list) or not body:
+                  return out + ["body must be a non-empty list"]
+              ids = set()
+              for i, item in enumerate(body):
+                  where = f"body[{i}]"
+                  if not isinstance(item, dict) or item.get("type") not in TYPES:
+                      out.append(f"{where}: type must be one of {sorted(TYPES)}")
+                      continue
+                  attrs = item.get("attributes")
+                  if not isinstance(attrs, dict):
+                      out.append(f"{where}: no attributes")
+                      continue
+                  if item["type"] == "markdown":
+                      if not attrs.get("value"):
+                          out.append(f"{where}: markdown needs a value")
+                      continue
+                  if not attrs.get("label"):
+                      out.append(f"{where}: no label")
+                  if item["type"] in ("dropdown", "checkboxes") and not attrs.get("options"):
+                      out.append(f"{where}: no options")
+                  if "id" in item:
+                      if item["id"] in ids:
+                          out.append(f"{where}: duplicate id {item['id']}")
+                      ids.add(item["id"])
+              return out
+
+          failed = False
+          for path in sys.argv[1:]:
+              try:
+                  found = problems(yaml.safe_load(open(path)))
+              except yaml.YAMLError as e:
+                  found = [str(e)]
+              for p in found:
+                  print(f"::error file={path}::{p}")
+              failed = failed or bool(found)
+          sys.exit(1 if failed else 0)
+          PY
+
   checks:
     runs-on: ubuntu-latest
     steps:

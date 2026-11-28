@@ -17,11 +17,18 @@ The `APPLY` column is `status.apply.state`; [How It Works](../concepts/how-it-wo
 The apply Job is `<name>-apply` (or `<uid>-apply` with `controllerNamespace` set). Terraform's output is in the `terraform-executor` container; `terraform init` runs before it in the `terraform-init` init container:
 
 ```shell
-kubectl logs job/<name>-apply -c terraform-init
-kubectl logs job/<name>-apply -c terraform-executor
+kubectl logs job/<name>-apply -n <namespace> -c terraform-init
+kubectl logs job/<name>-apply -n <namespace> -c terraform-executor
 ```
 
-A remote module is cloned by the `git-configuration` init container first: look there when the state is `TerraformInitError` with a `remote`.
+With `controllerNamespace` set, the Job runs there and is named after the Configuration's UID:
+
+```shell
+CFG_UID=$(kubectl get configuration <name> -n <namespace> -o jsonpath='{.metadata.uid}')
+kubectl logs job/$CFG_UID-apply -n <controllerNamespace> -c terraform-executor
+```
+
+A remote module is cloned by the `git-configuration` init container first. If the clone fails, the Pod stops at `Init:Error` and the Configuration stays `ProvisioningAndChecking`, so read that container's log: `kubectl logs job/<name>-apply -n <namespace> -c git-configuration`, or `job/$CFG_UID-apply -n <controllerNamespace>` with `controllerNamespace` set. `TerraformInitError` is for `terraform init` itself failing.
 
 ## Common cases
 

@@ -15,10 +15,17 @@ vela addon enable terraform-ec
 
 ## Authenticate the provider
 
-Create the provider's credentials from an Elastic Cloud API key:
+Create the provider's credentials from an Elastic Cloud API key, through a properties file only you can read, so the key isn't saved in your shell history or shown in the process list. After `umask 077`, create `ec-provider.yaml` with your editor:
+
+```yaml title="ec-provider.yaml"
+name: ec
+EC_API_KEY: <KEY>
+```
+
+Then create the config from it, and delete the file:
 
 ```shell
-vela config create ec-provider -t terraform-ec name=ec EC_API_KEY=<KEY>
+vela config create ec-provider -t terraform-ec -f ec-provider.yaml && rm ec-provider.yaml
 ```
 
 `name=ec` names the Terraform Provider. The addon's `elastic-ec-deployment` component type uses the Provider `ec` in the `default` namespace, so keep that name unless you set `providerRef` on your components.
