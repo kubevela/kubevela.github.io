@@ -10,12 +10,17 @@ import {
 import DefaultNavbarItem from '@theme/NavbarItem/DefaultNavbarItem';
 import NavbarNavLink from '@theme/NavbarItem/NavbarNavLink';
 import {CollapseButton} from '@theme/NavbarItem/DropdownNavbarItem/Mobile';
-import {useAccordionItem} from '@site/src/components/MenuAccordion';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import {useLocation} from '@docusaurus/router';
+import {AccordionGroup, useAccordionItem} from '@site/src/components/MenuAccordion';
 
 // A product in the Documentation menu. On a phone, a versioned product also lists its versions under a caret:
 // the product links to its latest docs, a version to the page being read in that version, or that version's
-// home. Everywhere else it is a plain link.
-export default function ProductNavbarItem({mobile, docsPluginId, ...props}) {
+// home; the addons list their catalog by category. Everywhere else it is a plain link.
+export default function ProductNavbarItem({mobile, docsPluginId, addonCatalog, ...props}) {
+  if (mobile && addonCatalog) {
+    return <ProductWithCatalog {...props} />;
+  }
   if (!mobile || !docsPluginId) {
     return <DefaultNavbarItem mobile={mobile} {...props} />;
   }
@@ -62,5 +67,76 @@ function ProductWithVersions({docsPluginId, onClick, className, isDropdownItem, 
         })}
       </Collapsible>
     </li>
+  );
+}
+
+// Expandable is a menu entry with a caret that opens its children. Given a label instead of a link, the label
+// opens them too.
+function Expandable({id, active, link, label, children}) {
+  const {collapsed, toggleCollapsed} = useAccordionItem(id, active);
+  return (
+    <li className={clsx('menu__list-item', {'menu__list-item--collapsed': collapsed})}>
+      <div className="menu__list-item-collapsible">
+        {link ?? (
+          <a
+            className="menu__link"
+            href="#"
+            role="button"
+            aria-expanded={!collapsed}
+            onClick={(e) => {
+              e.preventDefault();
+              toggleCollapsed();
+            }}>
+            {label}
+          </a>
+        )}
+        <CollapseButton
+          collapsed={collapsed}
+          onClick={(e) => {
+            e.preventDefault();
+            toggleCollapsed();
+          }}
+        />
+      </div>
+      <Collapsible lazy as="ul" className="menu__list kv-product-versions" collapsed={collapsed}>
+        {children}
+      </Collapsible>
+    </li>
+  );
+}
+
+// ProductWithCatalog is KubeVela Addons with the catalog under it: the catalog page, then each category of
+// verified addons, one open at a time, opening on the one being read.
+function ProductWithCatalog({onClick, className, isDropdownItem, ...props}) {
+  const groups = useDocusaurusContext().siteConfig.customFields.addonMenu ?? [];
+  const {pathname} = useLocation();
+  const reading = pathname.match(/\/addons\/catalog\/([^/]+)/)?.[1];
+  const link = (to, label, active) => (
+    <Link className={clsx('menu__link', {'menu__link--active': active})} to={to} onClick={() => onClick?.()}>
+      {label}
+    </Link>
+  );
+  return (
+    <Expandable
+      id="product:addons"
+      active={pathname.includes('/addons/')}
+      link={<NavbarNavLink className={clsx('menu__link', className)} onClick={onClick} {...props} />}>
+      <li className="menu__list-item">{link('/addons/catalog/', 'Addon Catalog', !reading && pathname.endsWith('/addons/catalog/'))}</li>
+      <AccordionGroup>
+        {groups.map(({category, addons}) => (
+          <Expandable
+            key={category}
+            id={`addons:${category}`}
+            active={addons.includes(reading)}
+            label={category}>
+            {addons.map((name) => (
+              <li className={`menu__list-item addon-sidebar-logo addon-sidebar-logo-${name}`} key={name}>
+                {link(`/addons/catalog/${name}/`, name, name === reading)}
+              </li>
+            ))}
+          </Expandable>
+        ))}
+      </AccordionGroup>
+    </Expandable>
   );
 }

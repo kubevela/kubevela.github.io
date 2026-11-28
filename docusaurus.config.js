@@ -1,7 +1,7 @@
 const { fromGitHub } = require('./scripts/announcement');
 const {
   loadAddonCatalog,
-  otherSidebarsSection,
+  menuGroups,
   STATIC_DIR: ADDON_STATIC_DIR,
   SKIP: ADDON_CATALOG_SKIPPED,
 } = require('./scripts/addon-catalog');
@@ -105,7 +105,7 @@ const config = {
           position: 'left',
           items: [
             {type: 'custom-product', docsPluginId: 'default', to: 'docs/', activeBaseRegex: '^(/zh)?/docs', html: sectionItem('default', 'KubeVela')},
-            {type: 'custom-product', to: 'addons/getting-started/introduction', activeBaseRegex: '^(/zh)?/addons', html: sectionItem('addons', 'KubeVela Addons')},
+            {type: 'custom-product', addonCatalog: true, to: 'addons/getting-started/introduction', activeBaseRegex: '^(/zh)?/addons', html: sectionItem('addons', 'KubeVela Addons')},
             {type: 'custom-product', docsPluginId: 'velaux', to: 'velaux/getting-started/introduction', activeBaseRegex: '^(/zh)?/velaux', html: sectionItem('velaux', 'VelaUX')},
             {type: 'custom-product', docsPluginId: 'workflow', to: 'workflow/getting-started/introduction', activeBaseRegex: '^(/zh)?/workflow', html: sectionItem('workflow', 'Vela Workflow')},
             {type: 'custom-product', docsPluginId: 'cluster-gateway', to: 'cluster-gateway/getting-started/introduction', activeBaseRegex: '^(/zh)?/cluster-gateway', html: sectionItem('cluster-gateway', 'Cluster Gateway')},
@@ -539,8 +539,8 @@ module.exports = async function createConfig() {
   }
   config.customFields = { ...config.customFields, nextCall };
   const addons = loadAddonCatalog();
-  // The Addon Catalog section the other docs sidebars end with (src/theme/DocSidebar).
-  config.customFields = {...config.customFields, addonSidebar: otherSidebarsSection(addons)};
+  // The catalog the phone menu lists under KubeVela Addons (src/theme/NavbarItem/ProductNavbarItem.jsx).
+  config.customFields = {...config.customFields, addonMenu: menuGroups(addons)};
   config.staticDirectories = ['static', ADDON_STATIC_DIR];
   config.stylesheets = [...(config.stylesheets || []), '/addon-logos/sidebar.css'];
   // A build that skips the catalog on purpose (ADDON_CATALOG=skip) has links to addon pages with nowhere to go.

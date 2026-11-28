@@ -124,29 +124,9 @@ function sidebarGroups(addons) {
   return [...groups].sort(([x], [y]) => rank(x) - rank(y) || x.localeCompare(y));
 }
 
-// otherSidebarsSection is the Addon Catalog section every other docs sidebar ends with: each verified addon by
-// category, linking to its page, which the Addons section's own sidebar takes over from.
-function otherSidebarsSection(addons) {
-  if (!addons.length) return null;
-  return {
-    type: 'category',
-    label: 'Addon Catalog',
-    href: '/addons/catalog/',
-    collapsible: true,
-    collapsed: true,
-    items: sidebarGroups(addons).map(([label, group]) => ({
-      type: 'category',
-      label,
-      collapsible: true,
-      collapsed: true,
-      items: group.map((a) => ({
-        type: 'link',
-        label: a.name,
-        href: `/addons/catalog/${a.name}/`,
-        className: `addon-sidebar-logo addon-sidebar-logo-${a.name}`,
-      })),
-    })),
-  };
+// menuGroups is what the phone menu lists under KubeVela Addons: each verified addon's name by category.
+function menuGroups(addons) {
+  return sidebarGroups(addons).map(([category, group]) => ({ category, addons: group.map((a) => a.name) }));
 }
 
-module.exports = { loadAddonCatalog, readAddonCatalog, sidebarGroups, otherSidebarsSection, STATIC_DIR, SKIP: SKIP };
+module.exports = { loadAddonCatalog, readAddonCatalog, sidebarGroups, menuGroups, STATIC_DIR, SKIP: SKIP };
