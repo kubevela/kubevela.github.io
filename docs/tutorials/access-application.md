@@ -153,7 +153,7 @@ The response is the same "Hello World" page. See the [gateway trait](../end-user
 
 ## Traefik routes
 
-The `traefik` addon installs Traefik with Gateway API support, and adds three traits: [`http-route`](/addons/catalog/traefik), [`https-route`](/addons/catalog/traefik) and [`tcp-route`](/addons/catalog/traefik).
+The `traefik` addon installs Traefik with Gateway API support, and adds three traits: [`http-route`](/addons/catalog/traefik/definitions/http-route), [`https-route`](/addons/catalog/traefik/definitions/https-route) and [`tcp-route`](/addons/catalog/traefik/definitions/tcp-route).
 
 ```shell
 vela addon enable traefik serviceType=LoadBalancer

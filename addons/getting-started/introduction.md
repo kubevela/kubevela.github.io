@@ -25,7 +25,7 @@ An addon is not a separate product. The `vela addon` commands, the addon format 
 
 ![How an addon is installed](../resources/addon-mechanism.jpg)
 
-KubeVela's own releases don't pin addon versions. Each addon carries its own version in the catalog, and its `metadata.yaml` says which KubeVela versions it works with; the [Versions](../reference/versions.md) page lists them.
+KubeVela's own releases don't pin addon versions. Each addon carries its own version in the catalog, and its `metadata.yaml` says which KubeVela versions it works with; the [KubeVela Compatibility](../reference/versions.md) page lists them.
 
 ## Verified and experimental
 

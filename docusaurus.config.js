@@ -1,5 +1,5 @@
 const { fromGitHub } = require('./scripts/announcement');
-const { loadAddonCatalog, STATIC_DIR: ADDON_STATIC_DIR } = require('./scripts/addon-catalog');
+const { loadAddonCatalog, STATIC_DIR: ADDON_STATIC_DIR, SKIP: ADDON_CATALOG_SKIPPED } = require('./scripts/addon-catalog');
 
 // Copy release-notes/ and upgrade-guides/ into every docs version before any plugin
 // loads. See scripts/sync-release-pages.js.
@@ -509,11 +509,11 @@ module.exports = async function createConfig() {
     config.themeConfig.announcementBar = announcementBar;
   }
   config.customFields = { ...config.customFields, nextCall };
-  const addons = loadAddonCatalog();
+  loadAddonCatalog();
   config.staticDirectories = ['static', ADDON_STATIC_DIR];
   config.stylesheets = [...(config.stylesheets || []), '/addon-logos/sidebar.css'];
-  // Without the catalog, links to addon pages have nowhere to go; that is a local build, so warn rather than fail.
-  if (!addons.length) {
+  // A build that skips the catalog on purpose (ADDON_CATALOG=skip) has links to addon pages with nowhere to go.
+  if (ADDON_CATALOG_SKIPPED) {
     config.onBrokenLinks = 'warn';
   }
   return config;

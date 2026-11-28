@@ -68,7 +68,7 @@ export default function AddonCatalog({addons}) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className={styles.tabs} role="group" aria-label="Registry">
+        <div className={styles.tabs} role="group" aria-label="Addon filters">
           {TABS.map(([id, label]) => (
             <button
               key={id}

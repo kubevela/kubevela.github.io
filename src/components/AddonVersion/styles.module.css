@@ -1,6 +1,7 @@
-.bar { display: flex; align-items: center; gap: .5rem; justify-content: flex-end; margin: -.5rem 0 1rem; }
+.bar { display: flex; align-items: center; gap: .5rem; justify-content: flex-end; margin: -.5rem 0 1rem; min-width: 0; }
 .label { font-size: .8rem; font-weight: 600; color: var(--ifm-color-emphasis-700); }
 .select {
+  min-width: 0; max-width: 100%; text-overflow: ellipsis;
   font: inherit; font-size: .85rem; padding: .3rem 2rem .3rem .65rem; border-radius: 6px; cursor: pointer;
   border: 1px solid var(--ifm-color-emphasis-300); background-color: var(--ifm-background-surface-color);
   color: var(--ifm-font-color-base); appearance: none;

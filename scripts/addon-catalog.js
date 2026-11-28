@@ -3,8 +3,9 @@
 // /addon-logos/, for the catalog page's cards.
 //
 // The pages come from a local generator run when ADDON_CATALOG_DIR names one, otherwise from the docs-site branch
-// of kubevela/catalog (ADDON_CATALOG_REPO and ADDON_CATALOG_BRANCH override it). With neither, the site builds
-// without the catalog: the index is empty and the sidebar keeps the hand-written addon pages.
+// of kubevela/catalog (ADDON_CATALOG_REPO and ADDON_CATALOG_BRANCH override it). A build without them fails, since
+// the old addon URLs redirect to these pages: ADDON_CATALOG=skip builds without the catalog on purpose, offline,
+// with an empty index and an empty catalog page.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -17,6 +18,7 @@ const STATIC_DIR = path.join(__dirname, '..', '.addon-catalog-static');
 const LOGOS = path.join(STATIC_DIR, 'addon-logos');
 const REPO = process.env.ADDON_CATALOG_REPO || 'https://github.com/kubevela/catalog.git';
 const BRANCH = process.env.ADDON_CATALOG_BRANCH || 'docs-site';
+const SKIP = process.env.ADDON_CATALOG === 'skip';
 
 // copyPages fills DEST from the local run or the branch, and returns where the pages came from.
 function copyPages() {
@@ -71,14 +73,21 @@ function loadAddonCatalog() {
   fs.rmSync(STATIC_DIR, { recursive: true, force: true });
   fs.mkdirSync(LOGOS, { recursive: true });
   let addons = [];
-  try {
-    const from = copyPages();
-    addons = readIndex();
+  if (SKIP) {
+    console.warn('[addon-catalog] ADDON_CATALOG=skip: building without the addon catalog');
+  } else {
+    let from;
+    try {
+      from = copyPages();
+      addons = readIndex();
+    } catch (e) {
+      const cause = (e.stderr && e.stderr.toString().trim()) || e.message;
+      throw new Error(`[addon-catalog] no addon catalog: ${cause} (ADDON_CATALOG=skip builds without it)`);
+    }
+    if (!addons.length) {
+      throw new Error(`[addon-catalog] ${from} has no addons (ADDON_CATALOG=skip builds without it)`);
+    }
     console.log(`[addon-catalog] ${addons.length} addons from ${from}`);
-  } catch (e) {
-    const cause = (e.stderr && e.stderr.toString().trim()) || e.message;
-    console.warn(`[addon-catalog] building without the addon catalog: ${cause}`);
-    fs.rmSync(DEST, { recursive: true, force: true });
   }
   fs.mkdirSync(DEST, { recursive: true });
   fs.writeFileSync(INDEX, JSON.stringify({ addons }, null, 2));
@@ -103,4 +112,4 @@ function readAddonCatalog() {
   }
 }
 
-module.exports = { loadAddonCatalog, readAddonCatalog, STATIC_DIR };
+module.exports = { loadAddonCatalog, readAddonCatalog, STATIC_DIR, SKIP: SKIP };
