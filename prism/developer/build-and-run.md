@@ -58,7 +58,7 @@ local           Internal          -          true       cluster.core.oam.dev/con
 After a change, rebuild, import, and restart the pod:
 
 ```shell
-make image-apiserver IMG_TAG=dev ARCH=arm64
+make image-apiserver IMG_TAG=dev ARCH=arm64   # drop ARCH on amd64 nodes
 k3d image import oamdev/vela-prism:dev -c prism-demo
 kubectl rollout restart deployment/vela-prism -n vela-system
 ```

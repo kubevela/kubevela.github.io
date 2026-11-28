@@ -26,7 +26,7 @@ The vela-core chart installs Cluster Gateway beside the controller, with `multic
 * `vela cluster join` writes the cluster Secret into `vela-system`, the namespace the gateway reads.
 * The controller sends every request for a managed cluster to the gateway's proxy path. By default it calls the gateway's Service directly instead of going through the hub's kube-apiserver (the chart's `multicluster.clusterGateway.direct`).
 * vela-core creates and renews the gateway's serving certificate and writes its CA into the APIService.
-* With `authentication.enabled`, the chart turns on `ClientIdentityPenetration`, so resources reach managed clusters as the user who owns the Application while `authentication.withUser` is on (the default), and as `authentication.defaultUser` when it's off.
+* With `authentication.enabled`, the chart turns on `ClientIdentityPenetration`, so resources reach managed clusters as the user who owns the Application while `authentication.withUser` is on (the default), and as `authentication.defaultUser` when it's off. VelaUX's requests (the `kubevela:ux` group) are the exception: the gateway exchanges them for the cluster's registered credential.
 
 How to use multiple clusters from KubeVela lives in the KubeVela docs:
 
