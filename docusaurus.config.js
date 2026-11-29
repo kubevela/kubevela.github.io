@@ -363,6 +363,11 @@ const config = {
           showLastUpdateAuthor: true,
           showLastUpdateTime: true,
           includeCurrentVersion: true,
+          // Lines that still get patch releases; older ones keep the default unmaintained banner.
+          versions: {
+            'v1.10': {banner: 'none'},
+            'v1.9': {banner: 'none'},
+          },
         },
         gtag: {
           trackingID: 'G-5GLR1Y52M7',
