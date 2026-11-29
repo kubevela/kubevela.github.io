@@ -40,21 +40,42 @@ const MOVED_LINK = new RegExp(
   'g',
 );
 
+// docsDir is the directory holding a docs version's pages, from its URL base: /docs is the newest release, /docs/next
+// the current docs, /docs/<version> an older one, and the same under /workflow.
+function docsDir(base, root = ROOT) {
+  const [, section, version] = base.split('/');
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
+  const versioned = section === 'docs' ? 'versioned_docs' : `${section}_versioned_docs`;
+  const current = section === 'docs' ? 'docs' : section;
+  const versions = read(section === 'docs' ? 'versions.json' : `${section}_versions.json`);
+  if (version === 'next') return path.join(root, current);
+  const v = version || versions[0];
+  return versions.includes(v) ? path.join(root, versioned, `version-${v}`) : undefined;
+}
+
 // rewriteMovedLinks points the links in the Markdown under dir at the generated reference instead of the pages it
 // replaced. Pages generated in other repositories (the addon catalog) are built against whichever docs were current,
-// and a redirect is a broken link to the build.
-function rewriteMovedLinks(dir) {
+// and a redirect is a broken link to the build. root is the site, whose generated pages say which definitions exist.
+function rewriteMovedLinks(dir, root = ROOT) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) {
-      rewriteMovedLinks(p);
+      rewriteMovedLinks(p, root);
       continue;
     }
     if (!/\.mdx?$/.test(e.name)) continue;
     const s = fs.readFileSync(p, 'utf8');
-    const t = s.replace(MOVED_LINK, (m, base, section, page, anchor) =>
-      MOVED[section][page] ? `](${base}/${MOVED[section][page]}/${anchor || ''})` : m,
-    );
+    const t = s.replace(MOVED_LINK, (m, base, section, page, anchor) => {
+      const to = MOVED[section][page];
+      if (!to) return m;
+      // An anchor naming a definition goes to its page, when the version has one.
+      const name = (anchor || '').slice(1);
+      const docs = docsDir(base, root);
+      if (name && docs && fs.existsSync(path.join(docs, to, `${name}.md`))) {
+        return `](${base}/${to}/${name}/)`;
+      }
+      return `](${base}/${to}/${anchor || ''})`;
+    });
     if (t !== s) fs.writeFileSync(p, t);
   }
 }
