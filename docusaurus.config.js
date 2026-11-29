@@ -9,7 +9,7 @@ const {
 // Copy release-notes/ and upgrade-guides/ into every docs version before any plugin
 // loads. See scripts/sync-release-pages.js.
 const {syncReleasePages, releasePagesPlugin} = require('./scripts/sync-release-pages.js');
-const { loadDefinitionReference } = require('./scripts/definition-reference');
+const { loadDefinitionReference, MOVED: REFERENCE_MOVED } = require('./scripts/definition-reference');
 const {SECTIONS} = require('./sidebars-releases.js');
 const {sectionItem} = require('./section-icons.js');
 syncReleasePages();
@@ -29,7 +29,15 @@ const MOVED_FROM = Object.fromEntries(
 // Pages moved within a section: {old URL: new URL}. A moved page redirects from its old URL and from the core URL the
 // old one was moved from, if any.
 const SECTION_REDIRECTS = require('./section-redirects.json');
+// Each generated reference index, by the hand-written page it replaced (see REFERENCE_MOVED).
+const REFERENCE_FROM = Object.fromEntries(Object.entries(REFERENCE_MOVED).map(([from, to]) => [to, from]));
+const REFERENCE_PATH = /^(\/docs(?:\/(?:next|v[\d.]+))?)\/(reference\/(?:definitions\/\w+|providers))$/;
+
 function redirectsTo(existingPath) {
+  const ref = REFERENCE_PATH.exec(existingPath);
+  if (ref && REFERENCE_FROM[ref[2]]) {
+    return [`${ref[1]}/${REFERENCE_FROM[ref[2]]}`];
+  }
   const from = [MOVED_FROM[existingPath]];
   for (const [oldPath, newPath] of Object.entries(SECTION_REDIRECTS)) {
     if (newPath === existingPath) from.push(oldPath, MOVED_FROM[oldPath]);
@@ -547,8 +555,8 @@ const config = {
     ],
   ],
   // callTime shows the community call in the announcement bar in the reader's
-  // own time zone.
-  clientModules: [require.resolve('./src/clientModules/callTime.js'), require.resolve('./src/clientModules/konami.js')],
+  // own time zone; referenceAnchors follows an old reference anchor to its page.
+  clientModules: [require.resolve('./src/clientModules/callTime.js'), require.resolve('./src/clientModules/konami.js'), require.resolve('./src/clientModules/referenceAnchors.js')],
 };
 
 // The announcement bar and the next community call are read from GitHub at

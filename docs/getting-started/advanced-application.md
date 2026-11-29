@@ -10,8 +10,8 @@ It follows on from [Deploy First Application](../quick-start.md).
 
 [Components and traits](./core-concept.md) say what to run and how. Two more parts of an Application say where and when:
 
-- **Policies** describe where and with what changes an application is deployed. A [topology](../end-user/policies/references.md#topology) policy picks the clusters and namespace; an [override](../end-user/policies/references.md#override) policy changes component properties or traits for one environment. The [policies reference](../end-user/policies/references.md) lists the rest.
-- **The workflow** is the ordered list of steps that delivers the application. A [deploy](../end-user/workflow/built-in-workflow-defs.md#deploy) step deploys with the policies it names; a [suspend](../end-user/workflow/built-in-workflow-defs.md#suspend) step waits until someone resumes it. Others send notifications, call webhooks or group steps; see the [workflow steps reference](../end-user/workflow/built-in-workflow-defs.md).
+- **Policies** describe where and with what changes an application is deployed. A [topology](/docs/next/reference/definitions/policy/topology/) policy picks the clusters and namespace; an [override](/docs/next/reference/definitions/policy/override/) policy changes component properties or traits for one environment. The [policies reference](/docs/next/reference/definitions/policy/) lists the rest.
+- **The workflow** is the ordered list of steps that delivers the application. A [deploy](/docs/next/reference/definitions/workflowstep/deploy/) step deploys with the policies it names; a [suspend](/docs/next/reference/definitions/workflowstep/suspend/) step waits until someone resumes it. Others send notifications, call webhooks or group steps; see the [workflow steps reference](/docs/next/reference/definitions/workflowstep/).
 
 Put together: the same component goes to development with one set of policies, the workflow waits, and then it goes to production with another set.
 
@@ -282,4 +282,4 @@ Check `deploy-to-prod` names both `env-production` and `production-configs`, and
 - [Multi-cluster delivery](../end-user/policies/multi-cluster.md): the same idea across Kubernetes clusters.
 - [Version control](../end-user/version-control.md): publish versions of an application and roll back to them.
 - [GitOps](../case-studies/gitops.md): deliver applications from Git.
-- References: [components](../end-user/components/references.md), [traits](../end-user/traits/references.md), [policies](../end-user/policies/references.md), [workflow steps](../end-user/workflow/built-in-workflow-defs.md).
+- References: [components](/docs/next/reference/definitions/component/), [traits](/docs/next/reference/definitions/trait/), [policies](/docs/next/reference/definitions/policy/), [workflow steps](/docs/next/reference/definitions/workflowstep/).

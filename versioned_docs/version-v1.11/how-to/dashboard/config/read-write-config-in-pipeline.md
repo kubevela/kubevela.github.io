@@ -14,13 +14,13 @@ There are many scenarios, such as:
 
 ## The Step Type References
 
-* [Create Config](../../../end-user/workflow/built-in-workflow-defs.md#create-config)
+* [Create Config](/docs/reference/definitions/workflowstep/create-config/)
 
-* [List Configs](../../../end-user/workflow/built-in-workflow-defs.md#list-config)
+* [List Configs](/docs/reference/definitions/workflowstep/list-config/)
 
-* [Read Config](../../../end-user/workflow/built-in-workflow-defs.md#read-config)
+* [Read Config](/docs/reference/definitions/workflowstep/read-config/)
 
-* [Delete Config](../../../end-user/workflow/built-in-workflow-defs.md#delete-config)
+* [Delete Config](/docs/reference/definitions/workflowstep/delete-config/)
 
 All steps are suitable for the Workflow and Pipeline.
 

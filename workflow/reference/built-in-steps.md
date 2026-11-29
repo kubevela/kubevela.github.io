@@ -2,7 +2,7 @@
 title: Built-in Step Types
 ---
 
-This page lists every built-in workflow step type a WorkflowRun can use, sorted alphabetically. Steps that need an Application, such as `deploy` and `apply-component`, are in KubeVela's [built-in step reference](/docs/next/end-user/workflow/built-in-workflow-defs).
+This page lists every built-in workflow step type a WorkflowRun can use, sorted alphabetically. Steps that need an Application, such as `deploy` and `apply-component`, are in KubeVela's [built-in step reference](/docs/next/reference/definitions/workflowstep/).
 
 :::note
 A WorkflowRun needs the WorkflowRun CRD and its controller, from the `vela-workflow` addon (`vela addon enable vela-workflow`) or the `vela-workflow` chart. See [Run a Workflow without an Application](../guides/workflowrun.md). The chart installs every type here except `check-metrics`, `collect-service-endpoints`, `depends-on-app`, `generate-jdbc-connection` and `webhook`, which come with vela-core.

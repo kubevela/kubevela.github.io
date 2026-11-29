@@ -150,5 +150,5 @@ From v1.11.2:
 - A call to `localhost`, `127.0.0.1` or another loopback address, or to `0.0.0.0`. Use the Service's DNS name.
 - A `timeout` of `0`, negative, without a unit, or over `workflow.http.maxTimeout`.
 - A response over `workflow.http.maxResponseBytes`.
-- A custom step whose `tls_config` names a Secret in another namespace; see [HTTPDo](../workflow/cue-actions.md#httpdo).
+- A custom step whose `tls_config` names a Secret in another namespace; see [HTTPDo](/docs/reference/providers/).
 - A `request` step that gets an HTTP 400. The step fails on any status of 400 or above; before v1.11.2 a 400 passed. In return, a reply that isn't JSON no longer fails the step: `responseBody` holds the body as sent, and `response` is set only when the body is JSON.

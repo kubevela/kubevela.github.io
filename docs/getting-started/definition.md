@@ -17,10 +17,10 @@ There are five kinds: `ComponentDefinition`, `TraitDefinition`, `PolicyDefinitio
 There're two sources to get out-of-box definitions:
 
 * Built-in definitions will be installed along with KubeVela helm chart. You can refer to the following links to learn more about built-in definitions.
-    - [Component Definition](../end-user/components/references.md)
-    - [Trait Definition](../end-user/traits/references.md)
-    - [Policy Definition](../end-user/policies/references.md)
-    - [Workflow Step Definition](../end-user/workflow/built-in-workflow-defs.md)
+    - [Component Definition](/docs/next/reference/definitions/component/)
+    - [Trait Definition](/docs/next/reference/definitions/trait/)
+    - [Policy Definition](/docs/next/reference/definitions/policy/)
+    - [Workflow Step Definition](/docs/next/reference/definitions/workflowstep/)
 * Install [Addons](/addons/catalog), they're scenario-oriented system extensions of KubeVela, each addon contains a bunch of definitions along its CRD controllers.
     - The community has a [verified addon registry](https://github.com/kubevela/catalog) which contains a large catalog of addons, the registry is maintained by the KubeVela team.
 

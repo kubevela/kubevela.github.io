@@ -85,7 +85,7 @@ Successfully restart workflow my-app from step deploy-prod
 
 ### Scheduled Restarts
 
-Scheduled restarts are for Applications: the [`restart-workflow`](/docs/next/end-user/workflow/built-in-workflow-defs#restart-workflow) step and the `app.oam.dev/restart-workflow` annotation restart an Application's workflow at a time or on an interval. See [Scheduled Restarts](/docs/next/end-user/workflow/operations#scheduled-restarts) in the KubeVela docs. A WorkflowRun has neither: restart it with `vela workflow restart`.
+Scheduled restarts are for Applications: the [`restart-workflow`](/docs/next/reference/definitions/workflowstep/restart-workflow/) step and the `app.oam.dev/restart-workflow` annotation restart an Application's workflow at a time or on an interval. See [Scheduled Restarts](/docs/next/end-user/workflow/operations#scheduled-restarts) in the KubeVela docs. A WorkflowRun has neither: restart it with `vela workflow restart`.
 
 ## Roll Back Workflow
 

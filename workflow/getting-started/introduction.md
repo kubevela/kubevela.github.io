@@ -55,5 +55,5 @@ An Application has phases of its own around the workflow's, and generates a work
 
 ## Next steps
 
-- [Built-in step types](../reference/built-in-steps.md): every step type a WorkflowRun can use, and its parameters. The steps that need an Application, such as `deploy` and `apply-component`, are in KubeVela's [built-in step reference](/docs/next/end-user/workflow/built-in-workflow-defs).
+- [Built-in step types](../reference/built-in-steps.md): every step type a WorkflowRun can use, and its parameters. The steps that need an Application, such as `deploy` and `apply-component`, are in KubeVela's [built-in step reference](/docs/next/reference/definitions/workflowstep/).
 - [Custom workflow steps](../guides/authoring/step-definition.md): for platform engineers adding step types of their own.

@@ -610,7 +610,7 @@ myDelete: op.#Delete & {
 
 ## Application Operations
 
-`#Load`, `#ApplyComponent` and `#ApplyApplication` work on the Application the workflow belongs to, so they come from vela-core and only work in an Application's workflow. They are in [Built-in Workflow Operations](/docs/next/platform-engineers/workflow/cue-actions#application-operations) in the KubeVela docs.
+`#Load`, `#ApplyComponent` and `#ApplyApplication` work on the Application the workflow belongs to, so they come from vela-core and only work in an Application's workflow. They are in [Built-in Workflow Operations](/docs/next/reference/providers/) in the KubeVela docs.
 
 ## Special Operations
 

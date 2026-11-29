@@ -146,5 +146,5 @@ A request holds one of the controller's reconcile workers until it returns, so r
 - A custom step's `request.timeout` of `0`, negative, without a unit, or over `workflow.http.maxTimeout`.
 - A `request`, `webhook` or `notification` step whose endpoint takes longer than 3s to answer.
 - A response over `workflow.http.maxResponseBytes`.
-- A custom step whose `tls_config` names a Secret in another namespace; see [HTTPDo](../workflow/cue-actions.md#httpdo).
+- A custom step whose `tls_config` names a Secret in another namespace; see [HTTPDo](/docs/v1.10/reference/providers/).
 - A `request` step that gets an HTTP 400. The step fails on any status of 400 or above; before v1.10.10 a 400 passed. In return, a reply that isn't JSON no longer fails the step: `responseBody` holds the body as sent, and `response` is set only when the body is JSON.

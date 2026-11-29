@@ -75,7 +75,7 @@ spec:
 EOF
 ```
 
-`depends-on-app` reads the Application named in `name` and `namespace` and waits until its status is `running`. If no such Application exists, it looks for a ConfigMap with the same name and namespace, applies the Application stored under its `application` key, and waits for that one instead. See [depends-on-app](../end-user/workflow/built-in-workflow-defs.md#depends-on-app) for the details.
+`depends-on-app` reads the Application named in `name` and `namespace` and waits until its status is `running`. If no such Application exists, it looks for a ConfigMap with the same name and namespace, applies the Application stored under its `application` key, and waits for that one instead. See [depends-on-app](/docs/next/reference/definitions/workflowstep/depends-on-app/) for the details.
 
 Check both:
 

@@ -118,7 +118,7 @@ An output has a `name` and a `valueFrom`. Inputs refer to the output by its `nam
 `valueFrom` is an expression over what the component deployed:
 
 - `output` is the component's main resource, for example the Deployment of a `webservice`.
-- `outputs.<name>` are the extra resources the component and its traits add. The `expose` trait adds `service`, so `outputs.service.spec.clusterIP` is the IP of its Service. Run `vela show <type>`, or see the [component](../components/references.md) and [trait](../traits/references.md) references, to find these names.
+- `outputs.<name>` are the extra resources the component and its traits add. The `expose` trait adds `service`, so `outputs.service.spec.clusterIP` is the IP of its Service. Run `vela show <type>`, or see the [component](/docs/next/reference/definitions/component/) and [trait](/docs/next/reference/definitions/trait/) references, to find these names.
 
 You can write it as:
 
