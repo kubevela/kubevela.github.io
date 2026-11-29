@@ -166,6 +166,18 @@ const config = {
           'aria-label': 'KubeVela on the CNCF Slack',
           position: 'right',
         },
+        {
+          href: 'https://www.linkedin.com/company/kubevela/',
+          className: 'header-linkedin-link',
+          'aria-label': 'KubeVela on LinkedIn',
+          position: 'right',
+        },
+        {
+          href: 'https://x.com/kubevela',
+          className: 'header-x-link',
+          'aria-label': 'KubeVela on X',
+          position: 'right',
+        },
       ],
     },
     footer: {
@@ -198,6 +210,14 @@ const config = {
             {
               label: 'GitHub',
               href: 'https://github.com/kubevela/kubevela',
+            },
+            {
+              label: 'LinkedIn',
+              href: 'https://www.linkedin.com/company/kubevela/',
+            },
+            {
+              label: 'X',
+              href: 'https://x.com/kubevela',
             },
             // The Chinese community's channels show on the Chinese site only.
             {
