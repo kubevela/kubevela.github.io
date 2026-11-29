@@ -9,6 +9,7 @@ const {
 // Copy release-notes/ and upgrade-guides/ into every docs version before any plugin
 // loads. See scripts/sync-release-pages.js.
 const {syncReleasePages, releasePagesPlugin} = require('./scripts/sync-release-pages.js');
+const { loadDefinitionReference } = require('./scripts/definition-reference');
 const {SECTIONS} = require('./sidebars-releases.js');
 const {sectionItem} = require('./section-icons.js');
 syncReleasePages();
@@ -558,6 +559,7 @@ module.exports = async function createConfig() {
     config.themeConfig.announcementBar = announcementBar;
   }
   config.customFields = { ...config.customFields, nextCall };
+  loadDefinitionReference();
   const addons = loadAddonCatalog();
   // The catalog the phone menu lists under KubeVela Addons (src/theme/NavbarItem/ProductNavbarItem.jsx).
   config.customFields = {...config.customFields, addonMenu: menuGroups(addons)};
