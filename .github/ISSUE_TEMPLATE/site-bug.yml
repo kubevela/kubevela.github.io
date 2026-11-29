@@ -1,0 +1,43 @@
+name: Site bug
+description: Something on kubevela.io itself is broken, such as search, navigation, the version switcher or page rendering.
+title: "[Site] "
+labels: ["type/bug", "area/site"]
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for problems with the website. If the content of a docs page is wrong, use the "Docs problem" form, or the "Report a problem with this page" link at the foot of the page.
+  - type: checkboxes
+    id: existing-search
+    attributes:
+      label: Is there an existing issue for this?
+      description: Please search to see if an issue already exists for the bug you encountered.
+      options:
+        - label: I have searched the existing issues
+          required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The URL where you saw the problem.
+      placeholder: https://kubevela.io/...
+    validations:
+      required: true
+  - type: textarea
+    id: describe-bug
+    attributes:
+      label: Describe the bug
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Firefox 140 on macOS, Chrome on Android
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or console errors
+      description: If applicable, add screenshots or errors from the browser console.

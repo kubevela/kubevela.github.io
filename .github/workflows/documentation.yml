@@ -39,6 +39,26 @@ jobs:
 
           TYPES = {"markdown", "input", "textarea", "dropdown", "checkboxes"}
 
+          # config.yml configures the template chooser; it is not a form.
+          def config_problems(config):
+              if not isinstance(config, dict):
+                  return ["not a mapping"]
+              out = []
+              if not isinstance(config.get("blank_issues_enabled", False), bool):
+                  out.append("blank_issues_enabled must be true or false")
+              links = config.get("contact_links", [])
+              if not isinstance(links, list):
+                  return out + ["contact_links must be a list"]
+              for i, link in enumerate(links):
+                  if not isinstance(link, dict):
+                      out.append(f"contact_links[{i}]: not a mapping")
+                      continue
+                  out += [f"contact_links[{i}]: {k} must be a non-empty string" for k in ("name", "url", "about")
+                          if not isinstance(link.get(k), str) or not link[k].strip()]
+                  if isinstance(link.get("url"), str) and not link["url"].startswith("https://"):
+                      out.append(f"contact_links[{i}]: url must start with https://")
+              return out
+
           def problems(form):
               if not isinstance(form, dict):
                   return ["not a mapping"]
@@ -73,7 +93,8 @@ jobs:
           failed = False
           for path in sys.argv[1:]:
               try:
-                  found = problems(yaml.safe_load(open(path)))
+                  check = config_problems if path.endswith("/config.yml") else problems
+                  found = check(yaml.safe_load(open(path)))
               except yaml.YAMLError as e:
                   found = [str(e)]
               for p in found:
