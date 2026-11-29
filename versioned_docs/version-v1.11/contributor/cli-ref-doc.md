@@ -44,10 +44,10 @@ git status
 
 This section shows how to regenerate the definition reference pages:
 
-- [component definition reference doc](../end-user/components/references.md).
-- [trait definition reference doc](../end-user/traits/references.md).
-- [policy definition reference doc](../end-user/policies/references.md).
-- [workflow step definition reference doc](../end-user/workflow/built-in-workflow-defs.md).
+- [component definition reference doc](/docs/reference/definitions/component/).
+- [trait definition reference doc](/docs/reference/definitions/trait/).
+- [policy definition reference doc](/docs/reference/definitions/policy/).
+- [workflow step definition reference doc](/docs/reference/definitions/workflowstep/).
 
 Most of the steps are done by script automatically. You need to follow this guide to build your environment.
 
