@@ -42,3 +42,8 @@ package-lock.json
 # Generated addon catalog pages, fetched at build time (scripts/addon-catalog.js).
 /addons/catalog/
 /.addon-catalog-static/
+
+# Generated definition and provider reference, fetched at build time (scripts/definition-reference.js).
+/versioned_docs/*/reference/definitions/
+/versioned_docs/*/reference/definition-ranges/
+/versioned_docs/*/reference/providers/
