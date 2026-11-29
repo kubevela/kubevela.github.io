@@ -29,14 +29,20 @@ const MOVED_FROM = Object.fromEntries(
 // Pages moved within a section: {old URL: new URL}. A moved page redirects from its old URL and from the core URL the
 // old one was moved from, if any.
 const SECTION_REDIRECTS = require('./section-redirects.json');
-// Each generated reference index, by the hand-written page it replaced (see REFERENCE_MOVED).
-const REFERENCE_FROM = Object.fromEntries(Object.entries(REFERENCE_MOVED).map(([from, to]) => [to, from]));
-const REFERENCE_PATH = /^(\/docs(?:\/(?:next|v[\d.]+))?)\/(reference\/(?:definitions\/\w+|providers))$/;
+// Each generated reference index, by section, from the hand-written page it replaced (see REFERENCE_MOVED).
+const REFERENCE_FROM = Object.fromEntries(
+  Object.entries(REFERENCE_MOVED).map(([section, pages]) => [
+    section,
+    Object.fromEntries(Object.entries(pages).map(([from, to]) => [to, from])),
+  ]),
+);
+const REFERENCE_PATH = /^(\/(docs|workflow)(?:\/(?:next|v?[\d.]+))?)\/(reference\/(?:definitions\/\w+|providers))$/;
 
 function redirectsTo(existingPath) {
   const ref = REFERENCE_PATH.exec(existingPath);
-  if (ref && REFERENCE_FROM[ref[2]]) {
-    return [`${ref[1]}/${REFERENCE_FROM[ref[2]]}`];
+  const replaced = ref && REFERENCE_FROM[ref[2]][ref[3]];
+  if (replaced) {
+    return [`${ref[1]}/${replaced}`];
   }
   const from = [MOVED_FROM[existingPath]];
   for (const [oldPath, newPath] of Object.entries(SECTION_REDIRECTS)) {

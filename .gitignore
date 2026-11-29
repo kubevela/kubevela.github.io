@@ -45,6 +45,12 @@ package-lock.json
 
 # Generated definition and provider reference, fetched at build time (scripts/definition-reference.js).
 /docs/reference/definitions/
+/workflow/reference/definitions/
+/workflow/reference/definition-ranges/
+/workflow/reference/providers/
+/workflow_versioned_docs/*/reference/definitions/
+/workflow_versioned_docs/*/reference/definition-ranges/
+/workflow_versioned_docs/*/reference/providers/
 /docs/reference/definition-ranges/
 /docs/reference/providers/
 /versioned_docs/*/reference/definitions/
