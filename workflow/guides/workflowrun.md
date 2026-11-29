@@ -108,7 +108,7 @@ NAME      PHASE       AGE
 release   succeeded   2m
 ```
 
-`vela workflow logs release --step <step>` prints a step's logs, but only for steps whose definition writes them with [op.#Log](authoring/cue-actions.md#log). `apply-app` and `suspend` don't, so this example has none.
+`vela workflow logs release --step <step>` prints a step's logs, but only for steps whose definition writes them with [op.#Log](/workflow/next/reference/providers/step/util/#log). `apply-app` and `suspend` don't, so this example has none.
 
 ### Phases
 
@@ -157,7 +157,7 @@ spec:
 
 Steps behave as they do in an Application: suspend and resume, step groups, `dependsOn`, inputs and outputs, timeouts and `if` conditions all work the same way. See the [step guides](/workflow/next/guides/steps) for each of them. What differs:
 
-- **Which steps you can use.** Each step in the [step reference](../reference/built-in-steps.md) has a **Scope** section. A WorkflowRun can use the steps marked "valid in both Application and WorkflowRun" or "only valid in WorkflowRun". Steps that work on an Application's components, such as `deploy` and `apply-component`, need an Application and don't work here. In a [custom step](authoring/step-definition.md), you can't use the [application operations](authoring/cue-actions.md#application-operations).
+- **Which steps you can use.** Each step in the [step reference](/workflow/next/reference/definitions/workflowstep/) has a **Scope** section. A WorkflowRun can use the steps marked "valid in both Application and WorkflowRun" or "only valid in WorkflowRun". Steps that work on an Application's components, such as `deploy` and `apply-component`, need an Application and don't work here. In a [custom step](authoring/step-definition.md), you can't use the [application operations](/workflow/next/reference/providers/).
 - **`workflowRef`.** Instead of listing steps in `workflowSpec`, you can run a `Workflow` object by name. If you set both, the steps in `workflowSpec` win. If both the WorkflowRun and the Workflow set `mode`, the WorkflowRun's `mode` wins. The Workflow is looked up in the WorkflowRun's namespace, then in `vela-system`: see [Share a Workflow from vela-system](#share-a-workflow-from-vela-system).
 - **`context`.** Steps and `if` conditions read the context described below, and you can add your own values to it.
 - **`vela workflow`.** The `vela workflow` commands (`suspend`, `resume`, `terminate`, `restart`, `logs`) work on WorkflowRuns too; only `rollback` is for Applications alone. They look for an Application with the name first, then a WorkflowRun; pass `--type workflow` to go straight to the WorkflowRun.

@@ -11,6 +11,9 @@ const cases = [
   ['a version, trailing slash', '[a](/docs/v1.10/platform-engineers/workflow/cue-actions/)', '[a](/docs/v1.10/reference/providers/)'],
   ['a .md link', '[a](/docs/end-user/workflow/built-in-workflow-defs.md)', '[a](/docs/reference/definitions/workflowstep/)'],
   ['a page that stayed', '[a](/docs/end-user/components/more)', '[a](/docs/end-user/components/more)'],
+  ['workflow steps, a version', '[a](/workflow/0.6/reference/built-in-steps#notification)', '[a](/workflow/0.6/reference/definitions/workflowstep/#notification)'],
+  ['workflow actions, latest', '[a](/workflow/guides/authoring/cue-actions)', '[a](/workflow/reference/providers/)'],
+  ['a docs path only workflow had', '[a](/docs/reference/built-in-steps)', '[a](/docs/reference/built-in-steps)'],
 ];
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'definition-reference-test-'));
