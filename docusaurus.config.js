@@ -431,7 +431,8 @@ const config = {
           // The banner reads "<site title> <label>", so the label carries the product name.
           current: {label: 'Workflow Next', path: 'next'},
           '0.7': {label: 'Workflow 0.7'},
-          '0.6': {label: 'Workflow 0.6'},
+          // Still gets patch releases: KubeVela 1.10 runs on it.
+          '0.6': {label: 'Workflow 0.6', banner: 'none'},
         },
       },
     ],
