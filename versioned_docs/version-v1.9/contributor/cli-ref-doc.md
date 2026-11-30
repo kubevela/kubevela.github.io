@@ -46,7 +46,7 @@ The [definition](/docs/v1.9/reference/definitions/) and [provider](/docs/v1.9/re
 
 Each released minor gets its own pages, read from that line's tags: a definition that changed within a line has a page per run of patches, chosen from the dropdown at the top of the page. The next docs are generated from the default branch.
 
-To preview the pages locally, check out `kubevela`, `workflow` and `pkg` beside this repository and run the generator from `kubevela`. `-next HEAD` generates the next docs from your checkout as it stands:
+To preview the pages locally, check out `kubevela`, `workflow` and `pkg` beside this repository and run the generator from `kubevela`. `-next HEAD` generates the next docs from your checkout's current commit, so commit a change before previewing it:
 
 ```shell
 cd kubevela/
