@@ -35,12 +35,12 @@ export default function ProviderFunction({id, name, summary, children}) {
 
   return (
     <section id={id} className={`${styles.fn} ${open ? styles.open : ''}`}>
-      <button type="button" className={styles.head} aria-expanded={open} onClick={toggle}>
+      <button type="button" className={styles.head} aria-expanded={open} aria-controls={`${id}-body`} onClick={toggle}>
         <span className={styles.chevron} aria-hidden="true" />
         <code className={styles.name}>{name}</code>
         {summary && <span className={styles.summary}>{summary}</span>}
       </button>
-      <div className={styles.body} hidden={!open}>
+      <div id={`${id}-body`} className={styles.body} hidden={!open}>
         {children}
       </div>
     </section>

@@ -56,7 +56,7 @@ go run ./hack/docgen/mcp
 
 ## Built-in Definition Reference
 
-The [definition](/docs/next/reference/definitions/) and [provider](/docs/next/reference/providers/) reference pages are generated from the KubeVela repository by `hack/docgen/defref`, and published to its `docs-site` branch. The site copies them into each version's docs when it builds, so nothing in this repository needs regenerating.
+The [definition](/docs/next/reference/definitions/) and [provider](/docs/next/reference/providers/) reference pages are generated from the KubeVela repository by `hack/docgen/defref`, and published to its `docs-site` branch. The site copies them into each version's docs when it builds, so nothing in this repository needs regenerating. A change in KubeVela reaches the site on its next build after the next publish: kubevela publishes on each merge to master, each release tag and daily, and the site rebuilds when a publish asks it to, and every three hours either way.
 
 Each released minor gets its own pages, read from that line's tags: a definition that changed within a line has a page per run of patches, chosen from the dropdown at the top of the page. The next docs are generated from the default branch.
 

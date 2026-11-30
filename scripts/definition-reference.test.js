@@ -14,14 +14,25 @@ const cases = [
   ['a page that stayed', '[a](/docs/end-user/components/more)', '[a](/docs/end-user/components/more)'],
   ['workflow steps, a version', '[a](/workflow/0.6/reference/built-in-steps#notification)', '[a](/workflow/0.6/reference/definitions/workflowstep/#notification)'],
   ['workflow actions, latest', '[a](/workflow/guides/authoring/cue-actions)', '[a](/workflow/reference/providers/)'],
+  ['a version without the generated pages', '[a](/docs/v1.8/end-user/components/references#addon)', '[a](/docs/v1.8/end-user/components/references#addon)'],
   ['a docs path only workflow had', '[a](/docs/reference/built-in-steps)', '[a](/docs/reference/built-in-steps)'],
 ];
 
 // The site: versions, and the generated pages that say which definitions exist.
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'definition-reference-site-'));
-fs.writeFileSync(path.join(root, 'versions.json'), JSON.stringify(['v1.11', 'v1.10']));
+fs.writeFileSync(path.join(root, 'versions.json'), JSON.stringify(['v1.11', 'v1.10', 'v1.8']));
 fs.writeFileSync(path.join(root, 'workflow_versions.json'), JSON.stringify(['0.7', '0.6']));
-fs.mkdirSync(path.join(root, 'docs', 'reference', 'definitions', 'component'), { recursive: true });
+// v1.8 keeps its hand-written pages, so it has no generated ones.
+for (const d of [
+  'docs/reference/definitions/component',
+  'versioned_docs/version-v1.11/reference/definitions/policy',
+  'versioned_docs/version-v1.11/reference/definitions/workflowstep',
+  'versioned_docs/version-v1.10/reference/providers',
+  'workflow_versioned_docs/version-0.7/reference/providers',
+  'workflow_versioned_docs/version-0.6/reference/definitions/workflowstep',
+]) {
+  fs.mkdirSync(path.join(root, d), { recursive: true });
+}
 fs.writeFileSync(path.join(root, 'docs', 'reference', 'definitions', 'component', 'addon.md'), '');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'definition-reference-test-'));
 let failed = 0;
