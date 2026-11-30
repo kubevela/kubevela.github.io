@@ -9,7 +9,7 @@ jobs:
   check-link:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
@@ -19,7 +19,7 @@ jobs:
   check-sort:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
@@ -30,7 +30,7 @@ jobs:
   check-issue-forms:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Parse the issue forms
         run: |
           python3 -m pip install --quiet pyyaml==6.0.2
@@ -106,7 +106,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v5
         with:
           node-version: "22.x"
