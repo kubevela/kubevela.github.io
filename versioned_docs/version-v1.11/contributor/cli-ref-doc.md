@@ -42,15 +42,15 @@ git status
 
 ## Built-in Definition Reference
 
-The [definition](/docs/reference/definitions/) and [provider](/docs/reference/providers/) reference pages are generated from the KubeVela repository by `hack/docgen/defref`, and published to its `docs-site` branch. The site copies them into each version's docs when it builds, so nothing in this repository needs regenerating. A change in KubeVela reaches the site on its next build after the next publish: kubevela publishes on each merge to master, each release tag and daily, and the site rebuilds when a publish asks it to, and every three hours either way.
+The [definition](/docs/reference/definitions/) and [provider](/docs/reference/providers/) reference pages are generated from the KubeVela repository by `hack/docgen/defref`, and published to its `docs-site` branch. The site copies them into each version's docs when it builds, so nothing in this repository needs regenerating. A change in KubeVela reaches the site in two steps. First kubevela publishes the pages, on each merge to master, each release tag and once a day. Then the site rebuilds, every three hours, or straight after a publish once kubevela's publish job has a `DOCS_DISPATCH_TOKEN` to ask it with.
 
 Each released minor gets its own pages, read from that line's tags: a definition that changed within a line has a page per run of patches, chosen from the dropdown at the top of the page. The next docs are generated from the default branch.
 
-To preview the pages locally, check out `kubevela`, `workflow` and `pkg` beside this repository and run the generator from `kubevela`:
+To preview the pages locally, check out `kubevela`, `workflow` and `pkg` beside this repository and run the generator from `kubevela`. `-next HEAD` generates the next docs from your checkout as it stands:
 
 ```shell
 cd kubevela/
-go run ./hack/docgen/defref -next upstream/master -out /tmp/defref
+go run ./hack/docgen/defref -next HEAD -out /tmp/defref
 ```
 
 Then build the site from those pages instead of the published branch:
