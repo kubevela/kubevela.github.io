@@ -118,6 +118,8 @@ An [experimental addon](https://github.com/kubevela/catalog/tree/master/experime
 Definitions are applied to the hub only, never to managed clusters.
 :::
 
+A definition in `definitions/` can be crate-backed: it sets `crate` and `apiVersion`, and users reference it as `<crate>/<apiVersion>/<name>`, as if it came from a crate. That needs KubeVela 1.12 or later but no feature gate. See [Crate-backed definitions in definitions/](/docs/next/platform-engineers/crate/crate-addon#crate-backed-definitions-in-definitions).
+
 ## UI schemas
 
 `schemas/` holds [UI schema](/velaux/guides/extend/ui-schema) files that change how VelaUX shows a definition's parameters. Each file becomes a ConfigMap in `vela-system`, named after the file up to its first `.`, and VelaUX only looks up ConfigMaps named `<type>-uischema-<name>`. So the file name must be:
