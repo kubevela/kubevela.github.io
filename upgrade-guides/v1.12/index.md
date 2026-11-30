@@ -365,7 +365,7 @@ change was also backported to v1.11.1 ([#7436](https://github.com/kubevela/kubev
 
 Some built-in definitions render a different Pod template in v1.12, so Pods of the affected
 Applications restart. Test them before you upgrade; each definition's parameters are in the
-[Reference](/docs/next/reference/definitions/component/) pages.
+[Reference](/docs/next/reference/definitions/) pages.
 
 These take effect on each Application's **first edit** after the upgrade, not at upgrade time.
 Check a particular Application with `vela dry-run` from the v1.12 CLI against the v1.11 output.

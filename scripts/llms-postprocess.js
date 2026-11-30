@@ -85,7 +85,7 @@ const NESTED_GROUPS = [
     dir: 'reference',
     title: (label) => `KubeVela definition and provider reference (${label})`,
     summary: (label) =>
-      `A page for each built-in component, trait, policy and workflow step definition, and for each provider package their CUE calls (${label} documentation).`,
+      `A page for each built-in component, trait, policy and workflow step definition, and for each provider package their CUE can import (${label} documentation).`,
     listHeading: '## Pages',
     heading: '## Definition and provider reference',
     link: 'Definition and provider reference index',

@@ -100,7 +100,7 @@ For steps that fail to execute, the `message` of the step status will display th
 |       Output       |                        The step has an error when outputting the Output                         |
 | FailedAfterRetries |                   The Step fails in execution and the retry limit is reached                    |
 |      Timeout       |                                       The step is timeout                                       |
-|       Action       | [op.#Fail](/docs/v1.9/reference/providers/) is used in the step's definition |
+|       Action       | [op.#Fail](/docs/v1.9/reference/providers/step/op/#fail) is used in the step's definition |
 
 ## Execution Mode
 
@@ -127,7 +127,7 @@ You can use KubeVela [built-in steps](/docs/v1.9/reference/definitions/workflows
 You can refer to the [custom steps documentation](../../platform-engineers/workflow/workflow.md) to customize your steps.
 
 :::caution
-You cannot use [application operations](/docs/v1.9/reference/providers/).
+You cannot use [application operations](/docs/v1.9/reference/providers/step/op/).
 :::
 
 ## Core Features
@@ -173,7 +173,7 @@ vela workflow terminate <name>
 If you want to view the WorkflowRun logs, you can use `vela workflow logs` command to view the logs.
 
 :::tip
-Only steps configured with [op.#Log](/docs/v1.9/reference/providers/) in its definition will have log output.
+Only steps configured with [op.#Log](/docs/v1.9/reference/providers/step/util/#log) in its definition will have log output.
 :::
 
 ```bash

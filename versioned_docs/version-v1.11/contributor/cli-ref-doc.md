@@ -42,139 +42,37 @@ git status
 
 ## Built-in Definition Reference
 
-This section shows how to regenerate the definition reference pages:
+The [definition](/docs/reference/definitions/) and [provider](/docs/reference/providers/) reference pages are generated from the KubeVela repository by `hack/docgen/defref`, and published to its `docs-site` branch. The site copies them into each version's docs when it builds, so nothing in this repository needs regenerating. A change in KubeVela reaches the site on its next build after the next publish: kubevela publishes on each merge to master, each release tag and daily, and the site rebuilds when a publish asks it to, and every three hours either way.
 
-- [component definition reference doc](/docs/reference/definitions/component/).
-- [trait definition reference doc](/docs/reference/definitions/trait/).
-- [policy definition reference doc](/docs/reference/definitions/policy/).
-- [workflow step definition reference doc](/docs/reference/definitions/workflowstep/).
+Each released minor gets its own pages, read from that line's tags: a definition that changed within a line has a page per run of patches, chosen from the dropdown at the top of the page. The next docs are generated from the default branch.
 
-Most of the steps are done by script automatically. You need to follow this guide to build your environment.
-
-By default, the following steps will update for all definition reference at a time.
-Just follow these steps.
-
-1. Check out the three repositories side by side:
-
-```shell
-$ tree -L 1
-.
-├── catalog
-├── kubevela
-└── kubevela.io
-```
-
-2. Run generate command in kubevela root dir.
+To preview the pages locally, check out `kubevela`, `workflow` and `pkg` beside this repository and run the generator from `kubevela`:
 
 ```shell
 cd kubevela/
-go run hack/docgen/def/gen.go
+go run ./hack/docgen/defref -next upstream/master -out /tmp/defref
 ```
 
-3. Then you can check the difference in kubevela.io.
+Then build the site from those pages instead of the published branch:
 
 ```shell
-cd ../kubevela.io
-git status
+cd ../kubevela.github.io
+DEFINITION_REFERENCE_DIR=/tmp/defref yarn start
 ```
 
-4. Check in the changes and send pull request.
+`DEFINITION_REFERENCE=skip yarn start` builds without the reference, for working offline.
 
-That's finished for the general update.
+### Where the content comes from
 
-### Update for Specific
+| On the page | Source |
+| --- | --- |
+| Description and parameters | The definition's CUE: its `description` and the `parameter` fields with their `// +usage=` comments. |
+| Provider functions a definition calls | The imports and `#Function` references in the definition's template. |
+| Provider parameters and results | The provider package's CUE in the version that line pins. |
+| Provider examples | `hack/docgen/defref` in kubevela, checked against every patch they are shown for. |
+| Known issues | `hack/docgen/defref/known-issues/`, one folder per issue, each with a reproduction the generator checks against the affected patches. |
 
-You can specify some args for more flexible usage.
-
-* Generate only for specified type
-
-```shell
-go run hack/docgen/def/gen.go --type component
-go run hack/docgen/def/gen.go --type trait
-go run hack/docgen/def/gen.go --type policy
-go run hack/docgen/def/gen.go --type workflowstep
-```
-
-* Specify a path for output
-
-> You must choose one of the type generated if path specified.
-
-```shell
-go run hack/docgen/def/gen.go --type component --path ../kubevela.io/docs/end-user/components/references.md
-```
-
-* Specify the i18n location with a translation script data for the output
-
-```shell
-go run hack/docgen/def/gen.go --location zh --i18n ../kubevela.io/static/reference-i18n.json
-
-go run hack/docgen/def/gen.go --location zh --i18n https://kubevela.io/reference-i18n.json
-
-go run hack/docgen/def/gen.go --type component --path ../kubevela.io/docs/end-user/components/references.md --location zh --i18n ../kubevela.io/static/reference-i18n.json
-```
-
-### How the generator works
-
-1. Load definitions from Kubernetes.
-
-The script will load all definitions from your Kubernetes Cluster, so you need to apply all built-in definitions before run.
-
-2. Compare the internal definition folder in the project.
-
-Besides the server side definitions, the script will also compare the cue files in the KubeVela project. Only definitions existing in these folders will be generated as reference docs.
-
-```console
-$ tree ./vela-templates/definitions/internal
-vela-templates/definitions/internal
-├── component
-│   ├── config-image-registry.cue
-│   ├── ...
-│   └── worker.cue
-├── policy
-│   ├── health.cue
-│   ├── override.cue
-│   └── topology.cue
-├── trait
-│   ├── affinity.cue
-│   ├── ...
-│   └── storage.cue
-└── workflowstep
-    ├── apply-application-in-parallel.cue
-    ├── ...
-    └── webhook.cue
-
-4 directories, 53 files
-```
-
-3. Generate Examples.
-
-By default, the definition don't contain any examples, maintainers can specify example for the built-in definitions.
-
-The docs folder will be embedded into CLI binary, you must write into the following hierarchy:
-
-```console
-$ tree references/docgen/def-doc
-references/docgen/def-doc
-├── component
-│   ├── webservice.eg.md
-│   ├── webservice.param.md
-│   ├── webservice.desc.md
-│   ├── ...
-│   └── worker.eg.md
-└── trait
-    ├── annotations.eg.md
-    ├── ...
-    └── sidecar.eg.md
-
-2 directories, 21 files
-```
-
-The file name **MUST** has the same name with the definition, along with the suffix:
-
-* The example of definition **MUST** has suffix `.eg.md` and write in markdown format.
-* The parameter(specification) of definition **MUST** has suffix `.param.md`, if exists, it will override the one auto-generated from definition parameters.
-* The description of definition **MUST** has suffix `.desc.md`, if exists, it will override the one auto-generated from definition annotation.
-
+To change a description or a parameter's text, change the definition. To add an example or a known issue, open a pull request against kubevela.
 
 ## Terraform Based Cloud Resource Reference
 
