@@ -223,7 +223,7 @@ components:
 | Field | Rule |
 | --- | --- |
 | The definition name | Must be `<crate>-<apiVersion>-<name>`. KubeVela derives it from the three parts of the type and looks for nothing else, so any other name is never found. |
-| `attributes.crate` and `attributes.apiVersion` | Set both or neither. Admission refuses one without the other. `crate` is a DNS-1123 label, and `apiVersion` has the form `vN`, `vNalphaN` or `vNbetaN`. |
+| `attributes.crate` and `attributes.apiVersion` | Set both or neither. Admission refuses one without the other. `crate` is a DNS-1123 label, and `apiVersion` is the [API line](./intro.md#terms): `vN` for a stable line, `vNalphaN` or `vNbetaN` for a preview one. Don't make a breaking change to a line once it's published; put it in a new line. |
 | `definition.oam.dev/name` label | The `<name>` part. With it, a user who writes the bare `model` gets an error that names the right type. Without it, they get a plain "not found". |
 | `definition.oam.dev/crate` and `definition.oam.dev/crate-api-version` labels | The crate and the API line, as a crate install sets them, so `kubectl get componentdefinitions -l definition.oam.dev/crate=kaito` lists them. |
 | `definition.oam.dev/crate-full-name` annotation | The full `<crate>-<apiVersion>-<name>`. KubeVela only needs it when that is longer than 253 characters and the name was shortened, but a crate install always sets it. |
