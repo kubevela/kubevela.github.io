@@ -18,6 +18,7 @@ my-addon/
 │   └── xxx.yaml
 ├── definitions/
 ├── schemas/
+├── docs/
 ├── godef/
 │   ├── module.yaml
 │   └── go.mod
@@ -37,6 +38,7 @@ my-addon/
 | `NOTES.cue` | no | A `notes` string printed after the addon is enabled. |
 | `resources/` | no | Components (CUE) or Kubernetes objects (YAML) added to the addon's Application. |
 | `definitions/` | no | Definitions in CUE or YAML, applied to the hub. See [Definitions](#definitions). |
+| `docs/` | no | The addon's pages on this site. See [Document Your Addon](addon-docs.md). |
 | `schemas/` | no | UI schemas for the addon's definitions, read by VelaUX. See [UI schemas](#ui-schemas). |
 | `godef/` | no | Definitions written in Go with defkit. See [Go definitions](#go-definitions-godef). |
 | `crates/` | no | Crates the addon installs. See [Crates](#crates-crates). |
