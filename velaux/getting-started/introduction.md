@@ -1,20 +1,20 @@
 ---
 title: Introduction
-description: What VelaUX is, who it's for, and how it sits on top of KubeVela.
+description: What VelaUX is, who it's for, how it sits on top of KubeVela, and a tour of the console.
 ---
 
 VelaUX is the web console for KubeVela. It gives the people who ship applications a place to create them, deploy them to their environments, watch them run and roll them back, without writing Application YAML or running `vela` themselves. Platform teams get users, projects, roles and single sign-on on top, so one KubeVela install can serve many teams.
 
-These pages describe VelaUX 1.9.5, the version the `velaux` addon installs.
+These pages describe VelaUX 1.12, which runs on KubeVela 1.10, 1.11 and 1.12. A few features need a newer KubeVela; [Versions](../reference/versions.md) lists them.
 
-![VelaUX](../resources/velaux-view.jpg)
+<!-- screenshot: velaux-introduction-console.png: the console on the Applications page, sidebar expanded, quick search bar and project picker across the top -->
 
 ## Who it's for
 
 | You are | VelaUX gives you |
 | --- | --- |
-| An application developer | A form for each component type, one-click deploys per environment, the workflow as it runs, logs, pods and revisions to roll back to. |
-| A platform engineer | Projects to keep teams apart, delivery targets that pin where each environment deploys, addons and definitions managed from one page, and UI schemas to shape the forms your definitions get. |
+| An application developer | A form for each component type, one-click deploys per environment, the workflow as it runs, logs, pods, the resource and application graphs, and revisions to roll back to. |
+| A platform engineer | Projects to keep teams apart, delivery targets that pin where each environment deploys, addons, definitions and packages managed from one place, branding for your own platform, and UI schemas to shape the forms your definitions get. |
 | A CI pipeline | A webhook per application (a trigger) to redeploy on a new image, and the REST API behind every screen. |
 
 ## How it relates to KubeVela
@@ -35,11 +35,79 @@ flowchart LR
 - **Applications you create with `vela` or `kubectl` show up too.** VelaUX syncs them into a project, so the console and the CLI can work side by side.
 - **The forms come from the definitions.** VelaUX builds each component, trait and workflow step form from the definition's parameter schema, so a new definition gets a form without any VelaUX change.
 
-## What 1.9.5 doesn't cover
+## A tour of the console
 
-VelaUX 1.9.5 predates KubeVela 1.12. It doesn't show sources or modules, has no UI for the ConfigTemplate CRD, ignores the `+ui` parameter markers, and can't edit a config Secret that 1.12 adopted. Everything else works with KubeVela 1.12; see [Versions](../reference/versions.md).
+### The sidebar
+
+Everything you can open sits in one sidebar on the left, in sections:
+
+| Section | Pages |
+| --- | --- |
+| **Delivery** | Applications, Workflows, Configs, Environments, Targets |
+| **Operations** | Pipelines, Reports |
+| **Extension** | Addons, DefKit, Definitions, Packages |
+
+You only see the pages your roles let you open, so a section can be shorter for you than for an admin. When Grafana is configured as an integration, a **Grafana** section links to each instance.
+
+The admin pages (Clusters, Global Configs, Projects, Users, Platform Roles, Permission Sets, Service Keys, Integrations, Settings and the rest) aren't in the sections. Hover over your name at the foot of the sidebar: they're listed under **Admin** in that menu, above **Logout**. The foot of the sidebar also has [Cloud Shell](../guides/applications/cloud-shell.md) (if your roles allow it), **Documentation** and **Language**.
+
+The button beside the logo, **Minimise**, shrinks the sidebar to its icons; hover over an icon for its name, and click **Expand** to bring the names back.
+
+<!-- screenshot: velaux-introduction-sidebar.png: the sidebar expanded beside the same sidebar minimised, with the user menu open on its Admin items -->
+
+A platform can show a few greyed-out entries for pages that aren't built yet (such as Fleets and Clusters under Provisioning, Operations and Operation Templates, and Modules). They're hidden by default; [Branding](../operate/branding.md#show-the-coming-soon-items) shows how to list them.
+
+### Quick search
+
+The search bar across the top of every page finds applications, projects, environments, targets, definitions, configs and the console's own pages. Press <kbd>Cmd</kbd>+<kbd>K</kbd> on macOS, or <kbd>Ctrl</kbd>+<kbd>K</kbd> elsewhere, to open it from anywhere.
+
+- Before you type, it lists under **Recent** the last six things you opened, applications you visited included. They're kept in this browser only.
+- As you type, results come in groups, at most five a group, with names that start with what you typed first.
+- Use the arrow keys to move, <kbd>Enter</kbd> to open, and <kbd>Esc</kbd> to close.
+
+Results only include what you're allowed to see.
+
+<!-- screenshot: velaux-introduction-quick-search.png: the quick search palette open, with Recent items and grouped results for a short query -->
+
+### The project picker
+
+The picker at the top right sets the project every view works in: the application list, environments, workflows, configs and the rest follow it, so you pick once rather than on each page. People who may list every project also get **All projects**. Your choice is remembered in this browser, and a link can carry one with `?project=<name>`.
+
+When the hub is joined to a [Global Portal](../guides/global-portal/overview.md), a hub picker sits at the top left as well.
+
+### The application list
+
+**Applications** shows each application with how it's doing right now:
+
+| Column | Shows |
+| --- | --- |
+| **Health** | One badge for the application: the worst of its environments. |
+| **Workflow** | The phase of the workflow behind that health, such as `Executing` or `Succeeded`. |
+| **Components** | How many components are deployed, and how many of them are healthy, as a bar. |
+| **Environments** | Each environment it's bound to, with its own health. |
+
+The filter bar above the list searches by name or description, narrows by environment and labels, and switches between **Card** and **Table** view. Under it, a chip per health counts the applications in it; click one to show only those.
+
+<!-- screenshot: velaux-introduction-application-list.png: the application list in table view, with the health chips above it and one application unhealthy -->
+
+**New Application** asks for the name, project and environments, and a few settings, then opens the new application's page, where you add its components. The [application page](../guides/applications/overview.md) covers the rest.
+
+### Status badges
+
+The same badges are used everywhere a status shows, so a colour means one thing across the console:
+
+| Badge | Means |
+| --- | --- |
+| **Healthy** | Running, and every component reports healthy. |
+| **Progressing** | The workflow is still running, or the application is starting. |
+| **Suspended** | The workflow is waiting, for example at a `suspend` step for approval. A paused environment shows **Paused** in the same colour. |
+| **Unhealthy** | Running, but at least one component isn't healthy. |
+| **Failed** | The workflow failed or was terminated. |
+| **Not deployed** | Nothing is deployed yet. |
 
 ## Next steps
 
 - [Install VelaUX](install.md), then follow the [Quick Start](quick-start.md) to deploy your first application from it.
 - [Concepts](../concepts/overview.md) explains projects, environments, delivery targets and the application lifecycle.
+- [The application page](../guides/applications/overview.md) walks through an application's tabs, its environments and its graphs.
+- [Branding](../operate/branding.md) puts your own name, logo and colours on the console.

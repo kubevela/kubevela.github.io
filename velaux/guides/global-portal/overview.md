@@ -92,7 +92,7 @@ Then, as you need them:
 
 - [Portal trust on a hub](./portal-trust.md): what a hub takes on the portal's word.
 - [Sign-in and users across hubs](./sign-in.md): SSO, how users are matched, SCIM.
-- [Access keys](./access-keys.md) and [permission sets](./permission-sets.md): for scripts and CI.
+- [Access keys](../users/access-keys.md) and [permission sets](../users/permission-sets.md): for scripts and CI.
 - [VelaUX's narrow role](../../operate/narrow-role.md) and [upgrading to it](../../operate/upgrade-narrow-role.md).
 - [Set up without the UI](./headless.md): install, join and sign in from scripts and CI alone.
 - [Rollouts across hubs](./rollouts.md) (experimental).

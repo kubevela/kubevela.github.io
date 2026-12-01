@@ -4,7 +4,7 @@ title: Manage Hubs
 
 Once hubs are connected, the portal looks after most of it: it checks each hub every 30 seconds, replaces each hub's key before it ends, and flags a hub whose portal trust no longer fits. This page covers what's left for you.
 
-Everything here is on the portal's **Manage Hubs** page, for its admins, or for an [access key](./access-keys.md) holding the `hubs-read`, `hubs-write`, `hubs-delete` or `hubs-join` permission sets.
+Everything here is on the portal's **Manage Hubs** page, for its admins, or for an [access key](../users/access-keys.md) holding the `hubs-read`, `hubs-write`, `hubs-delete` or `hubs-join` permission sets.
 
 ## Edit a hub
 
@@ -35,7 +35,7 @@ curl -s -X PUT https://portal.example.com/api/v1/hub_settings \
 | Join token | The portal | One hour, one use | Make a new one |
 | Portal Access Key | Each hub, for the portal | The hub's `serviceKeyLifetime` (90 days by default) | By the portal, at `hubKeyRenewAt` (67%) of its life |
 | A portal-signed identity | The portal, per call | Five minutes, for one hub | On every call |
-| Access keys on the portal | People and admins | Up to the portal's `serviceKeyLifetime` | By [rotating](./access-keys.md#rotate-a-key) |
+| Access keys on the portal | People and admins | Up to the portal's `serviceKeyLifetime` | By [rotating](../users/access-keys.md#rotate-a-key) |
 
 The portal keeps each hub's key in a Secret named `velaux-hub-<hub>` in its datastore namespace, `velaux-portal` by default. Of everything the addons install, only the portal's ServiceAccount may read Secrets there.
 

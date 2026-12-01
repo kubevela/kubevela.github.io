@@ -33,7 +33,7 @@ On **Manage Hubs**, choose **Join Token**. Copy the token: it starts `vjt_`, wor
 The dialog fills in `portal.url` from the address your browser is on. If you opened the portal by port-forward, that's `http://localhost:8000`, which a hub can't use: replace it with the portal's real address.
 :::
 
-From a script, with an [access key](./access-keys.md) made on the portal holding the `hubs-join` permission set:
+From a script, with an [access key](../users/access-keys.md) made on the portal holding the `hubs-join` permission set:
 
 ```shell
 curl -s -X POST https://portal.example.com/api/v1/hubs/join_tokens \

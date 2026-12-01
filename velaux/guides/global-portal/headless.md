@@ -47,7 +47,7 @@ helm install velaux-portal kubevela/velaux -n vela-system -f portal-values.yaml
 | `caBundle` | The PEM CA to trust when fetching the signing keys, for a provider whose certificate isn't publicly trusted. |
 | `rules` | Checked in order; the first whose claims all match wins. A claim matches by `equals` unless it sets `op: prefix`, or `op: glob` where globs are switched on. |
 | `account` | The service account a matching token acts as. The install makes it; an account of that name made by hand is never taken over. |
-| `permissions` | The [permission sets](./permission-sets.md) the account holds and its tokens may use. `hubs-join` mints join tokens and nothing else. |
+| `permissions` | The [permission sets](../users/permission-sets.md) the account holds and its tokens may use. `hubs-join` mints join tokens and nothing else. |
 
 Drop an integration from the values and the next start removes it and disables its service account, kept for what it did.
 
