@@ -4,7 +4,7 @@ title: Deploy When an Image Is Pushed to Harbor
 
 ## Introduction
 
-This guide redeploys an application each time Harbor receives a new tag. It uses a trigger from [VelaUX](../../getting-started/install.md#enable-the-addon).
+This guide redeploys an application each time Harbor receives a new tag. It uses a trigger from [VelaUX](../../getting-started/install.md#install).
 
 In this section, we will use GitLab as code repository and Harbor as image repository to integrate with KubeVela triggers, as a result, it will automatically update application when image tags changed.
 
