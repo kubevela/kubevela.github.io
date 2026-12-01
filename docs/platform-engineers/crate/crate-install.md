@@ -176,7 +176,21 @@ A tier is left out when the crate has nothing for it. Each line hangs off the cr
 
 So a line's definitions only appear once what backs them works: a Deployment available, a CRD established, a Crossplane provider healthy. An Application can't pick up `aws-s3/v1/bucket` while the controller it needs is still pulling its image. The crate's author tunes how strictly each tier is read, and can leave an object out of the check; see [Health with kstatus](../status/kstatus-health.md#crates).
 
-When `--timeout` passes first, the command names the first tier, in install order, that is not ready, with the message of its first unready object. The same table is there later:
+When `--timeout` passes first, the command names the first tier, in install order, that is not ready, with the message of its first unready object. Here line `v1` carries a Deployment whose image can't be pulled:
+
+```text
+Applied Application team-a/crate-aws-s3-deploy
+Rendering crate (install tiers are not known yet)...
+TIER          	STATUS   	MESSAGE
+aws-s3-aux    	Healthy
+aws-s3-v1-aux 	Unhealthy	output (Deployment/aws-s3-v1-controller): Available: 0/1
+aws-s3-v1-defs	Pending
+aws-s3-v2-aux 	Healthy
+aws-s3-v2-defs	Healthy
+Error: timed out after 1m30s waiting for crate "aws-s3": tier "aws-s3-v1-aux" is not ready: output (Deployment/aws-s3-v1-controller): Available: 0/1
+```
+
+Line `v2` installed regardless. The same tiers are there later:
 
 ```shell
 vela status crate-aws-s3 -n vela-system
@@ -187,7 +201,7 @@ An Application that installs a crate is healthy only when the crate is. `vela st
 | Message | Meaning |
 | --- | --- |
 | `Ready:5/5` | Every tier is healthy. |
-| `Ready:2/3 aws-s3-v1-aux unhealthy` | One is not; the first unhealthy one is named. |
+| `Ready:3/4 aws-s3-v1-aux unhealthy` | One is not; the first unhealthy one is named. A tier that has not started yet is not counted. |
 | `Ready:<n>/<total> <phase>` | Every tier is healthy, but `crate-aws-s3` has not finished, for example `workflowFailed`. |
 | `pending` | `crate-aws-s3` has no status yet. |
 
@@ -272,9 +286,32 @@ A line the new version leaves out is removed only if no Application uses it. If 
 - They carry the label `definition.oam.dev/deprecated: "true"`, and in `definition.oam.dev/deprecated-by` what left them out, such as `crate:aws-s3@1.1.0`.
 - An Application already using one keeps working, and is admitted with a warning.
 - A new use is refused, unless the Application lists the type in its `app.oam.dev/allow-deprecated` annotation.
-- Once nothing uses the line, the next render of the crate removes it.
+- Once nothing uses the line, the next render of the crate removes it, auxiliary objects and all.
 
-The same goes for a line `skipLines` or `onlyLines` leaves out, or a line whose `enabled` condition turns false. `vela def list-deprecated` lists what is deprecated and who still uses it. The whole lifecycle, including retiring a definition outright, is in [Deprecating and retiring definitions](../cue/definition-lifecycle.md).
+`vela crate describe aws-s3` shows the line's state, and why each definition is kept:
+
+```text
+aws-s3: installed (2.0.0)
+Registry: catalog
+
+LINE	STATE     	SOURCE
+v1  	deprecated
+v2  	installed
+
+DEFINITION      	TYPE               	NAMESPACE	LIFECYCLE
+aws-s3/v1/bucket	ComponentDefinition	team-a   	deprecated: left out by crate aws-s3@2.0.0
+aws-s3/v1/tags  	TraitDefinition    	team-a   	deprecated: left out by crate aws-s3@2.0.0
+aws-s3/v2/bucket	ComponentDefinition	team-a
+aws-s3/v2/tags  	TraitDefinition    	team-a
+```
+
+The crate renders when its installer Application changes, such as a new `--version`, `--set` or `--line`. Moving the last Application off a line doesn't render it, and nor does `vela crate deploy` again with the same flags, since the installer Application is unchanged. To remove the line straight away, restart the installer's workflow:
+
+```shell
+vela workflow restart crate-aws-s3-deploy -n team-a
+```
+
+The same goes for a line `skipLines` or `onlyLines` leaves out, or a line whose `enabled` condition turns false. `vela def list-deprecated` lists every deprecated definition, across crates and addons. The whole lifecycle, including retiring a definition outright, is in [Deprecating and retiring definitions](../cue/definition-lifecycle.md).
 
 ## Change the namespace of an install
 

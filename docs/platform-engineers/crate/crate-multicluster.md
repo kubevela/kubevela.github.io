@@ -300,7 +300,7 @@ All runtime objects of one install go to the same clusters. To send different ob
 
 ## What KubeVela creates
 
-When the crate has runtime objects, the owned Application `crate-aws-s3` gives each tier its own deploy step, named `deploy-crate-` and the tier's scope and class, such as `deploy-crate-hub`, `deploy-crate-runtime` and `deploy-crate-v1-runtime`. Hub tiers go to the cluster `local`, and runtime tiers to the installer's clusters.
+When the crate has runtime objects, the owned Application `crate-aws-s3` gives each tier its own deploy step, named `deploy-crate-` and the tier's scope and class, such as `deploy-crate-hub`, `deploy-crate-runtime`, `deploy-crate-v1-runtime` and `deploy-crate-v1-definitions`. Hub tiers go to the cluster `local`, and runtime tiers to the installer's clusters.
 
 Each auxiliary tier splits by class. The runtime part keeps the tier name. The name of the hub part ends with `-hub`, also when the tier has only hub objects. A definitions tier does not split. It is always a hub tier, and it keeps its name with no `-hub`.
 

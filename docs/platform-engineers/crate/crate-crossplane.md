@@ -410,9 +410,9 @@ NAME        XR-KIND        XR-APIVERSION                  AGE
 aws-s3-v1   ObjectBucket   storage.example.org/v1alpha1   1m
 aws-s3-v2   ObjectBucket   storage.example.org/v1alpha1   1m
 
-NAME               WORKLOAD-KIND   DESCRIPTION
-aws-s3-v1-bucket                   AWS S3 bucket. Crossplane creates the bucket.
-aws-s3-v2-bucket                   AWS S3 bucket with a required owner. Crossplane creates the bucket.
+NAME               WORKLOAD-KIND   CRATE    LINE   DESCRIPTION                                                           AGE
+aws-s3-v1-bucket                   aws-s3   v1     AWS S3 bucket. Crossplane creates the bucket.                         1m
+aws-s3-v2-bucket                   aws-s3   v2     AWS S3 bucket with a required owner. Crossplane creates the bucket.   1m
 ```
 
 Each auxiliary tier waits until kstatus reads its objects ready. kstatus has rules for Kubernetes' own kinds, such as a CRD or a Deployment, but not for Crossplane's: a Provider, a Function or an XRD reads ready as soon as it exists. Crossplane needs more time to download the provider and the functions, and to create the `ObjectBucket` CRD from the XRD, so wait for these before you create the first bucket:
@@ -706,14 +706,27 @@ kubectl get compositions
 ```
 
 ```text
-NAME               WORKLOAD-KIND   DESCRIPTION
-aws-s3-v2-bucket                   AWS S3 bucket with a required owner. Crossplane creates the bucket.
+NAME               WORKLOAD-KIND   CRATE    LINE   DESCRIPTION                                                           AGE
+aws-s3-v2-bucket                   aws-s3   v2     AWS S3 bucket with a required owner. Crossplane creates the bucket.   30m
 
 NAME        XR-KIND        XR-APIVERSION                  AGE
 aws-s3-v2   ObjectBucket   storage.example.org/v1alpha1   30m
 ```
 
-If an Application still used `v1`, nothing would break: the line stays installed whole, Composition included, and `aws-s3-v1-bucket` is marked deprecated. `photos` keeps working, with a warning on each change, and a new Application can't start using `v1`. Once `photos` moves to `v2`, the next render of the crate removes `v1`. `vela def list-deprecated` shows what is kept and who still uses it; see [Deprecated lines](./crate-install.md#deprecated-lines).
+If an Application still used `v1`, nothing would break: the line stays installed whole, Composition included, and `aws-s3-v1-bucket` is marked deprecated. `photos` keeps working, with a warning on each change:
+
+```text
+Warning: spec.components[0].type: component type aws-s3/v1/bucket is deprecated: crate aws-s3@2.0.0, as it is enabled now, no longer installs it
+```
+
+A new Application can't start using `v1`:
+
+```text
+admission webhook "applications.core.oam.dev" denied the request:
+  1) "spec.components[0].type": component type aws-s3/v1/bucket is deprecated: crate aws-s3@2.0.0, as it is enabled now, no longer installs it; to use it anyway, list it in the app.oam.dev/allow-deprecated annotation.
+```
+
+Once `photos` moves to `v2`, the next render of the crate removes `v1`; `vela workflow restart crate-aws-s3-deploy -n team-a` renders it straight away. See [Deprecated lines](./crate-install.md#deprecated-lines).
 
 ## Next steps
 

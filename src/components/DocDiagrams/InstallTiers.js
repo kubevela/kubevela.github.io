@@ -60,8 +60,8 @@ const RUNS = {
     },
     {
       tiers: { aux: 'healthy', 'v1-aux': 'stuck', 'v2-aux': 'healthy', 'v2-defs': 'healthy' },
-      caption: 'At --timeout, vela crate deploy gives up and names the first tier, in install order, that is not ready, with the message of its first unready object.',
-      done: 'Error: timed out after 5m0s waiting for crate "aws-s3": tier "aws-s3-v1-aux" is not ready: objects-1: Available: 0/1',
+      caption: 'At --timeout (90s here), vela crate deploy gives up and names the first tier, in install order, that is not ready, with the message of its first unready object.',
+      done: 'Error: timed out after 1m30s waiting for crate "aws-s3": tier "aws-s3-v1-aux" is not ready: output (Deployment/aws-s3-v1-controller): Available: 0/1',
       failed: true,
     },
   ],
