@@ -9,6 +9,7 @@ This page lists every file and directory an addon can carry, and every field of 
 ```shell
 my-addon/
 ├── metadata.yaml          # required
+├── metadata.cue           # v1.12 and later
 ├── README.md              # required
 ├── template.cue           # or template.yaml
 ├── parameter.cue
@@ -31,6 +32,7 @@ my-addon/
 | Path | Required | What it holds |
 | --- | --- | --- |
 | `metadata.yaml` | yes | The addon's name, version, dependencies and requirements. See [metadata.yaml](#metadatayaml). |
+| `metadata.cue` | no | Scenarios, and the dependencies, requirements, definitions and crate lines that apply in each, plus upgrade rules. KubeVela v1.12 and later. See [Conditional Addons](conditional-addons.md). |
 | `README.md` | yes | What the addon does, shown to users in VelaUX and the CLI. See [README.md](#readmemd). |
 | `template.cue` or `template.yaml` | no | The Application that installs the addon's operator. See [Application files](#application-files). |
 | `parameter.cue` | no | The parameters a user sets with `vela addon enable <name> key=value`. |
@@ -144,12 +146,12 @@ vela addon init my-addon --godef --components api --traits scaler
 
 ## Crates (`crates/`)
 
-`crates/` lists the [crates](/docs/next/platform-engineers/crate/intro) the addon installs, through its own Application. Crates need the `EnableCrateComponent` feature gate on vela-core; with it off, enabling an addon that carries them fails.
+`crates/` holds the [crates](/docs/next/platform-engineers/crate/intro) the addon installs, through its own Application. `vela addon enable` installs them with the rest of the addon.
 
-- `crates/_imports.cue` names crates to fetch from a crate registry, each with an optional `registry` and an exact `version` (no ranges).
-- Every directory directly under `crates/` is an inline crate bundled with the addon, and must have a `_crate.cue`. A directory without one is refused.
+- Every directory directly under `crates/` is an inline crate bundled with the addon, and must have a `_crate.cue`. A directory without one is refused. Inline crates need no feature gate.
+- `crates/_imports.cue` names crates to fetch from a crate registry, each with an optional `registry`, a `version` (exact, or a semver range), `runtimeClusters` and `modules`. An imported crate installs as a `type: crate` component, so the addon must declare `EnableCrateComponent` under `system.featureGates` in `metadata.yaml`.
 
-A crate name can be declared once per addon, either as an import or inline.
+A crate name can be declared once per addon, either as an import or inline. Which lines install, and the parameters passed to each crate, are set in `metadata.cue`. The fields and examples are in [Crates in Addons](/docs/next/platform-engineers/crate/crate-addon).
 
 ## Application files
 
