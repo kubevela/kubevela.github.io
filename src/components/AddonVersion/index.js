@@ -18,6 +18,11 @@ export default function AddonVersion({data, current, page}) {
   const history = useHistory();
   const v = data.versions.find((x) => x.version === current);
   const isLatest = current === data.latest;
+  // An experimental version is named as one only beside a verified latest; when every version is experimental, the
+  // older ones are just older.
+  const latest = data.versions.find((x) => x.version === data.latest);
+  const verifiedLatest = Boolean(latest) && !latest.experimental;
+  const flags = (x) => [verifiedLatest && x.experimental && 'experimental', x.deprecated && 'deprecated'].filter(Boolean);
   return (
     <>
       <div className={styles.bar}>
@@ -30,13 +35,7 @@ export default function AddonVersion({data, current, page}) {
           {data.versions.map((x) => (
             <option key={x.version} value={x.version}>
               {x.version}
-              {x.experimental && x.version !== data.latest
-                ? ' (experimental)'
-                : x.version === data.latest
-                  ? ' (latest)'
-                  : x.deprecated
-                    ? ' (deprecated)'
-                    : ''}
+              {x.version === data.latest ? ' (latest)' : flags(x).length ? ` (${flags(x).join(', ')})` : ''}
               {` · ${kubevela(x.for)}`}
             </option>
           ))}
@@ -44,22 +43,23 @@ export default function AddonVersion({data, current, page}) {
       </div>
       {!isLatest && v && (
         <div className={`alert ${v.deprecated ? 'alert--warning' : 'alert--info'} ${styles.banner}`} role="note">
-          {v.experimental ? (
+          {v.deprecated ? (
+            <>
+              <strong>{data.name} {current} is deprecated.</strong> It was the current
+              {verifiedLatest && v.experimental ? ' experimental' : ''} version for {kubevela(v.for)}, which KubeVela
+              no longer supports.{' '}
+            </>
+          ) : verifiedLatest && v.experimental ? (
             <>
               <strong>An experimental version:</strong> {data.name} {current}, in the catalog&apos;s experimental
               registry, for {kubevela(v.for)}.{' '}
-            </>
-          ) : v.deprecated ? (
-            <>
-              <strong>{data.name} {current} is deprecated.</strong> It was the current version for{' '}
-              {kubevela(v.for)}, which KubeVela no longer supports.{' '}
             </>
           ) : (
             <>
               <strong>An older version:</strong> {data.name} {current}, for {kubevela(v.for)}.{' '}
             </>
           )}
-          The {v.experimental ? 'verified' : 'latest'} version is{' '}
+          The {verifiedLatest && v.experimental ? 'verified' : 'latest'} version is{' '}
           <Link to={href(data, data.latest, page)}>{data.latest}</Link>.
         </div>
       )}
