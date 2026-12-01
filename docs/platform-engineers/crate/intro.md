@@ -2,6 +2,8 @@
 title: Crates
 ---
 
+import CrateAnatomy from '@site/src/components/DocDiagrams/CrateAnatomy';
+
 A crate is a versioned package of KubeVela definitions. The package also carries the Kubernetes objects that those definitions need to work. Examples of these objects are Crossplane XRDs, Compositions, ConfigMaps, and RBAC rules.
 
 You publish a crate to an OCI registry, the same type of registry that holds container images and Helm charts. You install the crate into a namespace with one component of type `crate`. KubeVela then installs the objects in a fixed order and makes the definitions available to the Applications in that namespace.
@@ -18,16 +20,16 @@ Definitions are the contract between a platform team and the application teams. 
 
 Without crates, this contract is difficult to change safely:
 
-- An addon upgrade replaces the definitions in place. A running Application does not change until its spec changes. After the upgrade, a breaking change to a parameter applies to every new Application and to every Application that you update.
+- An addon upgrade replaces its definitions in place. A running Application does not change until its spec changes. After the upgrade, a breaking change to a parameter applies to every new Application and to every Application that you update.
 - To prevent this, teams copy a definition to a new name, such as `bucket-v2`. Over time, the cluster collects many copies with no clear owner and no clear version.
 - A definition often needs other objects to work, such as a Crossplane Composition. You must install those objects separately, and in the necessary order.
 - An Application cannot tell which release of a definition it uses.
 
 A crate solves these problems with three ideas:
 
-1. **API lines.** A crate has one or more API lines, for example `v1` and `v2`. Each line is a stable contract. A breaking change goes into a new line. The old line stays installed until all Applications move to the new line.
+1. **API lines.** A crate has one or more API lines, for example `v1` and `v2`. Each line is a stable contract. A breaking change goes into a new line. When a later version leaves the old line out, it stays installed, deprecated, until no Application uses it.
 2. **One package for each release.** The definitions and the objects that they need are in one package with one version tag. Install a tag, and you receive all the parts of that release.
-3. **Ordered install.** KubeVela installs the supporting objects first and the definitions last.
+3. **Ordered install.** KubeVela installs the supporting objects first, waits until they are ready, and installs the definitions last.
 
 ## Inspiration
 
@@ -56,22 +58,22 @@ The package version and the API line are different numbers. Package `1.0.0` of `
 
 ## How a crate is deployed
 
-The diagram shows the path of the `aws-s3` crate from the source directory to the Applications that use it. The crate has two API lines, `v1` and `v2`. Purple boxes are objects that the crate installs, green boxes are definitions, and blue boxes are Applications.
+Each folder of a crate installs as its own tier, and each line's definitions get a name on the cluster that Applications never write:
 
-![How a crate is deployed. KubeVela installs the shared tier first, then the tiers of lines v1 and v2. Two Applications use the two lines](../../resources/crate/crate-deploy-flow.png)
+<CrateAnatomy />
 
-1. The crate author runs `vela crate publish`. The CLI parses the directory and pushes it to the registry as one OCI artifact. By default, the tag is the `version` in `_crate.cue`. The `--version` flag pushes with a different tag.
-2. You create the installer Application in a namespace, for example `team-a`. You can write the YAML, or run `vela crate deploy`.
-3. KubeVela fetches the package tag from the registry. It renders the owned Application `crate-aws-s3` in `vela-system`.
-4. The owned Application applies the objects in tiers:
-   - `<crate>-aux`: the objects that all API lines share, from `auxiliary/`. For `aws-s3`, these are the Crossplane provider, the functions, the XRD, and the EnvironmentConfig.
-   - `<crate>-<line>-aux`: the objects for one API line, from `v1/auxiliary/` or `v2/auxiliary/`. For `aws-s3`, each line has its own Composition.
-   - `<crate>-<line>-defs`: the definitions of that line.
-
-   For a crate with placement, KubeVela splits each auxiliary tier. The runtime objects keep the tier name, and the hub objects go into a tier with the suffix `-hub`, for example `aws-s3-aux-hub`. The definitions tiers do not split. See [Crate Multi-Cluster Placement](./crate-multicluster.md).
+1. The crate author runs `vela crate publish`. The CLI checks the directory and pushes it to the registry as one OCI artifact, tagged with the `version` in `_crate.cue` unless `--version` says otherwise.
+2. You create the installer Application in a namespace, for example `team-a`, by writing the YAML or running `vela crate deploy`.
+3. KubeVela fetches the crate from the registry, works out which lines install, and renders the crate's own Application, `crate-aws-s3` in `vela-system`.
+4. `crate-aws-s3` installs the crate in tiers:
+   - `<crate>-aux`: the objects every line shares, from `auxiliary/`. For `aws-s3`, the Crossplane provider, functions, XRD and EnvironmentConfig.
+   - `<crate>-<line>-aux`: one line's objects, from `v1/auxiliary/` or `v2/auxiliary/`. For `aws-s3`, each line's Composition.
+   - `<crate>-<line>-defs`: that line's definitions.
 5. Applications in `team-a` can now use `type: aws-s3/v1/bucket` and `type: aws-s3/v2/bucket`.
 
-Each tier starts after KubeVela applies the tier before it. The two lines do not wait for each other. KubeVela does not wait until the objects in a tier are ready. For example, the definitions can be available before Crossplane installs the provider.
+An auxiliary tier is done once kstatus reads its objects ready, not merely applied, so a line's definitions only appear once what backs them works. The lines don't wait for each other. [Check the install](./crate-install.md#check-the-install) steps through it, including a tier that never becomes ready.
+
+With runtime clusters, each auxiliary tier is split: its runtime objects keep the tier name, and its hub objects go in a tier with the suffix `-hub`, such as `aws-s3-aux-hub`. Definitions always install on the hub. See [Crate Multi-Cluster Placement](./crate-multicluster.md).
 
 KubeVela creates the definitions in the install namespace. A namespaced auxiliary object that does not set `metadata.namespace` also goes into the install namespace. A cluster-scoped object, for example an XRD, stays cluster-scoped.
 
@@ -151,7 +153,7 @@ spec:
           team: invoices
 ```
 
-Each definition selects the Composition of its line, so each Application receives its own bucket. Later, the `photos` team can move to `v2`. When no Application uses `v1`, the platform team retires `v1` in a new package version.
+Each definition selects the Composition of its line, so each Application receives its own bucket. Later, the `photos` team can move to `v2`. The platform team can leave `v1` out of a new package version at any point: it stays, deprecated, while `photos` still uses it, and goes once nothing does.
 
 The full crate, with every file and each of these steps, is in [Example: S3 Buckets with Crossplane](./crate-crossplane.md).
 
@@ -183,4 +185,7 @@ vela status crate-aws-s3-deploy -n team-a
 - [Example: S3 Buckets with Crossplane](./crate-crossplane.md): a full crate, from files to a bucket.
 - [Crate Multi-Cluster Placement](./crate-multicluster.md): send the supporting objects to managed clusters.
 - [Crates in Addons](./crate-addon.md): include crates in an addon.
+- [Using Crates in Applications](../../end-user/crates.md): the same from an application team's side.
+- [Deprecating and Retiring Definitions](../cue/definition-lifecycle.md): what happens to a line a later version leaves out.
+- [Health with kstatus](../status/kstatus-health.md#crates): how each tier decides it is ready.
 - The `crate` component fields: [built-in components](../../end-user/components/references.md#crate).
