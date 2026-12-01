@@ -2,6 +2,8 @@
 title: Deprecating and Retiring Definitions
 ---
 
+import TypeResolution from '@site/src/components/DocDiagrams/TypeResolution';
+
 A definition that is on its way out carries a lifecycle mark: a label or annotation that says whether new Applications may start using it, and whether the ones already using it keep reconciling. The admission webhook and the Application controller both act on these marks, so moving teams off an old definition is a matter of labelling it, not of deleting it and hoping nothing breaks.
 
 This page covers the marks, what admission and the controller do with each, how an Application opts in to a deprecated definition, the marks an addon upgrade sets for you, how a definition takes over an older one's name, and `vela def list-deprecated`.
@@ -206,6 +208,8 @@ A name that is not a valid label name of 63 characters or fewer, a crate referen
 ### How a type resolves
 
 An Application naming `kserve-inference` resolves like this:
+
+<TypeResolution />
 
 1. A definition of that kind named `kserve-inference` is used, as always, wherever the Application would find it: its own namespace, then `vela-system` (`vela dry-run --definition-namespace` adds the namespace it names in between). **An exact name always wins.**
 2. Otherwise the type is **redirected** to a definition of the **same kind** that replaces `kserve-inference`, searched in the same namespaces in the same order. A component type can be redirected to a ComponentDefinition or a WorkloadDefinition.
