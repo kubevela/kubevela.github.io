@@ -1,0 +1,63 @@
+// Classes the crate, addon and definition lifecycle diagrams add to the shared
+// kit; colours come from the --dg-* palette set on styles.figure.
+.faded {
+  opacity: 0.35;
+  transition: opacity 0.35s ease;
+}
+
+.stuckCard {
+  fill: color-mix(in srgb, var(--dg-gone) 7%, var(--dg-card));
+  stroke: color-mix(in srgb, var(--dg-gone) 60%, transparent);
+  stroke-width: 1.5;
+}
+
+.terminal {
+  fill: #0f172a;
+  stroke: color-mix(in srgb, var(--dg-ink) 20%, transparent);
+}
+
+.termHead,
+.termText,
+.termBad {
+  font-size: 10.5px;
+  white-space: pre;
+}
+
+.termHead {
+  fill: #94a3b8;
+  font-weight: 700;
+}
+
+.termText {
+  fill: #e2e8f0;
+}
+
+.termBad {
+  fill: #f87171;
+}
+
+.termBlock,
+.termBadBlock {
+  font: 10.5px/1.4 var(--ifm-font-family-monospace);
+  overflow-wrap: anywhere;
+}
+
+.termBlock {
+  color: #34d399;
+}
+
+.termBadBlock {
+  color: #f87171;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faded {
+    transition: none;
+  }
+}
+
+.waiting {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dg-ink) 30%, transparent);
+  stroke-dasharray: 4 3;
+}
