@@ -197,7 +197,7 @@ Warning: v1/definitions/bucket.cue has placement annotation "runtime"; a definit
 
 ### With the CLI
 
-`--registry` names a crate registry you already added. See [Add a registry](./crate-registry.md#add-a-registry). These commands use `ghcr`. They install into the namespace `platform`, so the installer Application is `crate-aws-s3-deploy` in `platform`.
+`--registry` names a crate registry you already added. See [Registry kinds](./crate-registry.md#registry-kinds). These commands use `ghcr`. They install into the namespace `platform`, so the installer Application is `crate-aws-s3-deploy` in `platform`.
 
 ```shell
 # Send the runtime objects to two clusters by name.
@@ -421,5 +421,5 @@ kubectl -n platform delete application crate-aws-s3-deploy
 
 ## Next steps
 
-- Place the crates of an addon: [Crates in Addons](./crate-addon.md#place-the-crates-of-an-addon).
+- Place the crates of an addon: [Crates in Addons](./crate-addon.md#where-an-addons-crates-go).
 - Learn about multi-cluster Applications: [Multi-cluster Application Delivery](../../end-user/policies/multi-cluster.md).

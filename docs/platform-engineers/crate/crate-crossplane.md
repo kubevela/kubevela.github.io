@@ -346,7 +346,7 @@ Both lines write the same XRD version, `v1alpha1`. An API line is the contract o
 
 ## Publish and install
 
-Add a crate registry before these commands. `--registry` names a registry you added. See [Add a registry](./crate-registry.md#add-a-registry).
+Add a crate registry before these commands. `--registry` names a registry you added. See [Registry kinds](./crate-registry.md#registry-kinds).
 
 These commands use the name `ghcr`.
 
@@ -650,7 +650,7 @@ invoices   aws-s3-v2     eu-central-1   map[owner:team-billing team:invoices]
 photos     aws-s3-v2     eu-west-1      map[owner:team-photos team:photos]
 ```
 
-The Application `invoices` does not change. For the general rules, see [Move to a new API line](./crate-install.md#move-to-a-new-api-line).
+The Application `invoices` does not change. For the general rules, see [Move to a new line](./crate-install.md#move-to-a-new-line).
 
 ## Retire line v1
 
