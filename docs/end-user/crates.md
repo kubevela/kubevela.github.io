@@ -57,10 +57,10 @@ The definitions install into the namespace of the Application that installs the 
 | `lines` | map of bool | | Which API lines to install. See [Choosing lines](#choosing-lines). |
 | `deprecatedLines` | map of string | | Lines kept for the Applications that use them although `lines` leaves them out, each with the `<addon>@<version>` that first left it out. An addon upgrade sets it; don't write it by hand. |
 | `auxiliary` | bool | `true` | `false` installs only the crate's definitions, not its auxiliary objects. |
-| `placement` | object | | Clusters for the crate's runtime objects. See [Placement](#placement). |
-| `placement.clusters` | list of string | | Cluster names, as `vela cluster list` shows them. `local` is the hub. Not with `clusterLabelSelector`. |
-| `placement.clusterLabelSelector` | map of string | | Cluster labels, all of which must match. Not with `clusters`. |
-| `placement.allowEmpty` | bool | `false` | Succeed when `clusterLabelSelector` matches no cluster. A name in `clusters` that is not a cluster always fails. |
+| `runtimeClusters` | object | | Clusters for the crate's runtime objects. See [Placement](#placement). |
+| `runtimeClusters.clusters` | list of string | | Cluster names, as `vela cluster list` shows them. `local` is the hub. Not with `clusterLabelSelector`. |
+| `runtimeClusters.clusterLabelSelector` | map of string | | Cluster labels, all of which must match. Not with `clusters`. |
+| `runtimeClusters.allowEmpty` | bool | `false` | Succeed when `clusterLabelSelector` matches no cluster. A name in `clusters` that is not a cluster always fails. |
 
 There is no `namespace` property. Setting one fails the component: the definitions always install into the installing Application's namespace.
 
@@ -154,10 +154,6 @@ In a multi-cluster setup, each of a crate's auxiliary objects is either a hub ob
 ```
 
 Set `clusters` or `clusterLabelSelector`, not both. Without `runtimeClusters`, the runtime objects go to every cluster, the hub included, and to each cluster that joins later; on a single cluster that is the hub alone. An empty `clusterLabelSelector: {}` means the same.
-
-:::note
-Runtime objects going to every cluster when `runtimeClusters` is left out lands with the placement default change (`feat/cond-placement-default`). Before it, a crate with no `runtimeClusters` installs everything on the hub.
-:::
 
 `runtimeClusters` is the installer's choice of clusters; the crate's own `placement: "hub" | "runtime"` is its author's choice of class. 1.12.0-alpha.3 called this property `placement`, which is still read until v1.13; do not set both.
 
