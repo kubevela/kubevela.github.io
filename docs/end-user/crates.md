@@ -192,7 +192,7 @@ spec:
         bucketName: photos
 ```
 
-The annotation is a per-definition escape hatch, meant for a migration window, not for good. A deprecated definition is removed once no Application uses it, the next time the crate renders.
+The annotation is a per-definition escape hatch, meant for a migration window, not for good. A deprecated definition is removed once no Application uses it, the next time the crate renders: when `store-deploy` changes, or its workflow runs again. Moving the last Application off doesn't trigger that on its own; `vela workflow restart store-deploy` does.
 
 A **retired** definition, labelled `definition.oam.dev/retired: "true"` by an operator, admits no new use at all: `component type store/v1/bucket is retired and cannot be used`. An Application already using it is admitted with a warning, and stops reconciling until it moves off.
 
@@ -205,7 +205,7 @@ See [Deprecating and retiring definitions](../platform-engineers/cue/definition-
 | Message | Meaning |
 | --- | --- |
 | `Ready:5/5` | Every component of `crate-store` is healthy. |
-| `Ready:2/3 store-v1-aux unhealthy` | One is not; the first unhealthy one is named. Look at it with `vela status crate-store -n vela-system`. |
+| `Ready:3/4 store-v1-aux unhealthy` | One is not; the first unhealthy one is named. A tier that has not started yet is not counted. Look at it with `vela status crate-store -n vela-system`. |
 | `Ready:<n>/<total> <phase>` | All components are healthy but the owned Application has not finished, for example `workflowFailed`. |
 | `pending` | The owned Application has no status yet. |
 

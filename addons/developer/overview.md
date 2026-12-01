@@ -9,6 +9,7 @@ This part of the docs is for writing addons: your own, for your platform, or one
 | Scaffold an addon and enable it | [Make Your Own Addon](./make-your-own-addon.md) |
 | Write its Application, in CUE or YAML | [Addon Application in CUE or YAML](./addon-application.md) |
 | Look up a file or a `metadata.yaml` field | [Addon Reference](./addon-reference.md) |
+| Install definitions, dependencies or crate lines only for some parameters (v1.12) | [Conditional Addons](./conditional-addons.md) |
 | Run it on a local cluster, and run the catalog's own checks | [Test an Addon Locally](./test-locally.md) |
 | Publish it to your own registry | [Build your Own Registry](./addon-registry.md) |
 | Contribute it to the catalog | [Contribute to the Catalog](./contribute.md) |
