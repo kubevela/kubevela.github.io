@@ -2,6 +2,8 @@
 title: Crate Multi-Cluster Placement
 ---
 
+import RuntimePlacement from '@site/src/components/DocDiagrams/RuntimePlacement';
+
 In a multi-cluster setup, KubeVela runs on one cluster, the hub. The hub sends workloads to managed clusters. A crate can send some of its objects to the managed clusters and keep other objects on the hub.
 
 This page uses these words:
@@ -19,24 +21,22 @@ KubeVela renders Applications on the hub, so the definitions must be on the hub.
 
 The [Crossplane example](./crate-crossplane.md) shows this. An Application on the hub sends an `ObjectBucket` to a managed cluster. Crossplane on that cluster needs the provider, the functions, the XRD, the Compositions, and the EnvironmentConfig on the same cluster. If those objects are only on the hub, the bucket is never created.
 
-![Crate placement: the hub keeps the definitions and the hub objects, and the runtime objects go to the managed clusters that match region=east](../../resources/crate/crate-multicluster.png)
+<RuntimePlacement />
 
-In this diagram, the installer selects the clusters with the label `region=east`. The hub step installs the definitions of lines `v1` and `v2` and the catalog ConfigMap on the hub. The runtime step installs the Crossplane objects on `east-1` and `east-2`. The cluster `west-1` does not match, so it receives no crate objects. The Application `photos` uses a topology policy to send its `ObjectBucket` to the same clusters.
-
-The purple boxes are crate objects, and the green box holds the definitions. The blue boxes are Applications. The orange boxes are the objects that `photos` creates.
+Here the installer selects the clusters labelled `region=east`. The definitions of lines `v1` and `v2` and the catalog ConfigMap stay on the hub. The Crossplane objects go to `east-1` and `east-2`, and `west-1`, which does not match, gets nothing. The Application `photos` sends its `ObjectBucket` to the same clusters with a topology policy.
 
 The crate author and the installer each make one decision:
 
 | Who | Decision | Where |
 | --- | --- | --- |
 | Crate author | Which objects are hub objects, and which are runtime objects | Files and fields in the crate |
-| Installer | Which clusters receive the runtime objects | `placement` on the `type: crate` component, or `vela crate deploy` flags |
+| Installer | Which clusters receive the runtime objects | `runtimeClusters` on the `type: crate` component, or `vela crate deploy` flags |
 
 Definitions always install on the hub. Hub objects always install on the hub.
 
 ## Before you start
 
-1. Use a KubeVela version that supports crate placement, with `EnableCrateComponent` on. See [Crate Registries](./crate-registry.md#turn-the-feature-on).
+1. Use KubeVela v1.12 or later, with `EnableCrateComponent` on. See [Crate Registries](./crate-registry.md#turn-the-feature-on).
 2. Join the managed clusters and add labels. See [Lifecycle of Managed Cluster](../system-operation/managing-clusters.md).
 
    ```shell
@@ -92,15 +92,11 @@ KubeVela sets the class of each object with these rules. The first rule that mat
 3. The file is directly in `auxiliary/hub/` or in a line `auxiliary/hub/` directory. The object stays on the hub.
 4. The `placement` field in `<line>/_version.cue`.
 5. The `placement` field in `_crate.cue`.
-6. No earlier rule matches. The object stays on the hub.
-
-![Placement decision order for one crate object](../../resources/crate/crate-placement-decision.png)
-
-Yellow is a decision, green stays on the hub, and blue uses the annotation, the line field, or the crate field.
+6. No earlier rule matches. The object is a runtime object.
 
 The only values are `hub` and `runtime`.
 
-With rule 6, a crate with no marks keeps all objects on the hub. Crates that you published before this feature continue to install on the hub only.
+With rule 6, a crate with no marks sends every auxiliary object to the installer's clusters, and with no clusters asked for that is every cluster, the hub included. On a single cluster, that is the hub alone, as before. A crate whose auxiliary objects are all hub, or that has none, installs flat on the hub.
 
 For example, a crate `store` sets `placement: "runtime"` in `_crate.cue`. Line `v1` sets `placement: "runtime"` in `v1/_version.cue`, and line `v2` sets `placement: "hub"` in `v2/_version.cue`. The installer selects the cluster `east-1`.
 
@@ -123,36 +119,28 @@ This is the crate from the Crossplane example, with lines `v1` and `v2`. The pro
 
 ```text
 aws-s3/
-  _crate.cue                   placement: "runtime"
+  _crate.cue
   auxiliary/
-    packages.yaml              runtime, from _crate.cue
-    xrd.yaml                   runtime, from _crate.cue
-    settings.yaml              runtime, from _crate.cue
+    packages.yaml              runtime, by default
+    xrd.yaml                   runtime, by default
+    settings.yaml              runtime, by default
     hub/
       catalog-entry.yaml       hub, from the hub/ directory
   v1/
     _version.cue
     auxiliary/
-      composition.yaml         runtime, from _crate.cue
+      composition.yaml         runtime, by default
     definitions/
       bucket.cue               hub. Definitions always install on the hub.
   v2/
     _version.cue
     auxiliary/
-      composition.yaml         runtime, from _crate.cue
+      composition.yaml         runtime, by default
     definitions/
       bucket.cue               hub. Definitions always install on the hub.
 ```
 
-The list above is the full order. This example uses the crate field and a `hub/` directory. It does not show every row.
-
-`_crate.cue`. Package `1.1.0` is package `1.0.1` of the Crossplane example, with the new `placement` field:
-
-```cue
-crate:     "aws-s3"
-version:   "1.1.0"
-placement: "runtime"
-```
+Runtime is the default, so the only mark this crate needs is the `hub/` directory for the catalog entry. Package `1.1.0` is package `1.0.1` of the Crossplane example with that file added.
 
 `auxiliary/hub/catalog-entry.yaml`:
 
@@ -167,7 +155,7 @@ data:
   types: aws-s3/v1/bucket, aws-s3/v2/bucket
 ```
 
-To make one object a hub object in a runtime crate, you can also add the annotation:
+To make one object a hub object without moving its file, add the annotation:
 
 ```yaml
 metadata:
@@ -224,7 +212,7 @@ vela crate deploy aws-s3 --registry ghcr --version 1.1.0 --cluster-selector tier
 
 `--cluster-selector` takes one or more `key=value` pairs, separated by commas. A cluster must have all the labels.
 
-`--dry-run` shows the `placement` property:
+`--dry-run` shows the `runtimeClusters` property:
 
 ```shell
 vela crate deploy aws-s3 --registry ghcr --version 1.1.0 --cluster-selector region=east -n platform --dry-run
@@ -241,10 +229,10 @@ spec:
   - name: aws-s3
     properties:
       crate: aws-s3
-      placement:
+      registry: ghcr
+      runtimeClusters:
         clusterLabelSelector:
           region: east
-      registry: ghcr
       version: 1.1.0
     type: crate
 status: {}
@@ -256,7 +244,7 @@ The CLI checks the flags before it applies the Application:
 | --- | --- |
 | `--clusters` and `--cluster-selector` together | `--clusters and --cluster-selector cannot be used together` |
 | `--allow-empty` with no `--clusters` and no `--cluster-selector` | `--allow-empty needs --clusters or --cluster-selector` |
-| `--clusters 'east-1,'` | `placement clusters must not contain an empty name` |
+| `--clusters 'east-1,'` | `runtimeClusters must not list an empty cluster name` |
 
 ### With an Application
 
@@ -273,7 +261,7 @@ spec:
       properties:
         registry: ghcr
         version: "1.1.0"
-        placement:
+        runtimeClusters:
           clusterLabelSelector:
             region: east
           # Or select clusters by name:
@@ -285,19 +273,21 @@ spec:
 
 Set `clusters` or `clusterLabelSelector`. Do not set both. The rule is the same as the rule of a [topology policy](../../end-user/policies/references.md#topology).
 
-Admission rejects a wrong `placement`. The error contains one of these messages:
+Admission rejects a wrong `runtimeClusters`. The error contains one of these messages:
 
-| `placement` | Message |
+| `runtimeClusters` | Message |
 | --- | --- |
-| `clusters` and `clusterLabelSelector` | `placement must set clusters or clusterLabelSelector, not both` |
-| `{}` | `placement must set clusters or clusterLabelSelector` |
-| `clusters: []` | `placement clusters must name at least one cluster` |
+| `clusters` and `clusterLabelSelector` | `runtimeClusters must set clusters or clusterLabelSelector, not both` |
+| `{}` | `runtimeClusters must set clusters or clusterLabelSelector` |
+| `clusters: []` | `runtimeClusters must list at least one cluster in clusters` |
+
+KubeVela 1.12.0-alpha.3 called this property `placement`. That name is still read until v1.13; don't set both.
 
 ### Results
 
-| `placement` | Runtime objects go to |
+| `runtimeClusters` | Runtime objects go to |
 | --- | --- |
-| Not set | The hub, with the hub objects |
+| Not set | Every cluster, the hub included, and each cluster that joins later |
 | `clusters: [local]` | The hub |
 | `clusters: [east-1, east-2]` | `east-1` and `east-2` only |
 | `clusterLabelSelector: {region: east}` | All clusters with the label `region=east` |
@@ -310,10 +300,7 @@ All runtime objects of one install go to the same clusters. To send different ob
 
 ## What KubeVela creates
 
-When the install has a placement, the owned Application `crate-aws-s3` has two deploy steps:
-
-1. `deploy-crate-hub` installs the hub objects and the definitions on the hub.
-2. `deploy-crate-runtime` installs the runtime objects on the selected clusters.
+When the crate has runtime objects, the owned Application `crate-aws-s3` gives each tier its own deploy step, named `deploy-crate-` and the tier's scope and class, such as `deploy-crate-hub`, `deploy-crate-runtime` and `deploy-crate-v1-runtime`. Hub tiers go to the cluster `local`, and runtime tiers to the installer's clusters.
 
 Each auxiliary tier splits by class. The runtime part keeps the tier name. The name of the hub part ends with `-hub`, also when the tier has only hub objects. A definitions tier does not split. It is always a hub tier, and it keeps its name with no `-hub`.
 
@@ -326,11 +313,13 @@ Each auxiliary tier splits by class. The runtime part keeps the tier name. The n
 | `aws-s3-v2-aux` | runtime | Composition `aws-s3-v2` |
 | `aws-s3-v2-defs` | hub | ComponentDefinition `aws-s3-v2-bucket` |
 
-The order inside a class does not change. A hub tier waits for the hub tier before it. A runtime tier waits for the runtime tier before it.
+The steps run in this order:
 
-:::caution
-The hub step runs first. The definitions are available on the hub before the runtime step finishes. An Application that uses the definitions at that time can wait for the runtime objects on the managed cluster. Wait until the install is complete before you deliver workloads.
-:::
+1. The crate-wide hub tier, then the crate-wide runtime tier.
+2. For each line, side by side: its hub tier, once the crate-wide hub tier is done; then its runtime tier, once every crate-wide tier is done.
+3. The line's definitions, last, on the hub.
+
+A tier is done once kstatus reads its objects ready on every cluster it targets. So a line's definitions only appear once what backs them works everywhere the crate placed it, and one line never waits for another.
 
 Look at the policies and the steps:
 
@@ -343,15 +332,15 @@ vela status crate-aws-s3 -n vela-system
 | --- | --- |
 | `crate-hub` | Topology that selects the cluster `local` |
 | `crate-hub-override` | Selects the hub tiers |
-| `crate-runtime` | Topology with the `placement` of the installer, with no changes |
+| `crate-runtime` | Topology with the installer's `runtimeClusters`, unchanged, or every cluster when it is not set |
 | `crate-runtime-override` | Selects the runtime tiers |
-| `crate-state-keep` | Apply-once policy with `enable: false`. Every owned Application has it, with or without a placement. |
+| `crate-state-keep` | Apply-once policy with `enable: false`. Every owned Application has it, split or flat. |
 
 `vela status crate-aws-s3 -n vela-system` shows the cluster of each tier. The Namespace column prints `vela-system` for every tier. The catalog ConfigMap and the definitions are in the install namespace. The column does not print the install namespace.
 
 ### Command output
 
-`vela crate deploy` waits for both steps. It shows one row for each tier, with no cluster column. With `--allow-empty`, a runtime tier that went to no cluster shows `Not placed` with the message `no cluster selected`. KubeVela also deletes the runtime objects already placed. A failed selector does not delete those objects.
+`vela crate deploy` waits for every step. It shows one row for each tier, with no cluster column. With `--allow-empty`, a runtime tier that went to no cluster shows `Not placed` with the message `no cluster selected`. KubeVela also deletes the runtime objects already placed. A failed selector does not delete those objects.
 
 Run `vela workflow restart crate-<name> -n vela-system` to retry a failed runtime step. A second `vela crate deploy` with the same flags does not run the failed step again.
 
@@ -404,13 +393,13 @@ Use the same selector for the crate and for the Applications. If an Application 
 
 ## Change the clusters
 
-Change `placement` on the installer Application, or run `vela crate deploy` again with new flags:
+Change `runtimeClusters` on the installer Application, or run `vela crate deploy` again with new flags:
 
 ```shell
 vela crate deploy aws-s3 --registry ghcr --version 1.1.0 --cluster-selector region=west -n platform
 ```
 
-KubeVela installs the runtime objects on the new clusters. It deletes them from the clusters that the new placement does not select.
+KubeVela installs the runtime objects on the new clusters. It deletes them from the clusters that the new `runtimeClusters` does not select.
 
 A label change on a cluster does not move an install. All topology policies work in this way.
 
