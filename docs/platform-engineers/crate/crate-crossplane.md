@@ -366,7 +366,7 @@ vela crate publish ./aws-s3 --registry ghcr --dry-run
 Would publish ghcr.io/myorg/crates/aws-s3:1.0.0
   crates.oam.dev/crate: aws-s3
   crates.oam.dev/enabled-lines: v1,v2
-  crates.oam.dev/lines: v1,v2
+  crates.oam.dev/published-lines: v1,v2
 ```
 
 The host in that output is the URL of the registry you added. The name in the command and that host are the same registry.
@@ -415,7 +415,7 @@ aws-s3-v1-bucket                   AWS S3 bucket. Crossplane creates the bucket.
 aws-s3-v2-bucket                   AWS S3 bucket with a required owner. Crossplane creates the bucket.
 ```
 
-The `aws-s3-aux` tier is healthy when the cluster accepts its objects. Crossplane needs more time to download the provider and the functions, and to create the `ObjectBucket` CRD from the XRD. Wait for these before you create the first bucket:
+Each auxiliary tier waits until kstatus reads its objects ready. kstatus has rules for Kubernetes' own kinds, such as a CRD or a Deployment, but not for Crossplane's: a Provider, a Function or an XRD reads ready as soon as it exists. Crossplane needs more time to download the provider and the functions, and to create the `ObjectBucket` CRD from the XRD, so wait for these before you create the first bucket:
 
 ```shell
 kubectl wait providers.pkg.crossplane.io/provider-aws-s3 \
@@ -654,9 +654,9 @@ The Application `invoices` does not change. For the general rules, see [Move to 
 
 ## Retire line v1
 
-When no Application uses line `v1`, the platform team can retire it.
+Once `photos` and `invoices` both use `v2`, the platform team can retire `v1`.
 
-1. Find the `ObjectBucket` objects that still select the Composition of `v1`:
+1. Check that nothing uses `v1`:
 
    ```shell
    kubectl get objectbuckets -A -o custom-columns=NAMESPACE:.metadata.namespace,NAME:.metadata.name,COMPOSITION:.spec.crossplane.compositionRef.name
@@ -668,16 +668,14 @@ When no Application uses line `v1`, the platform team can retire it.
    team-a      photos     aws-s3-v2
    ```
 
-   No object uses `aws-s3-v1`.
-
-2. Set `enabled: false` in `v1/_version.cue`. The files of `v1` stay in the package.
+2. Set `enabled: false` in `v1/_version.cue`. The files of `v1` stay in the crate.
 
    ```cue
    apiVersion: "v1"
    enabled:    false
    ```
 
-3. Set `version: "2.0.0"` in `_crate.cue`. A retired line is a major change. Check the package and publish it:
+3. Set `version: "2.0.0"` in `_crate.cue`, since leaving a line out is a major change. Check the crate and publish it:
 
    ```shell
    vela crate publish ./aws-s3 --registry ghcr --dry-run
@@ -687,37 +685,20 @@ When no Application uses line `v1`, the platform team can retire it.
    Would publish ghcr.io/myorg/crates/aws-s3:2.0.0
      crates.oam.dev/crate: aws-s3
      crates.oam.dev/enabled-lines: v2
-     crates.oam.dev/lines: v1,v2
+     crates.oam.dev/published-lines: v1,v2
    ```
 
    ```shell
    vela crate publish ./aws-s3 --registry ghcr
    ```
 
-4. Install the new package version:
+4. Install the new version:
 
    ```shell
    vela crate deploy aws-s3 --registry ghcr --version 2.0.0 -n team-a
    ```
 
-   ```text
-   Applied Application team-a/crate-aws-s3-deploy
-   TIER          	STATUS 	MESSAGE
-   aws-s3-aux    	Healthy
-   aws-s3-v1-aux 	Healthy
-   aws-s3-v1-defs	Healthy
-   aws-s3-v2-aux 	Healthy
-   aws-s3-v2-defs	Healthy
-   TIER          	STATUS 	MESSAGE
-   aws-s3-aux    	Healthy
-   aws-s3-v2-aux 	Healthy
-   aws-s3-v2-defs	Healthy
-   Crate "aws-s3" (version 2.0.0) is installed in namespace "team-a"
-   ```
-
-   The first table shows the tiers of the previous version. The second table shows the tiers of `2.0.0`.
-
-KubeVela deletes the definition `aws-s3-v1-bucket` and the Composition `aws-s3-v1`. The objects of line `v2` do not change:
+With nothing using `v1`, KubeVela removes the definition `aws-s3-v1-bucket` and the Composition `aws-s3-v1`, and leaves line `v2` as it was:
 
 ```shell
 kubectl -n team-a get componentdefinitions -l definition.oam.dev/crate=aws-s3
@@ -732,15 +713,7 @@ NAME        XR-KIND        XR-APIVERSION                  AGE
 aws-s3-v2   ObjectBucket   storage.example.org/v1alpha1   30m
 ```
 
-:::caution
-If an Application still uses line `v1` when you install `2.0.0`, these things occur:
-
-- The `ObjectBucket` of the Application stays. Crossplane cannot reconcile it, because the Composition `aws-s3-v1` does not exist. The `Synced` condition of the `ObjectBucket` is false, with the message `cannot fetch Composition: cannot get Composition: Composition.apiextensions.crossplane.io "aws-s3-v1" not found`.
-- Admission rejects every change to the Application. The error contains `WorkloadDefinition.core.oam.dev "aws-s3-v1-bucket" not found`.
-- The Application shows a `Parsed` condition that is false, with the same message. `Ready` is false too. Check `vela status` for `Parsed=False`, not just the Healthy line.
-
-To recover, install a package version that enables `v1`, for example `1.0.1`. KubeVela installs the definition and the Composition of `v1` again. Then move the Application to `v2`, and install `2.0.0` again.
-:::
+If an Application still used `v1`, nothing would break: the line stays installed whole, Composition included, and `aws-s3-v1-bucket` is marked deprecated. `photos` keeps working, with a warning on each change, and a new Application can't start using `v1`. Once `photos` moves to `v2`, the next render of the crate removes `v1`. `vela def list-deprecated` shows what is kept and who still uses it; see [Deprecated lines](./crate-install.md#deprecated-lines).
 
 ## Next steps
 
