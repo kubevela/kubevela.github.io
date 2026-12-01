@@ -1,20 +1,34 @@
 ---
 title: Versions
-description: Which VelaUX each KubeVela release gets, what each VelaUX release is built against, and how to upgrade.
+description: Which KubeVela each VelaUX release runs on, what needs a newer KubeVela, and how VelaUX is released.
 ---
 
-VelaUX is released on its own, and reaches a cluster as the `velaux` addon. The addon registry holds one version at a time, so what you get is whatever the registry holds when you run `vela addon enable velaux`, not something fixed by the KubeVela release.
+import VersionPicker from '@site/src/components/VelauxDocs/VersionPicker';
 
-## VelaUX for each KubeVela release
+VelaUX is released on its own, apart from KubeVela. Each release reaches a cluster two ways: as the `velaux` addon in KubeVela's addon registry, and as the `velaux` Helm chart of the same version in the KubeVela chart repository.
 
-| KubeVela | VelaUX addon | Notes |
-| --- | --- | --- |
-| v1.12 | v1.9.5 | Works, but doesn't cover what 1.12 adds: sources and modules, the ConfigTemplate CRD, the `+ui` parameter markers, config Secrets that 1.12 adopted. |
-| v1.11 | v1.9.5 | |
-| v1.10 | v1.9.5 | |
-| v1.9 | v1.9.5 | The addon needs KubeVela v1.9.0 or later (`system.vela: ">=v1.9.0"` in its metadata). |
+## VelaUX 1.12 on each KubeVela
 
-The same table, with the other products, is in the [release notes overview](/docs/next/release-notes/overview#docs-for-the-other-products).
+VelaUX 1.12 runs on KubeVela 1.10, 1.11 and 1.12. A few features need a newer KubeVela. Pick the version your cluster runs:
+
+<VersionPicker />
+
+Where the cluster is too old for a feature, VelaUX hides it, and its API refuses it with an error naming the version it needs. Sources are the exception: the page stays, with an empty list.
+
+VelaUX reads the KubeVela version from the vela-core image tag. If it can't tell (a branch build, or an image pinned by digest), it assumes every feature is there.
+
+KubeVela 1.9 is no longer maintained, and VelaUX 1.12 isn't tested on it. Stay on VelaUX 1.9.5 there, or upgrade KubeVela first.
+
+## Addon and chart versions
+
+| VelaUX | Addon | Chart | Runs on KubeVela |
+| --- | --- | --- | --- |
+| v1.12 | `velaux` v1.12.x | `kubevela/velaux` 1.12.x | 1.10, 1.11, 1.12 |
+| v1.9.5 | `velaux` v1.9.5 | none | 1.9 to 1.12, without the 1.12 additions |
+
+The chart's version is VelaUX's without the `v`: chart `1.12.0` installs the image `oamdev/velaux:v1.12.0`. Earlier VelaUX releases have no published chart.
+
+The addon registry holds one version of each addon at a time, so `vela addon enable velaux` installs whatever the registry holds when you run it. To pin one, pass `--version`. The same table, with the other products, is in the [release notes overview](/docs/next/release-notes/overview#docs-for-the-other-products).
 
 ## VelaUX releases
 
@@ -29,33 +43,11 @@ Each VelaUX server is built against a KubeVela and Workflow release, which sets 
 | [v1.9.1](https://github.com/kubevela/velaux/releases/tag/v1.9.1) | 2023-06-26 | Go 1.19 | v1.9.1 | v0.6.0 |
 | [v1.9.0](https://github.com/kubevela/velaux/releases/tag/v1.9.0) | 2023-06-20 | Go 1.19 | v1.9.0-alpha.1 (pre-release commit) | v0.5.1 (pre-release commit) |
 
-[v1.12.0-alpha.1](https://github.com/kubevela/velaux/releases/tag/v1.12.0-alpha.1) (2026-11-05) is a pre-release of the VelaUX that follows KubeVela 1.12. It isn't in the addon registry. The rest of these docs describe v1.9.5; the one part of the 1.12 line covered here is below.
+VelaUX skipped 1.10 and 1.11: the release after 1.9.5 is 1.12, lined up with KubeVela 1.12.
 
-### VelaUX 1.12 on older KubeVela (unreleased)
+## Upgrade notes
 
-This describes VelaUX's `main` branch, the 1.12 line, which isn't released yet: v1.12.0-alpha.1 was cut before it, and the addon still installs v1.9.5.
+Upgrading VelaUX keeps its data: projects, users, applications and their history stay where `dbType` put them. See [Upgrade VelaUX](../operate/upgrade.md) for the commands.
 
-VelaUX 1.12 will run on KubeVela 1.10, 1.11 and 1.12. A few features need a newer KubeVela. Where the cluster is too old for the resync interval or a workflow restart, VelaUX hides them, and its API refuses them with an error naming the version they need. Sources are the exception: the page stays, with an empty list.
-
-| Feature | KubeVela |
-| --- | --- |
-| Everything not listed below | 1.10 or later |
-| Resync interval and workflow restart on an application | 1.11 or later |
-| Sources (SourceDefinitions) | 1.12 or later. Earlier versions have no SourceDefinition CRD, so the Sources list is empty rather than hidden. |
-
-VelaUX reads the KubeVela version from the vela-core image tag. If it can't tell (a branch build, or an image pinned by digest), it assumes every feature is there.
-
-## Upgrade
-
-Upgrading VelaUX is upgrading the addon:
-
-```shell
-vela addon upgrade velaux
-```
-
-It keeps the parameters you enabled it with, unless you pass new ones, and VelaUX keeps its data: projects, users, applications and their history stay where `dbType` put them. See [Upgrade VelaUX](../operate/upgrade.md) for the details, including how to pin a version.
-
-Upgrade notes:
-
-- **To v1.9.5 from earlier 1.9 releases:** no data migration; upgrade the addon.
+- **To 1.12 from 1.9.5:** upgrade the addon, or move to the chart. VelaUX now acts on the cluster as the signed-in user by default (`enableImpersonation=true`); set it to `false` to keep the 1.9 behaviour, where every request runs as VelaUX's ServiceAccount.
 - **Upgrading KubeVela to 1.12 with VelaUX 1.9.5 installed:** nothing to do for VelaUX. Applications that use the 1.12 additions still deploy, but VelaUX shows only what 1.9.5 knows about.
