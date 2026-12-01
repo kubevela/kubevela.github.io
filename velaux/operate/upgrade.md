@@ -54,7 +54,7 @@ Which VelaUX runs on which KubeVela, and the notes for each upgrade, are in [Ver
 vela addon upgrade velaux serviceType=NodePort
 ```
 
-Running `vela addon enable velaux` again with new parameters works too, but it applies only the parameters on that command line: anything you set before and don't repeat goes back to its default.
+Running `vela addon enable velaux` again with new parameters works too, but it applies only the parameters on that command line: anything you set before and don't repeat goes back to its default. That includes `repo`, so a VelaUX pulling from your own registry would go back to Docker Hub.
 
 </TabItem>
 <TabItem value="helm" label="Helm">
@@ -86,7 +86,11 @@ vela addon disable velaux
 helm install velaux kubevela/velaux -n vela-system --set createStoreNamespace=false
 ```
 
-`createStoreNamespace=false` leaves the existing `kubevela` namespace to itself: without it, Helm refuses to install, since the namespace isn't its own.
+`createStoreNamespace=false` leaves the existing `kubevela` namespace to itself. Without it, Helm refuses to install, since the namespace isn't its own:
+
+```
+Error: INSTALLATION FAILED: unable to continue with install: Namespace "kubevela" in namespace "" exists and cannot be imported into the current release: invalid ownership metadata; ...
+```
 
 </TabItem>
 <TabItem value="helm" label="Helm to addon">
@@ -95,6 +99,8 @@ helm install velaux kubevela/velaux -n vela-system --set createStoreNamespace=fa
 helm uninstall velaux -n vela-system
 vela addon enable velaux
 ```
+
+The addon takes on the `kubevela` namespace the release left.
 
 </TabItem>
 </Tabs>
@@ -123,6 +129,11 @@ This deletes the VelaUX server, its Service and its RBAC.
 </Tabs>
 
 Neither touches what VelaUX deployed: the Applications it created for your environments keep running, and the controller keeps reconciling them. Both leave the `kubevela` namespace and VelaUX's data in it, so installing VelaUX again later picks it up.
+
+Both also leave what VelaUX made for itself while it ran, so that a reinstall finds the same keys and settings:
+
+- in `vela-system`, the Secrets `dex-config` and `velaux-token-signing-key-*`, the ConfigMap `velaux-rbac-cm`, and the dashboard ConfigMaps it made;
+- the ClusterRole and ClusterRoleBinding `kubevela:ux:reader`.
 
 To remove the data as well, with the default `kubeapi` store:
 
