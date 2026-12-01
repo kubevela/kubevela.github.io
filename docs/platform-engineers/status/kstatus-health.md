@@ -209,7 +209,7 @@ An Application is a kind kstatus has no rules for, so wrap one in `k8s-objects` 
 A [crate](../crate/intro.md) installs in tiers: its auxiliary objects, then each line's definitions. **An auxiliary tier waits until kstatus reads its objects ready**, so a line's definitions install once what backs them works, not merely once it exists. A line whose auxiliary Deployment never becomes available holds its definitions back, and `vela crate deploy` names the tier when it gives up:
 
 ```text
-timed out after <timeout> waiting for crate "aws-s3": tier "aws-s3-v1-aux" is not ready: <the tier's message>
+Error: timed out after 1m30s waiting for crate "aws-s3": tier "aws-s3-v1-aux" is not ready: output (Deployment/aws-s3-v1-controller): Available: 0/1
 ```
 
 The tier's message is the first unhealthy object's, in the `<output>: <kstatus message>` form above. The definitions tier is healthy once applied, and the [`type: crate` component](../../end-user/crates.md) that installs a crate in an Application waits on the same tiers.
