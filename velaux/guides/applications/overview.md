@@ -103,7 +103,7 @@ This covers components, traits, policies, workflow steps and sources. A redirect
 
 ![The Components tab of an application whose component type docs-web is tagged redirected to docs-web-v2 and whose trait docs-labels is tagged redirected to docs-labels-v2, each with a Use link](../../resources/velaux-applications-redirected.png)
 
-![The edit modal of the web component, typed docs-web, showing docs-web-v2's form with the note that no definition is named docs-web, so KubeVela renders it with docs-web-v2](../../resources/velaux-applications-redirected-form.png)
+![The edit modal of the web component, typed docs-web, showing docs-web-v2's form under the note Redirected docs-web → docs-web-v2](../../resources/velaux-applications-redirected-form.png)
 
 ## An environment's live views
 
