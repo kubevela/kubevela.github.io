@@ -277,7 +277,13 @@ Without that recorded user, the controller renders through the redirect unchecke
 
 ### One name, one definition
 
-The definition webhook keeps a name pointing at one thing. It refuses a definition named `kserve-inference` while a definition of the same kind that it can see replaces `kserve-inference`, and it refuses a definition that replaces `kserve-inference` while one of that name exists. Two definitions see each other when they share a namespace, or when one of them is in `vela-system`.
+The definition webhook keeps a name pointing at one thing. It refuses a definition named `kserve-inference` while a definition of the same kind that it can see replaces `kserve-inference`, and it refuses a definition that replaces `kserve-inference` while one of that name exists. It also refuses a definition that replaces a name another definition it can see already replaces, since every Application on that name would then be ambiguous:
+
+```text
+TraitDefinition kit-b replaces "kit-gone", which TraitDefinition vela-system/kit-a already replaces; one name moves to one definition, so remove one of the claims
+```
+
+Two definitions see each other when they share a namespace, or when one of them is in `vela-system`.
 
 The one exception is two definitions installed by the same Application: an addon or crate Application whose new version ships the replacement applies it before the old definition is collected, and a rollback to the earlier version brings the old name back while the replacement is still there. While both exist, the exact name wins.
 

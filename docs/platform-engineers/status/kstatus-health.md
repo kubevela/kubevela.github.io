@@ -107,6 +107,8 @@ Strict mode is for that case. For a kind kstatus has no rules for, it accepts on
 | `status.observedGeneration` equal to `metadata.generation` | Healthy |
 | Neither | Unhealthy: `InProgress`, "no readiness signal yet" |
 
+A `Ready` condition is read before any of that, strict or not: `Ready=False` or `Ready=Unknown` is not ready, even with `observedGeneration` caught up. No other condition is read, so a resource that reports readiness only as, say, `Available` or `Synced` passes strict once its generation has caught up. Check those conditions in the definition's own health rule (`isHealth`).
+
 Built-in kinds are judged by their own rules either way.
 
 ```cue
