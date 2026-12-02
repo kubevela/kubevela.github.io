@@ -901,6 +901,74 @@ spec:
 In KubeVela v1.11 and earlier, a `helmchart` component with a topology policy installed its release on the hub cluster, and only the chart's resources reached the managed cluster. On the first successful workflow run after the upgrade, KubeVela installs the release on the managed cluster and uninstalls the copy on the hub. An Application you don't edit keeps its hub copy until its next run. To move it now, run `vela workflow restart <app> -n <namespace>`. The uninstall runs as the same identity as the install (see Permissions above), so that identity needs rights to delete the chart's resources on the hub.
 :::
 
+#### Customizing rendered resources (post-render)
+
+Use `options.postRender.kustomize` to change what a chart renders when the chart has no value for it. For example, add a sidecar, a toleration, a label, or pin an image digest. KubeVela runs Kustomize inside the controller, so you don't need the `kustomize` CLI. The patches are part of the Helm release, so `helm get manifest` shows them.
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: podinfo-patched
+spec:
+  components:
+    - name: podinfo
+      type: helmchart
+      properties:
+        chart:
+          source: podinfo
+          repoURL: https://stefanprodan.github.io/podinfo
+          version: "6.11.1"
+        release:
+          name: podinfo
+          namespace: demo
+        options:
+          postRender:
+            kustomize:
+              patches:
+                # JSON 6902 patch, matched by target.
+                - target:
+                    kind: Deployment
+                    name: podinfo
+                  patch: |
+                    - op: add
+                      path: /spec/template/spec/tolerations
+                      value:
+                        - key: dedicated
+                          operator: Equal
+                          value: infra
+                          effect: NoSchedule
+                # Strategic-merge patch. It names its resource, so no target.
+                - patch: |
+                    apiVersion: apps/v1
+                    kind: Deployment
+                    metadata:
+                      name: podinfo
+                      namespace: demo
+                    spec:
+                      template:
+                        spec:
+                          containers:
+                            - name: echo-sidecar
+                              image: ghcr.io/stefanprodan/podinfo:6.11.1
+                              command: ["./podinfo", "--port=8080", "--port-metrics=0", "--grpc-port=0"]
+              # Rewrites every container that uses this image, the sidecar included.
+              images:
+                - name: ghcr.io/stefanprodan/podinfo
+                  newTag: "6.11.0"
+              replicas:
+                - name: podinfo
+                  count: 2
+```
+
+- **Order.** KubeVela sets the release namespace on resources that have none, then runs your patches, then adds its own `app.oam.dev/*` and `owner.oam.dev/*` labels. A patch can't remove or change those labels.
+- **Upgrades.** A change to only `postRender` upgrades the release. Removing `postRender` upgrades it again and reverts the patches.
+- **Errors.** A patch that does not apply is rejected when you apply the Application, with the Kustomize error in the message.
+- **Namespaces.** A strategic-merge patch must use the namespace the chart renders, or Kustomize reports `no matches for Id`. A `target` without `namespace` matches any namespace.
+- **No file references.** Patches are inline only. The `path` field of Kustomize is not supported.
+
+More examples are in [docs/examples/helmchart-postrender](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender).
+
 ### Specification (helmchart)
 
 
@@ -1023,6 +1091,7 @@ Only use resource kinds that expose `.status.conditions` (Deployment, StatefulSe
  recreatePods | Recreate pods (upgrade-only; ignored on first install). | bool | false | false 
  cleanupOnFail | Cleanup on failure (upgrade-only; ignored on first install). | bool | false | false 
  cache | Chart cache tuning | [cache](#cache-helmchart) | false |  
+ postRender | Kustomize patches applied to the rendered resources before install. See [Customizing rendered resources](#customizing-rendered-resources-post-render). | [postRender](#postrender-helmchart) | false |  
 
 > **Note on `wait` and `atomic` with single-replica deployments.** The Helm SDK's readiness probe for a Deployment checks `status.readyReplicas >= spec.replicas - maxUnavailable`. When a chart pins `strategy.rollingUpdate.maxUnavailable: 1` (common for staging/dev defaults) and `replicas: 1`, the right-hand side resolves to `0` and the probe is trivially satisfied even when the pod is broken. Consequence: `wait: true` returns immediately, and `atomic: true` never triggers a rollback on broken pods. The arithmetic only kicks in once `replicas > maxUnavailable`. For single-replica workloads where you actually want the wait/atomic safety net, either raise `replicas` to at least 2, lower `maxUnavailable` to `0`, or use a KubeVela `healthStatus` policy (see [healthStatus (helmchart)](#healthstatus-helmchart)) to gate the workflow step on a specific resource condition.
 
@@ -1037,6 +1106,58 @@ The chart cache is in-memory and scoped to the vela-core controller pod. It rese
  ttl | TTL for all versions, overriding the automatic immutable/mutable detection. Set to `"0"` to disable caching entirely. | string | false |  
  immutableTTL | TTL for pinned (immutable) versions such as `1.2.3` or `v2.0.0`. Falls back to the cluster-wide `immutableTTL` (`24h` by default). | string | false |  
  mutableTTL | TTL for floating versions such as `latest`, `dev`, or `-SNAPSHOT`. Falls back to the cluster-wide `mutableTTL` (`5m` by default). | string | false |  
+
+
+#### postRender (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ kustomize | Kustomize patches applied to rendered manifests. All sub-fields are optional. | [kustomize](#kustomize-helmchart) | false |  
+
+
+##### kustomize (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ patches | JSON 6902 or strategic-merge patches (preferred). Each entry needs an inline patch string. target is optional, since a strategic-merge patch names its resource itself. | [[]patches](#patches-helmchart) | false |  
+ patchesStrategicMerge | Strategic-merge patches, each shaped like the resource to patch (deprecated in kustomize; prefer patches). | []map[string]interface{} | false |  
+ patchesJson6902 | RFC 6902 JSON Patch operations (deprecated; prefer `patches`). | [[]patchesJson6902](#patchesjson6902-helmchart) | false |  
+ images | Image tag and/or digest replacements. | [[]images](#images-helmchart) | false |  
+ replicas | Override replica counts by workload name. | [[]replicas](#replicas-helmchart) | false |  
+
+
+###### patches (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ patch | Inline JSON 6902 operations or a strategic-merge patch | string | true |  
+ target | Resources to patch. Leave it out for a strategic-merge patch. Fields: `kind`, `name`, `namespace`, `group`, `version`, `annotationSelector`, `labelSelector`. | map[string]string | false |  
+
+
+###### patchesJson6902 (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ target | Resource to patch. Fields: `kind`, `name`, `namespace`, `group`, `version`. | map[string]string | true |  
+ patch | Inline JSON 6902 operations | string | true |  
+
+
+###### images (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ name | Image name to match, without tag | string | true |  
+ newName | Replacement image name | string | false |  
+ newTag | Replacement tag | string | false |  
+ digest | Replacement digest, used in place of the tag | string | false |  
+
+
+###### replicas (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ name | Workload name | string | true |  
+ count | Replica count, 0 or more | int | true |  
 
 
 #### Cluster-wide cache
