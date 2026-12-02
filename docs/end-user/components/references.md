@@ -860,6 +860,46 @@ spec:
 
 The Secret is in the Application's namespace, `default`, so `secretRef.namespace` can be left out. The release goes to `my-app`, but the Secret stays with the Application. The same `auth` block works for HTTPS repos (`source` + `repoURL`) and direct `.tgz` URLs. When you rotate the Secret, the cache key updates and the next reconcile pulls a fresh copy of the chart.
 
+#### Helm registries
+
+Instead of a `secretRef` in every Application, a platform operator can add a private registry once with [`vela helm registry add`](../../cli/vela_helm_registry_add.md). A `helmchart` component that pulls from the registry and sets no `chart.auth` uses the registry's credentials.
+
+```shell
+# An OCI registry that Applications in team-a and team-b may use
+printf '%s' "$TOKEN" | vela helm registry add jfrog oci://acme.jfrog.io/helm \
+  --username ci --password-stdin --namespaces team-a,team-b
+
+# A Helm repository for every namespace, with a Secret you created in vela-system
+vela helm registry add charts https://charts.example.com --secret charts-creds --all-namespaces
+
+vela helm registry list
+```
+
+The Application needs no `auth` block:
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: my-app
+  namespace: team-a
+spec:
+  components:
+    - name: my-app
+      type: helmchart
+      properties:
+        chart:
+          source: oci://acme.jfrog.io/helm/my-app
+          version: "1.0.0"
+```
+
+- **Matching.** The chart URL is the `oci://` source, the direct `.tgz` URL, or the `repoURL` of a repository source. A registry matches when it has the same scheme and host (the default port counts as the same) and its path is a whole-segment prefix of the chart URL. `oci://acme.jfrog.io/helm` matches `oci://acme.jfrog.io/helm/my-app`, not `oci://acme.jfrog.io/helm-private/my-app`. The longest match wins. Credentials are never sent to another host or scheme.
+- **Scope.** Each registry lists the Application namespaces that may use it (`--namespaces`), or all of them (`--all-namespaces`). There is no default. An Application outside the scope pulls without credentials.
+- **Precedence.** `chart.auth.secretRef` on the component always wins over a registry.
+- **Storage.** Registries are kept in the `vela-helm-registry` ConfigMap in `vela-system`, and their credentials in a Secret there. The Secret can be any type `chart.auth` accepts. `--username` with `--password` or `--password-stdin` creates an Opaque Secret named `helm-registry-<name>`, and `--plain-http` and `--insecure-skip-tls-verify` are written into it.
+- **Rotation.** The chart cache is keyed by the credentials, so a change to the registry Secret takes effect on the next pull.
+- **Deleting.** `vela helm registry delete` removes the registry, and its Secret only when the command created it.
+
 #### Multicluster
 
 When the Application has a [topology policy](../policies/references.md#topology), KubeVela installs the Helm release on each selected target cluster. The hub cluster is skipped unless it is one of the targets (for example `clusters: ["local"]`). It reaches the managed cluster through cluster-gateway, as it does for the Application's other resources.
@@ -903,7 +943,7 @@ In KubeVela v1.11 and earlier, a `helmchart` component with a topology policy in
 
 #### Customizing rendered resources (post-render)
 
-Use `options.postRender.kustomize` to change what a chart renders when the chart has no value for it. For example, add a sidecar, a toleration, a label, or pin an image digest. KubeVela runs Kustomize inside the controller, so you don't need the `kustomize` CLI. The patches are part of the Helm release, so `helm get manifest` shows them.
+Use `options.postRender` to change what a chart renders when the chart has no value for it. For example, add a sidecar, a toleration, a label, or pin an image digest. KubeVela runs Kustomize inside the controller, so you don't need the `kustomize` CLI. The patches are part of the Helm release, so `helm get manifest` shows them.
 
 ```yaml
 apiVersion: core.oam.dev/v1beta1
@@ -961,13 +1001,34 @@ spec:
                   count: 2
 ```
 
-- **Order.** KubeVela sets the release namespace on resources that have none, then runs your patches, then adds its own `app.oam.dev/*` and `owner.oam.dev/*` labels. A patch can't remove or change those labels.
-- **Upgrades.** A change to only `postRender` upgrades the release. Removing `postRender` upgrades it again and reverts the patches.
-- **Errors.** A patch that does not apply is rejected when you apply the Application, with the Kustomize error in the message.
+You can also write the change as a CUE template with `postRender.cue`. The template is evaluated once for each rendered resource, with the resource in `context.resource`. Its `patch` field is merged into the resource with the same rules as a trait patch, so `// +patchKey=name` merges a list by key. A resource the template produces no `patch` for is left as is.
+
+```yaml
+        options:
+          postRender:
+            cue:
+              template: |
+                if context.resource.kind == "Deployment" {
+                	patch: spec: template: spec: {
+                		// +patchKey=name
+                		containers: [{
+                			name: "podinfo"
+                			// +patchKey=name
+                			env: [{name: "DEPLOY_ENV", value: "prod"}]
+                		}]
+                	}
+                }
+```
+
+Besides `context.resource`, the template can read `context.appName`, `context.appNamespace`, `context.name` and `context.namespace`. You can set `kustomize` and `cue` together.
+
+- **Order.** KubeVela sets the release namespace on resources that have none, then runs the `kustomize` patches, then the `cue` template (which sees the result of the patches), then adds its own `app.oam.dev/*` and `owner.oam.dev/*` labels. Neither can remove or change those labels.
+- **Upgrades.** A change to only `postRender` upgrades the release. A short hash of it is kept in the release label `app.oam.dev/postRenderHash`. Removing `postRender` upgrades it again and reverts the patches.
+- **Errors.** A patch that does not apply, or a template that does not compile, is rejected when you apply the Application, with the error in the message.
 - **Namespaces.** A strategic-merge patch must use the namespace the chart renders, or Kustomize reports `no matches for Id`. A `target` without `namespace` matches any namespace.
 - **No file references.** Patches are inline only. The `path` field of Kustomize is not supported.
 
-More examples are in [docs/examples/helmchart-postrender](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender).
+More examples are in [docs/examples/helmchart-postrender](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender), and for CUE in its [cue](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender/cue) folder.
 
 ### Specification (helmchart)
 
@@ -997,6 +1058,8 @@ More examples are in [docs/examples/helmchart-postrender](https://github.com/kub
  Name | Description | Type | Required | Default 
  ---- | ----------- | ---- | -------- | ------- 
  secretRef | Reference to the Secret holding credentials | [secretRef](#secretref-helmchart) | true |  
+
+Leave `auth` out to use a matching [Helm registry](#helm-registries).
 
 
 #### secretRef (helmchart)
@@ -1112,7 +1175,15 @@ The chart cache is in-memory and scoped to the vela-core controller pod. It rese
 
  Name | Description | Type | Required | Default 
  ---- | ----------- | ---- | -------- | ------- 
+ cue | CUE template evaluated once per rendered resource, with that resource bound to context.resource. Its `patch` field is merged back into the resource with trait patch semantics. Producing no `patch` leaves the resource untouched. | [cue](#cue-helmchart) | false |  
  kustomize | Kustomize patches applied to rendered manifests. All sub-fields are optional. | [kustomize](#kustomize-helmchart) | false |  
+
+
+##### cue (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ template | The CUE template | string | true |  
 
 
 ##### kustomize (helmchart)
