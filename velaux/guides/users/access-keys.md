@@ -25,7 +25,7 @@ A **service account** is a user for machines. Make one on **Users** with **New U
 
 ## Make a key
 
-On **Service Keys**, in the **Admin** section of the user menu, choose **New Key** and pick its **Kind**. On a hub, an admin also sees **Portal Access Key**, and the dialog opens on it: see [Behind a Global Portal](#behind-a-global-portal). A key names at least one [permission set](./permission-sets.md) under **Permission sets**, or rules of its own under **More permissions**. It may also carry:
+On **Service Keys**, in the **Admin** section of the user menu, choose **New Key** and pick its **Kind**. On a hub, an admin also sees **Portal Access Key**, listed last: see [Behind a Global Portal](#behind-a-global-portal). A key names at least one [permission set](./permission-sets.md) under **Permission sets**, or rules of its own under **More permissions**. It may also carry:
 
 ![The New Service Key dialog for a Personal Access Key: Kind, Name, Expires, Permission sets and More permissions, with Allowed from further down](../../resources/velaux-access-keys-new.png)
 

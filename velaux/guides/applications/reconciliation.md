@@ -75,7 +75,7 @@ The **New Application** dialog has two of these under **Settings**:
 - **Start paused** deploys the application, but leaves the controller from reconciling it until you resume.
 - **Resync interval** sets the interval, such as `5m`. Leave it empty for the controller's default. It shows only when the cluster runs KubeVela 1.11 or later.
 
-They're written to the application's own labels and annotations, so they apply to every environment it's bound to, and each deploy from VelaUX writes them again. That means an application created with **Start paused** is paused again by its next deploy, even after **Resume**, and its creation interval comes back over one set on the **Reconciliation** section. To drop either for good, remove `controller.core.oam.dev/pause` from **Labels**, or `app.oam.dev/reconcile-interval` from **Annotations**, under **Edit** on the application's **Overview** tab, then deploy.
+They apply to every environment the application is bound to, on its first deploy there. After that the **Reconciliation** section owns them: a later deploy keeps whatever state the environment is in, so a resumed application stays resumed and an interval you change there stays changed.
 
 ## Definition auto-update
 

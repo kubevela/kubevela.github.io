@@ -15,7 +15,7 @@ VelaUX 1.12 runs on KubeVela 1.10, 1.11 and 1.12. A few features need a newer Ku
 
 Where the cluster is too old for a feature, VelaUX hides it, and its API refuses it with an error naming the version it needs. Sources are the exception: the page stays, with an empty list.
 
-VelaUX reads the KubeVela version from the vela-core image tag. If it can't tell (a branch build, or an image pinned by digest), it assumes every feature is there.
+VelaUX reads the KubeVela version the controller publishes on the `kubevela-feature-gates` ConfigMap in `vela-system`, then the vela-core chart's version label, then its image tag. If none is a release (a branch build, a dev chart's `0.1.0`, or an image pinned by digest), it assumes every feature is there.
 
 KubeVela 1.9 is no longer maintained, and VelaUX 1.12 isn't tested on it. Stay on VelaUX 1.9.5 there, or upgrade KubeVela first.
 

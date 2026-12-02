@@ -16,14 +16,14 @@ Open **Applications** and click **New Application**. One form sets who owns the 
 | **Project** | The project that owns the application. Fixed when you start from a project's own page. |
 | **Environment** | One or more environments to deploy to. A project with only one environment has it picked for you. You can add more later. |
 | **Expressions** | Lets properties read sources, context and other components with `$( )`. See the [Expression Editor](expressions.md). |
-| **Workflow mode** | **Step by step** or **DAG**, for the workflows VelaUX makes for each environment. You can change it per workflow later. |
+| **Steps run** | **In order** or **In parallel**, for the workflows VelaUX makes for each environment. You can change it per workflow later. |
 | **Start paused** | Deploys the application but leaves the controller from reconciling it until you resume. See [Reconciliation](reconciliation.md). |
 | **Resync interval** | How often the controller reconciles it, such as `5m`. Empty means the controller's default. Shown only when VelaUX finds KubeVela 1.11 or later. |
 | **Labels**, **Annotations** | Metadata for the Application. |
 
 Click **Create**. VelaUX saves the application with no components yet and opens its page. Nothing is deployed until you deploy it.
 
-![The New Application form filled in for docs-ops in the Shop project with the Production environment, and the Settings section below with Expressions, Workflow mode and Start paused](../../resources/velaux-operations-new-application.png)
+![The New Application form filled in for docs-ops in the Shop project with the Production environment, and the Settings section below with Expressions, Steps run and Start paused](../../resources/velaux-operations-new-application.png)
 
 ## Add components and traits
 

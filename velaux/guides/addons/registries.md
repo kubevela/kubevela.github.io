@@ -38,7 +38,7 @@ vela addon registry add private-charts --type helm --endpoint=https://charts.exa
   --username=bot --password-stdin
 ```
 
-Experimental addons sit in their own registry. Add it with:
+Experimental addons sit in their own registry. **Add Experimental Registry** in the registry dialog adds it, or from the CLI:
 
 ```shell
 vela addon registry add experimental --type helm --endpoint=https://kubevela.github.io/catalog/experimental

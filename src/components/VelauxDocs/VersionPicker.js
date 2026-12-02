@@ -23,6 +23,16 @@ const FEATURES = [
     before: 'The page stays, with an empty list: older KubeVela has no SourceDefinition CRD.',
     partial: true,
   },
+  {
+    name: 'Loops (forEach steps) in application workflows',
+    since: '1.12',
+    before: 'The studio offers no Loop, and the API refuses a looping step. Pipelines keep them.',
+  },
+  {
+    name: 'Global shared workflows',
+    since: '1.12',
+    before: 'New Workflow has Global off, and the API refuses a reference that would resolve to one.',
+  },
 ];
 
 const minor = (v) => Number(v.split('.')[1]);

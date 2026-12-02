@@ -82,7 +82,7 @@ Most teams end up with a handful of release shapes: deploy to staging, wait for 
 | **Project** | The project's namespace | The project's applications | Anyone with permission to change the project's workflows |
 | **Global** | `vela-system` | Every project | Admins only |
 
-A project's shared workflow hides a global one of the same name, as KubeVela does when it looks the name up: the Application's own namespace first, then `vela-system`. Global shared workflows need KubeVela 1.12, whose controller falls back to `vela-system` for a workflow reference (kubevela/kubevela#7421).
+A project's shared workflow hides a global one of the same name, as KubeVela does when it looks the name up: the Application's own namespace first, then `vela-system`. Global shared workflows need KubeVela 1.12, whose controller falls back to `vela-system` for a workflow reference (kubevela/kubevela#7421). On older KubeVela, **Global** is off in **New Workflow**, the picker marks global ones as needing KubeVela 1.12, and VelaUX refuses a reference that would resolve to one.
 
 A project's shared workflows are in its namespace, so an environment that deploys to another namespace can't use them. The picker shows them, disabled, as **not reachable from this environment**.
 
@@ -112,7 +112,7 @@ The studio then shows the shared steps read-only, under a banner naming the work
 
 A loop runs a step, or a group of steps, once per item in a list: deploy to each region, scale in each cluster, notify each team. Adding a region adds an item, not another copy of the step.
 
-Loops are KubeVela's `forEach` steps. They need KubeVela 1.12, with its CRDs applied, and no feature gate; a pipeline's loop needs the `vela-workflow` addon at vela-workflow 0.8. The studio offers loops whatever the cluster runs, so check the version before you build one. See [Repeating Steps with forEach](/workflow/next/guides/steps/for-each) for how the engine runs them.
+Loops are KubeVela's `forEach` steps. They need KubeVela 1.12, with its CRDs applied, and no feature gate; a pipeline's loop needs the `vela-workflow` addon at vela-workflow 0.8. On an older KubeVela the studio doesn't offer **Loop**, and VelaUX refuses a looping step; a pipeline's loops run on the workflow addon, so the Pipeline studio offers them whatever vela-core runs. See [Repeating Steps with forEach](/workflow/next/guides/steps/for-each) for how the engine runs them.
 
 ### Make a loop
 

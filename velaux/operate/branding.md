@@ -7,7 +7,7 @@ Most teams put VelaUX in front of people as part of their own platform, under th
 
 All of it lives in one ConfigMap, `velaux-configuration` in `vela-system`. Without it, VelaUX looks as it ships. You can write the ConfigMap with `kubectl` or GitOps, or edit it from the **Customisation** card in the console; both end up in the same place.
 
-![The same Applications page twice: on the left as VelaUX ships, and on the right with a custom logo, a pale sidebar colour, a blue accent and Application renamed to Service, so the page and its sidebar entry read Services](../resources/velaux-branding-before-after.png)
+![The same Applications page twice: on the left as VelaUX ships, and on the right with a custom logo, a pale sidebar colour, a blue accent and Application renamed to Service, so the page and its sidebar entry read Services, and a small Powered by KubeVela link at the foot of its sidebar](../resources/velaux-branding-before-after.png)
 
 ## What you can set
 
@@ -24,7 +24,7 @@ All of it lives in one ConfigMap, `velaux-configuration` in `vela-system`. Witho
 Every key is optional; leave one out and that part keeps its default. A few things follow from what you set:
 
 - **Text on the sidebar follows its colour.** On a pale `sidebarColor` the text turns dark, and the default logo swaps to its dark version; on a dark one the text stays light.
-- **A custom logo or icon adds a small "Powered by KubeVela" link** in the bottom right corner of every page.
+- **A custom logo or icon adds a small "Powered by KubeVela" link** at the foot of the sidebar; a minimised sidebar shows only its mark.
 - **The sign-in page is branded too**: it uses the logo and the sidebar colours. The branding is read without signing in for that reason, so don't put anything in the ConfigMap you wouldn't show on a login screen.
 
 ## Set it with kubectl
@@ -53,7 +53,7 @@ kubectl apply -f velaux-configuration.yaml
 
 Reload the console to see it. Quote the colours in YAML: a bare `#` starts a comment.
 
-VelaUX checks each value as it reads it. A value it won't accept (a logo URL with another scheme, a title longer than one line or 100 characters, a colour that isn't hex, terminology that isn't valid JSON) is ignored, and that part keeps its default. Nothing fails: the Customisation card names each ignored key and why, and the server logs a warning.
+VelaUX checks each value as it reads it. A value it won't accept (a logo URL with another scheme, a title longer than one line or 100 characters, a colour that isn't hex, terminology that isn't valid JSON) is ignored, and that part keeps its default. A single term that isn't one capitalised word with both a singular and a plural is dropped by itself, and the rest of the terminology still applies. Nothing fails: the Customisation card names each ignored key and why, and the server logs a warning.
 
 ## Edit it in the console
 
