@@ -9,7 +9,7 @@ A definition that is on its way out carries a lifecycle mark: a label or annotat
 This page covers the marks, what admission and the controller do with each, how an Application opts in to a deprecated definition, the marks an addon upgrade sets for you, how a definition takes over an older one's name, and `vela def list-deprecated`.
 
 :::note
-KubeVela v1.12 and later. Before v1.12, `custom.definition.oam.dev/deprecated` was informational only, and nothing refused a definition carrying it. See [Upgrading to v1.12](../../upgrade-guides/v1.12/index.md) before you upgrade a cluster with definitions of your own marked that way.
+KubeVela v1.12 and later. Before v1.12, `custom.definition.oam.dev/deprecated` was informational only. It still only warns, so definitions of your own marked that way keep admitting new uses after the upgrade.
 :::
 
 ## The marks
@@ -17,7 +17,7 @@ KubeVela v1.12 and later. Before v1.12, `custom.definition.oam.dev/deprecated` w
 | Mark | Where | Meaning |
 | --- | --- | --- |
 | `definition.oam.dev/deprecated: "true"` | Label | Deprecated: a new use is refused unless the Application opts in. |
-| `custom.definition.oam.dev/deprecated: "true"` | Label | The older spelling, read as the same mark. |
+| `custom.definition.oam.dev/deprecated: "true"` | Label | The older mark. On its own it only warns: a new use is admitted with a warning, as with `permit-deprecated-usage`. Beside `definition.oam.dev/deprecated` or `deprecated-by`, those decide. |
 | `definition.oam.dev/permit-deprecated-usage: "true"` | Label | With `deprecated`: a new use is admitted with a warning, no opt-in needed. On its own it does nothing. |
 | `definition.oam.dev/retired: "true"` | Label | Retired: no new use is admitted, and an Application already using it stops reconciling. |
 | `definition.oam.dev/deprecated-by: addon:<addon>@<version>` | Annotation | Deprecated by an addon upgrade, which names itself here (`crate:<crate>@<version>` when a crate did). Reads as deprecated with or without the label. See [Deprecated by an addon upgrade](#deprecated-by-an-addon-upgrade). |
@@ -131,14 +131,14 @@ Warning: spec.components[0].traits[0].type: trait old-route is retired: the Appl
 Before it renders anything, the controller checks every component type, trait, policy and workflow step the Application names. If any is retired, it stops there:
 
 - The Application's phase is `unhealthy`.
-- A `DefinitionRetired` condition is set to `False`, with reason `DefinitionRetired` and a message naming each retired definition, for example `uses retired definitions: trait old-route; it is not reconciled until they are removed, and what it deployed keeps running`.
+- A `DefinitionsActive` condition is set to `False`, with reason `DefinitionRetired` and a message naming each retired definition, for example `uses retired definitions: trait old-route; it is not reconciled until they are removed, and what it deployed keeps running`.
 - `Ready` goes `False` with the same reason and message.
 - A Warning event with reason `DefinitionRetired` is recorded on the Application.
 
-Nothing is rendered, dispatched or garbage collected, so **what the Application deployed keeps running**, untouched, until the Application is edited off the retired definition. Deleting the Application still works as usual.
+Nothing is rendered, dispatched or garbage collected, so **what the Application deployed keeps running**, untouched, until the Application is edited off the retired definition. Deleting the Application still works as usual. Once it no longer uses a retired definition, `DefinitionsActive` turns `True`.
 
 ```bash
-kubectl get application shop -o jsonpath='{.status.conditions[?(@.type=="DefinitionRetired")].message}'
+kubectl get application shop -o jsonpath='{.status.conditions[?(@.type=="DefinitionsActive")].message}'
 ```
 
 :::caution
@@ -153,7 +153,7 @@ You rarely set these marks on an addon's definitions yourself. When an [addon](/
 
 | Left out | Kept as | Removed |
 | --- | --- | --- |
-| A definition from the addon's own `definitions/` | `definition.oam.dev/deprecated: "true"`, `definition.oam.dev/deprecated-by: addon:<addon>@<version>` | By hand, once nothing uses it |
+| A definition from the addon's own `definitions/` | `definition.oam.dev/deprecated: "true"`, `definition.oam.dev/deprecated-by: addon:<addon>@<version>` | Automatically, by the next upgrade after nothing uses it |
 | A crate line, or one definition of a line | The same marks, on each definition kept | Automatically, by the next upgrade after nothing uses it |
 
 The same applies when an upgrade of a [conditional addon](/addons/developer/conditional-addons) leaves something out because its scenario no longer holds: the line or definition stays, deprecated, while it is in use. A refused new use then says which addon version left it out:
@@ -163,7 +163,7 @@ Error from server: error when creating "batch-jobs.yaml": admission webhook "val
   1) "spec.components[0].type": component type aws-s3/v1/bucket is deprecated: addon aws@1.3.0, as it is enabled now, no longer installs it; to use it anyway, list it in the app.oam.dev/allow-deprecated annotation.
 ```
 
-`vela addon status <addon>` lists what each upgrade deprecated and the Applications still using it, which is the check to make before deleting one by hand:
+This holds whether the addon is upgraded with `vela addon upgrade` or `vela addon enable`, or installed by an Application's `addon` component. `vela addon status <addon>` lists what each upgrade deprecated and the Applications still using it:
 
 ```text
 Deprecated crate definitions (kept while in use; the next upgrade removes them once unused):
@@ -283,7 +283,15 @@ The one exception is two definitions installed by the same Application: an addon
 
 ### Replaced by an addon upgrade
 
-When an addon or crate upgrade drops a definition that something it installs replaces, the dropped definition is collected, even while Applications use it, rather than kept and [deprecated](#deprecated-by-an-addon-upgrade): those Applications resolve to the replacement once it is gone. `vela addon disable` still refuses while an Application names the old type, since that Application uses the replacement.
+When an addon upgrade drops a definition from its `definitions/` that something it installs replaces, the dropped definition follows the same rule as any other it leaves out: it is kept, [deprecated](#deprecated-by-an-addon-upgrade), while an Application uses it, and the first upgrade after none does collects it. An Application uses it if it:
+
+- names it: an exact name wins, so the Application keeps rendering the old definition, with a warning, until the old one goes;
+- pins one of its revisions, `name@v1`, which go with the definition;
+- is redirected to it, written as a name the old definition itself replaced.
+
+So a rename chain, `swap-old` to `swap-new` in one version and `swap-new` to `swap-newer` in the next, keeps every Application parsing: `swap-new` stays while Applications written as `swap-old` still reach it.
+
+A crate works differently: a definition that one of an enabled line's definitions replaces is never kept, even in a line kept whole, so Applications on the old name resolve to the replacement once it is gone. `vela addon disable` still refuses while an Application names the old type, since that Application uses the replacement.
 
 ### Before you replace one
 
@@ -325,7 +333,7 @@ For example, with a retired `gone` trait, a deprecated-but-permitted `old-scaler
 | --- | --- | --- | --- | --- | --- |
 | `gone` | TraitDefinition | vela-system | retired | | refused |
 | `old-scaler` | TraitDefinition | vela-system | deprecated | | allowed |
-| `older-scaler` | TraitDefinition | team-a | deprecated | | opt-in |
+| `older-scaler` | TraitDefinition | team-a | deprecated | | allowed |
 | `s3/v1/bucket` | ComponentDefinition | vela-system | deprecated | addon aws@2.0.0 | opt-in |
 
 With nothing marked, it prints `No deprecated or retired definition found.`
@@ -337,5 +345,5 @@ With nothing marked, it prints `No deprecated or retired definition found.`
 1. Label the definition deprecated, with `permit-deprecated-usage` if teams still need to start on it for a while. Every write that uses it now warns.
 2. Drop `permit-deprecated-usage`. New Applications are refused unless they opt in with `app.oam.dev/allow-deprecated`; existing ones carry on, warned.
 3. Move the remaining Applications off, and clear their `allow-deprecated` entries.
-4. Label it retired once nothing should use it. Anything that still does stops reconciling, with a `DefinitionRetired` condition saying why, while what it deployed keeps running.
+4. Label it retired once nothing should use it. Anything that still does stops reconciling, with a `DefinitionsActive=False` condition saying why, while what it deployed keeps running.
 5. Delete the definition.
