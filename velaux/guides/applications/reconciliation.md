@@ -29,7 +29,7 @@ Pausing stops the controller working on the environment's Application. It applie
 2. Click **Pause** in the environment bar. VelaUX asks first: *Pause reconciliation here? The controller stops applying changes, correcting drift and running the workflow in this environment until you resume.*
 3. Click **Resume** in the same place when you're done. It resumes straight away.
 
-<!-- screenshot: velaux-reconciliation-paused.png: an environment bar with the Paused badge and the Resume button -->
+![An application paused in its Default environment: Paused beside the application's name and in the environment bar, with Resume where Pause was](../../resources/velaux-reconciliation-paused.png)
 
 **Pause** shows once the application is deployed to the environment. While it's paused, a **Paused** badge shows in the environment bar, on the environment's row in the **Environments** tab, and in the application's header, where hovering names the paused environments.
 
@@ -40,18 +40,18 @@ Deploying to a paused environment still works, but VelaUX asks first: *Reconcili
 The controller re-checks every Application on a fixed period, putting back anything that drifted since. That period is the controller's `--application-re-sync-period` flag, the same for every Application. The resync interval overrides it for one environment's Application: shorter to catch drift sooner on something that matters, longer to spare the API server on something quiet.
 
 1. Open the environment's **Overview** view. **Reconciliation** is at the top.
-2. Click **Edit** on the **Resync interval** row.
+2. Click **Edit** (the pencil) on the **Resync interval** row.
 3. Enter a duration of at least `10s`, such as `30s`, `5m` or `1h`, and click **Save**. **Use the default** removes the interval and goes back to the controller's period.
 
 The row reads **Every** and the interval, or **Controller default** when none is set. A resync re-checks the resources; it doesn't run the workflow again. The KubeVela docs cover [how the interval is applied](/docs/next/end-user/workflow/suspending-application-reconciliation#per-application-reconcile-interval).
 
-<!-- screenshot: velaux-reconciliation-card.png: the Reconciliation section with State Active, a resync interval of 1m and a recurring workflow restart -->
+![The Reconciliation section with State Active, a resync interval of every 1m, and a workflow restart every 1h with the next one due in 51m, each row with its action buttons](../../resources/velaux-reconciliation-card.png)
 
 ## Restart the workflow
 
 A restart runs the environment's workflow again from the first step, whatever state it's in. You can restart once now, once at a time you choose, or every time after it completes.
 
-1. On the environment's **Overview** view, click **Restart workflow** on the **Workflow restart** row.
+1. On the environment's **Overview** view, click **Restart workflow** (the circular arrow) on the **Workflow restart** row.
 2. Pick when:
 
    | Option | Restarts | Annotation value |
@@ -62,9 +62,9 @@ A restart runs the environment's workflow again from the first step, whatever st
 
 3. Click **Restart**.
 
-The row shows what's scheduled: **Restarting** for a restart now, the interval for a recurring one, and when the next run is due. The controller keeps that time in the Application's `status.workflowRestartScheduledAt`, and removes the annotation of a one-off restart as it schedules it.
+The row shows what's scheduled: **Restarting** for a restart now, or **Every** and the interval for a recurring one, with when the next run is due (*next in 51m*). With nothing scheduled it reads **None scheduled**. The controller keeps that time in the Application's `status.workflowRestartScheduledAt`, and removes the annotation of a one-off restart as it schedules it.
 
-To stop a scheduled or recurring restart, click **Cancel the restart** on the same row. VelaUX removes the annotation and clears the scheduled time, so nothing more runs.
+To stop a scheduled or recurring restart, click **Cancel the restart** (the crossed circle) on the same row. VelaUX removes the annotation and clears the scheduled time, so nothing more runs.
 
 From the command line, `vela workflow restart` does the same as **Now**; see [Restart Workflow](/docs/next/end-user/workflow/operations#restart-workflow) in the KubeVela docs.
 

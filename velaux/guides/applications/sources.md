@@ -9,7 +9,7 @@ A source is data an application reads when it deploys: a ConfigMap's values, a C
 
 The **Sources** tab of an application lists its sources, lets you add and edit them with the definition's own form, and shows exactly which fields each one gives you to read.
 
-<!-- screenshot: velaux-sources-list.png: an application's Sources tab with two sources, one row expanded to its properties -->
+![An application's Sources tab with two sources, catalog of type service-catalog-demo expanded to its properties, and clusterInfo of type cluster-info, with their Auto Update and Read with columns](../../resources/velaux-sources-list.png)
 
 ## What you need
 
@@ -34,13 +34,13 @@ KubeVela ships eight SourceDefinitions in `vela-system`, such as `configmap-loca
 6. Fill in the **Source Properties**, the form the definition asks for. A type that takes no parameters says so.
 7. Click **Create**.
 
-<!-- screenshot: velaux-sources-dialog.png: the New Source dialog for configmap-local, with Name, Auto Update, the properties form and the Readable Fields table -->
+![The New Source dialog for a service-catalog-demo source named catalog, with Auto Update on its default, the Source Properties filled in, and the Readable Fields table listing $(source.catalog...) paths](../../resources/velaux-sources-dialog.png)
 
 Under the form, **Readable Fields** lists every path the source gives, with its type and description, written as the expression that reads it. For a `configmap-local` source named `settings`, that's `$(source.settings.data)`, the ConfigMap's data. It's the list to copy from when you go to use the source.
 
 A source on its own fetches nothing. It's read when a component, trait or workflow step reads it, so a source nobody reads costs nothing.
 
-To change a source later, click **Edit** on its row. **Delete** removes it, so check nothing still reads it first.
+Each row says how the source auto updates and, under **Read with**, the expression that reads it. To change a source later, click **Edit** on its row. **Delete** removes it, so check nothing still reads it first.
 
 ## Read a source from a component
 
@@ -52,7 +52,7 @@ $(source.settings.data.logLevel)
 
 Start typing `$(source.` and the editor offers the application's sources, then each source's fields, with their types. Text around an expression is kept, so `https://$(source.registry.host)/v2` works too. The [Expression Editor](./expressions.md) page covers completion, checking and the rest of what an expression can do.
 
-<!-- screenshot: velaux-sources-read.png: a webservice's env field switched to ƒx, completing source.settings.data -->
+![A component's Image field switched to ƒx, holding $(source.catalog.image), with the editor offering the catalog source's fields and their types](../../resources/velaux-sources-read.png)
 
 ### Chain one source into another
 

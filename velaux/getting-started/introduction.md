@@ -7,7 +7,7 @@ VelaUX is the web console for KubeVela. It gives the people who ship application
 
 These pages describe VelaUX 1.12, which runs on KubeVela 1.10, 1.11 and 1.12. A few features need a newer KubeVela; [Versions](../reference/versions.md) lists them.
 
-<!-- screenshot: velaux-introduction-console.png: the console on the Applications page, sidebar expanded, quick search bar and project picker across the top -->
+![The VelaUX console on the Applications page: the sidebar on the left with its Delivery, Operations and Extension sections, the quick search bar and project picker across the top, and the applications as cards with their health](../resources/velaux-introduction-console.png)
 
 ## Who it's for
 
@@ -53,7 +53,7 @@ The admin pages (Clusters, Global Configs, Projects, Users, Platform Roles, Perm
 
 The button beside the logo, **Minimise**, shrinks the sidebar to its icons; hover over an icon for its name, and click **Expand** to bring the names back.
 
-<!-- screenshot: velaux-introduction-sidebar.png: the sidebar expanded beside the same sidebar minimised, with the user menu open on its Admin items -->
+![The sidebar expanded, with the menu under the user's name open on its Admin items and Logout, beside the same sidebar minimised to its icons](../resources/velaux-introduction-sidebar.png)
 
 A platform can show a few greyed-out entries for pages that aren't built yet (such as Fleets and Clusters under Provisioning, Operations and Operation Templates, and Modules). They're hidden by default; [Branding](../operate/branding.md#show-the-coming-soon-items) shows how to list them.
 
@@ -67,7 +67,7 @@ The search bar across the top of every page finds applications, projects, enviro
 
 Results only include what you're allowed to see.
 
-<!-- screenshot: velaux-introduction-quick-search.png: the quick search palette open, with Recent items and grouped results for a short query -->
+![The quick search palette open before anything is typed: three applications under Recent, then results grouped under Applications, Projects and Environments](../resources/velaux-introduction-quick-search.png)
 
 ### The project picker
 
@@ -88,7 +88,7 @@ When the hub is joined to a [Global Portal](../guides/global-portal/overview.md)
 
 The filter bar above the list searches by name or description, narrows by environment and labels, and switches between **Card** and **Table** view. Under it, a chip per health counts the applications in it; click one to show only those.
 
-<!-- screenshot: velaux-introduction-application-list.png: the application list in table view, with the health chips above it and one application unhealthy -->
+![The application list in Table view, with the health chips above it counting Healthy, Suspended, Failed and Not deployed applications, and one application Failed](../resources/velaux-introduction-application-list.png)
 
 **New Application** asks for the name, project and environments, and a few settings, then opens the new application's page, where you add its components. The [application page](../guides/applications/overview.md) covers the rest.
 

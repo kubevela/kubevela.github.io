@@ -25,9 +25,9 @@ A **service account** is a user for machines. Make one on **Users** with **New U
 
 ## Make a key
 
-On **Service Keys**, in the **Admin** section of the user menu, choose **New Key** and pick its kind. A key names at least one [permission set](./permission-sets.md) under **Permission sets**, or rules of its own under **More permissions**. It may also carry:
+On **Service Keys**, in the **Admin** section of the user menu, choose **New Key** and pick its **Kind**. On a hub, an admin also sees **Portal Access Key**, and the dialog opens on it: see [Behind a Global Portal](#behind-a-global-portal). A key names at least one [permission set](./permission-sets.md) under **Permission sets**, or rules of its own under **More permissions**. It may also carry:
 
-<!-- screenshot: velaux-access-keys-new.png: the New Key dialog on a VelaUX hub, with Kind, Permission sets, More permissions, Expires and Allowed from -->
+![The New Service Key dialog for a Personal Access Key: Kind, Name, Expires, Permission sets and More permissions, with Allowed from further down](../../resources/velaux-access-keys-new.png)
 
 | Limit | Does |
 | --- | --- |
@@ -75,7 +75,7 @@ Once machines sign in with [token integrations](#token-integrations) instead, yo
 
 The same settings can name users and groups whose keys may only read, whatever their permission sets allow. Keys they already made are held to it too.
 
-<!-- screenshot: velaux-access-keys-machine-access.png: How machines sign in here, on Integrations, with service keys switched off and one read-only group -->
+![How machines sign in here, on Integrations: personal access keys allowed, service access keys switched off, and the auditors group under Read-only keys for](../../resources/velaux-access-keys-machine-access.png)
 
 ## Token integrations
 

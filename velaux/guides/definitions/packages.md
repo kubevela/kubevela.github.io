@@ -9,7 +9,7 @@ Open it from the sidebar, at **Extension > Packages**. It needs the platform per
 
 ## Find a package
 
-<!-- screenshot: velaux-packages-list.png: the Packages page with the All, Custom and Built-in filter, rows for a custom HTTP package and several built-in ones -->
+![The Packages page with the All, Custom and Built-in filter: two Package resources, mysql with an HTTP provider and strings-ext with CueX, then built-in packages such as vela/addon and vela/base64 with KubeVela](../../resources/velaux-packages-list.png)
 
 The list starts with the `Package` resources in the cluster, then the packages built into KubeVela. Search by name or import path, and narrow it with **All**, **Custom** (Package resources) or **Built-in**.
 
@@ -42,7 +42,7 @@ Below them are three tabs, each with a count:
 - **Types**: the package's other definitions, the structs its functions take and return, with their fields. A field typed by another definition in the package is shown with that definition's fields.
 - **Files**: the package's CUE files as written, each with **Copy**.
 
-<!-- screenshot: velaux-packages-function.png: a custom package opened on its Functions tab, one function expanded showing Parameters, Returns and the Usage example -->
+![The mysql package on its Functions tab, with its import line, Call as and Provider at the top, and #ListTables expanded to show its Parameters, Returns and Usage](../../resources/velaux-packages-function.png)
 
 A function is any definition in the package that holds a `#do`. VelaUX reads the files as written rather than compiling them, since they may import packages only the controller has. If they don't parse, the page still lists the files, under **Its files could not be read**, with the reason.
 
@@ -76,7 +76,7 @@ spec:
       }
 ```
 
-Its page shows **Import** `import "ext/example"`, **Provider** `http http://my-cuex-server:8443`, and one function, `#ExampleFunctionName`, whose **Usage** is:
+Its page shows **Import** `import "ext/example"`, **Provider** **HTTP** `http://my-cuex-server:8443`, and one function, `#ExampleFunctionName`, whose **Usage** is:
 
 ```cue
 example.#ExampleFunctionName & {

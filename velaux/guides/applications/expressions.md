@@ -7,7 +7,7 @@ Some values aren't known when you write an application: the database host anothe
 
 VelaUX's forms have an editor for these expressions. It offers what you can read as you type, shows the type of what you've written, checks it against the field it's going into, and offers a one-click fix where it knows one. An expression that doesn't check can't be saved.
 
-<!-- screenshot: velaux-expressions-completion.png: a component property in ƒx mode, completing component.db.output.data with typed fields -->
+![A component's Image field in ƒx mode holding $(component.db.output.data.), with the editor offering the db component's fields engine, host and port](../../resources/velaux-expressions-completion.png)
 
 ## What you need
 

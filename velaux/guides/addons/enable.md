@@ -19,7 +19,7 @@ Open **Addons** under **Extension**. The page has three tabs:
 
 On **Addons**, narrow the list by registry with the picker (**All** by default), search by name and description, or tick one or more **Tags**. **Addon Registries** opens the registries this VelaUX reads from; see [Addon Registries](registries.md).
 
-<!-- screenshot: velaux-addons-list.png: the Addons tab with the registry picker, search box, tags and a few addon cards with their status badges -->
+![The Addons tab with the registry picker on All, the search box, the Observability tag ticked, and addon cards such as o11y-definitions marked Enabled and grafana marked Not enabled](../../resources/velaux-addons-list.png)
 
 Click a card to open the addon's drawer.
 
@@ -39,7 +39,7 @@ The drawer is everything VelaUX knows about the addon, top to bottom:
 | **Definitions** | The component, trait, policy and workflow step types the addon brings. |
 | **README** | The addon's own documentation. For an addon from the `KubeVela` or `experimental` registry, **Full docs on kubevela.io** opens its page in the [Addon Catalog](/addons/catalog). |
 
-<!-- screenshot: velaux-addons-drawer.png: an addon drawer for a disabled addon, showing Version with its requirements note, the Properties form, and the Requirements and What will be installed cards -->
+![The kruise-rollout drawer, not enabled: Version 1.5.2 with "This version requires KubeVela >=1.8.0-alpha.3, Kubernetes >=1.19.0-0", the Properties form, Requirements marked ready to enable, and What will be installed listing fluxcd as Installed](../../resources/velaux-addons-drawer.png)
 
 ## Check what an enable will do
 
@@ -66,9 +66,9 @@ Beside the button, one line sums up the plan, for example `Will enable fluxcd fi
 While the addon installs, its badge reads **Enabling** and the drawer checks back every few seconds. Once it's running:
 
 - A status bar reads **Addon status is** followed by the state of the addon's Application, with **Check the details** linking to that Application.
-- **Endpoints** lists any addresses the addon exposes outside the cluster.
+- **Endpoints**, where the addon exposes any addresses outside the cluster, lists them.
 
-<!-- screenshot: velaux-addons-enabled.png: the drawer of an enabled addon with its status bar, Endpoints button, and the Upgrade and Disable buttons -->
+![The fluxcd drawer, enabled: "Addon status is running" with Check the details, its version and properties, the definitions it brings, and the Disable and Upgrade buttons](../../resources/velaux-addons-enabled.png)
 
 ## Upgrade an addon
 
@@ -100,7 +100,7 @@ The Applications enabled addons install, `addon-fluxcd` and the like, are kept o
 
 Click one to open it. An addon's Application is read-only in VelaUX: you can look at its configuration, status and resources, but changes go through the addon's drawer.
 
-<!-- screenshot: velaux-addons-installed.png: the Installed tab listing addon Applications with their addon, status, components and updated time -->
+![The Installed tab listing addon Applications, such as addon-velaux and addon-fluxcd, with their addon, a Healthy status, healthy components out of all, and when each was updated](../../resources/velaux-addons-installed.png)
 
 ## DefKit modules (experimental)
 
@@ -124,7 +124,7 @@ Open **DefKit** under **Extension** and choose **Add module**:
 
 With **Auto update** off the button reads **Render and review**; with it on, **Render and apply**.
 
-<!-- screenshot: velaux-defkit-add.png: the Add DefKit module dialog with a built-in repository picked -->
+![The Add DefKit module dialog with the name docs-example, the built-in KubeVela definitions repository picked as Source and main as Version, above the Name prefix, Definition types and Deletion policy fields](../../resources/velaux-defkit-add.png)
 
 ### Review and apply
 
@@ -140,6 +140,6 @@ A module renders in a Job first, so its page shows **Rendering** for a moment. W
 
 Choose **Apply**. If the module rendered again since you opened the review, VelaUX asks you to review the new render first. A module with pre- or post-apply hooks says so, since VelaUX doesn't run them; use `vela def apply-module` for those.
 
-<!-- screenshot: velaux-defkit-review.png: a module's Review tab with New, Changed and Already exists groups and the Apply button -->
+![A module's Review tab reading "8 changes · 8 definitions", with the Apply button and the group Already exists, not from this module, each row with a Take over box](../../resources/velaux-defkit-review.png)
 
 Each module installs through its own Application in `vela-system`, so its definitions are tracked and garbage collected like any other resource. The **Definitions** tab lists what it installed and what happens to each on removal; **Status** shows that Application's workflow and the resources it tracks. **Update** changes the module's source or options, and **Uninstall** removes it.

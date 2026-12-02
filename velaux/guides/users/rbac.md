@@ -100,9 +100,9 @@ Add roles for the platform or for a project to fit your teams.
 
 ### Platform roles
 
-**Platform Roles** is in the **Admin** section of the user menu (your name, at the bottom of the sidebar). Click **New Role**, give it a name, an alias and its permissions, and click **Create**.
+**Platform Roles** is in the **Admin** section of the user menu (your name, at the bottom of the sidebar). Click **New Role**, give it a name and an alias, tick **View** or **Manage** for each feature it covers, and click **Create**.
 
-<!-- screenshot: velaux-rbac-new-platform-role.png: the New Role dialog on Platform Roles, with View and Management permissions listed per feature -->
+![The New Role dialog on Platform Roles: a View and a Manage checkbox per feature, with Admin and Disable CloudShell below](../../resources/velaux-rbac-new-platform-role.png)
 
 A platform role that changes something on the cluster (clusters, addons, configs, definitions, shared workflows, DefKit modules or packages) needs its Kubernetes group bound before its members can use it: see [Platform roles that write](../../operate/narrow-role.md#platform-roles-that-write).
 
@@ -110,7 +110,7 @@ A platform role that changes something on the cluster (clusters, addons, configs
 
 Open the project from **Projects**, or from one of its applications if you can't list projects, and go to its **Roles** tab to add or change the project's roles.
 
-<!-- screenshot: velaux-rbac-project-roles.png: a project's Roles tab with the three built-in roles and a custom one -->
+![A project's Roles tab: a custom Release Manager role above the built-in Project Viewer, Project Admin and App Developer, each with its permissions](../../resources/velaux-rbac-project-roles.png)
 
 ## Give users roles
 

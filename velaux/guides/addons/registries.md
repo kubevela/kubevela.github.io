@@ -13,7 +13,7 @@ Listing, adding, changing and removing registries need the **Addon Management** 
 
 On **Addons** under **Extension**, choose **Addon Registries**. The **Registry Management** dialog lists each registry's **Name**, **Type**, **URL** and **Path(Bucket)**, plus **Repository Name** for a GitLab one.
 
-<!-- screenshot: velaux-addon-registries.png: the Registry Management dialog listing the KubeVela registry and a private GitHub registry -->
+![The Registry Management dialog listing the KubeVela Helm registry, with a new row being filled in below it for a Github registry named private, with its URL, Path and Token](../../resources/velaux-addon-registries.png)
 
 The registry picker on the **Addons** tab filters the addon list to one registry.
 
@@ -66,7 +66,7 @@ See [VelaUX REST API](../../reference/rest-api.md) for how to get a token.
 
 ## Remove a registry
 
-Choose **Remove** on its row and confirm. Addons you already enabled from it keep running; only the registry entry goes.
+Choose **Remove** (the bin icon) on its row and confirm. Addons you already enabled from it keep running; only the registry entry goes.
 
 ## Addons an Application installs
 

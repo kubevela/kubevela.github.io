@@ -12,7 +12,7 @@ Where a role is the whole job (App Developer, Project Viewer), a set is a narrow
 
 Sets are managed on **Permission Sets**, in the **Admin** section of the user menu, by anyone whose platform roles include **Platform Role Management**.
 
-<!-- screenshot: velaux-permission-sets.png: the Permission Sets page with the built-in sets listed -->
+![The Permission Sets page, listing the built-in sets with their rules, how many grants each has, and Check Access and New Set at the top](../../resources/velaux-permission-sets.png)
 
 ## Rules
 
@@ -54,9 +54,9 @@ Keys made before permission sets named `applications:read` and so on. Each reads
 
 ## Grant a set
 
-From a set's page, choose **Grant**, pick a user, group or service account, and a project or every project. Inside a project, its **Permission Sets** tab lists the sets granted there and in every project, and **Grant a Set** grants one in that project; that takes the project's **Role Management**. A grant in a project carries only the set's rules on that project.
+Open a set from the list and choose **Grant**, pick a user, group or service account, and a project or every project. Inside a project, its **Permission Sets** tab lists the sets granted there and in every project, and **Grant a Set** grants one in that project; that takes the project's **Role Management**. A grant in a project carries only the set's rules on that project.
 
-<!-- screenshot: velaux-permission-sets-project.png: a project's Permission Sets tab with one set granted to a group in this project and one granted in every project -->
+![A project's Permission Sets tab: Catalog Reader granted to a group in this project, and Health Reader granted to a user in every project, marked Granted on the platform](../../resources/velaux-permission-sets-project.png)
 
 From the API:
 
@@ -79,7 +79,7 @@ curl -s "https://velaux.example.com/api/v1/effective_permissions?kind=user&name=
 
 `kind` is `user`, `serviceAccount`, `group` or `serviceKey` (with the key's ID as `name`). Leave out `project` for the platform alone. The answer lists each role and set that applies, and the rules they add up to. For a key, it also lists the sets the key names and its own rules, and flags a set the key names that doesn't exist here.
 
-<!-- screenshot: velaux-permission-sets-check-access.png: Check Access for a user in a project, listing the roles and sets that apply and the rules they add up to -->
+![Check Access for a user in a project: the app-developer project role and the health-reader set under From, and the rules they add up to under Rules](../../resources/velaux-permission-sets-check-access.png)
 
 ## Behind a Global Portal
 

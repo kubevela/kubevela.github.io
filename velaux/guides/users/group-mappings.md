@@ -21,11 +21,11 @@ Users provisioned over SCIM carry the groups your identity provider pushes as we
 **Group Mappings** is in the **Admin** section of the user menu (your name, at the bottom of the sidebar), for anyone whose platform roles include **Platform Role Management**.
 
 1. Click **Add Mapping**.
-2. Type the group's name, as your identity provider sends it, under **OIDC Group Name**.
+2. Type the group's name, as your identity provider sends it, in the **OIDC Group Name** box.
 3. Pick the project, then one of its roles. Add a row per role: one group can give roles in several projects, and several roles in one.
 4. Click **Save**.
 
-<!-- screenshot: velaux-group-mappings.png: the OIDC Group Mappings page with three rows: platform-team to Project Admin in shop, shop-devs to App Developer in shop, auditors to Project Viewer in shop -->
+![The OIDC Group Mappings page with three rows: platform-team to Project Admin in shop, shop-devs to App Developer in shop, auditors to Project Viewer in shop](../../resources/velaux-group-mappings.png)
 
 VelaUX checks every project and role exists before saving, and refuses the lot if one doesn't. A mapping takes effect at each person's next sign-in.
 

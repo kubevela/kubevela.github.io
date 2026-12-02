@@ -9,7 +9,7 @@ A workflow is the order an application's deploy happens in: deploy here, wait fo
 
 This page covers the studio and the run view, workflows shared between applications, and loops, which run a step once per item in a list.
 
-<!-- screenshot: velaux-workflow-studio-studio.png: the studio with a few step cards in parallel, a group, and the + on a card -->
+![The Workflow Studio with steps in parallel: a deploy step, a Checks group of two steps, a Sign-off step with its tools and + showing, and a loop over three regions](../../resources/velaux-workflow-studio-studio.png)
 
 ## Open the studio
 
@@ -18,7 +18,7 @@ Each environment of an application deploys with its own workflow.
 - The application's **Workflows** tab, under **Deploy**, lists them: one per environment, with its mode and step count. Click **Edit** on one.
 - Or open an environment's **Workflow** view and click **Launch Workflow Studio**.
 
-The toolbar shows the environment's **Available Targets**, a **VISUAL** and **YAML** switch, **Settings** with a one-line summary of how the workflow runs, and **Save**. Nothing you change is kept until you click **Save**, and leaving with changes asks first. A saved workflow runs on the next deploy.
+The toolbar shows the environment's **Available Targets**, a **VISUAL** and **YAML** switch, **More** (with **Canary Rollout Setting**), **Settings** with a one-line summary of how the workflow runs, and **Save**. Nothing you change is kept until you click **Save**, and leaving with changes asks first. A saved workflow runs on the next deploy.
 
 [Pipelines](#pipelines) use the same studio.
 
@@ -42,7 +42,7 @@ Adding opens a short wizard, a stage at a time:
 
 **Cancel** at any stage adds nothing.
 
-<!-- screenshot: velaux-workflow-studio-add.png: the Add Step wizard on its Type stage, with categories and search -->
+![The Add Step wizard on its Type stage, with Search step types and the step types grouped under Process Control and Application Delivery](../../resources/velaux-workflow-studio-add.png)
 
 Click a card to change it: its properties, and under **Advanced Configs** its **Inputs**, **Outputs**, **If**, **Timeout** and **DependsOn**. **If** takes CUE, such as `status.<step>.succeeded`, or one whole `$( )` expression, which must give a bool. Hover a card for its tools: **Move earlier** and **Move later** (steps in order only), **Repeat this once per item**, and **Delete**.
 
@@ -69,7 +69,7 @@ An environment's **Workflow** view shows its runs in the same layout: a card per
 - A step waiting for approval (a `suspend` step) has **Approve** on its card, which resumes the workflow from there.
 - **Terminate** stops the run, and **Rollback** goes back to the last ready revision.
 
-<!-- screenshot: velaux-workflow-studio-run.png: a run with succeeded, running and waiting cards, and Approve on the waiting one -->
+![A run waiting for approval: the deploy and Smoke test steps succeeded, Soak running, Sign-off waiting with Rollback, Terminate and Approve on its card, and a loop still pending](../../resources/velaux-workflow-studio-run.png)
 
 ## Shared workflows
 
@@ -88,7 +88,7 @@ A project's shared workflows are in its namespace, so an environment that deploy
 
 ### Manage them
 
-**Workflows**, under **Continuous Delivery**, lists the shared workflows of the project picked in the top bar, then the global ones. Each row says where it is, what uses it, and whether it's **In use**.
+**Workflows**, under **Delivery** in the sidebar, lists the shared workflows of the project picked in the top bar, then the global ones. With **All projects** picked, it asks you to pick one. Each row says where it is (**Project** or **Global**, and **hidden by the project's** for a global one a project workflow hides), how it runs, and what uses it, or **Not used**. Filter by **Project** or **Global**, and by **In use** or **Not used**; the row's icons edit, copy and delete it.
 
 - **New Workflow** asks for a **Name**, an **Alias** and **Where**: **Project** or **Global**. It opens in the studio, where you build it like any other workflow and click **Create**.
 - **Copy** starts a new one from an existing one, such as a project copy of a global workflow you want to change.
@@ -97,7 +97,7 @@ A project's shared workflows are in its namespace, so an environment that deploy
 
 People who can't change a global workflow see it read-only, with the reason.
 
-<!-- screenshot: velaux-workflow-studio-shared.png: the Workflows page with a project and a global shared workflow, one in use -->
+![The Workflows page for the Shop project: a project workflow release-standard, a global release-global, and a global release-standard hidden by the project's, none of them in use](../../resources/velaux-workflow-studio-shared.png)
 
 ### Use one in an application
 
@@ -135,7 +135,7 @@ Only a top-level step or group can repeat, so **Loop** is greyed out inside a gr
 
 More than 50 typed-in items gets a warning, not an error. 50 is the controller's default limit (`--max-for-each-items`), and the run fails over it unless your cluster raised it.
 
-<!-- screenshot: velaux-workflow-studio-items.png: the Items stage with a typed-in table of three regions, keyed by name, One at a time -->
+![The Add Loop wizard on its Items stage: a List of three regions with name, cluster and replicas columns, Name each item by name, and Run items One at a time](../../resources/velaux-workflow-studio-items.png)
 
 ### Read the current item
 

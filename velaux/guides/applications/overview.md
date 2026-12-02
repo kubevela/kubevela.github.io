@@ -7,11 +7,11 @@ Everything about one application sits on one page: what it's made of, where it's
 
 Open an application from **Applications** in the sidebar, or press <kbd>Cmd</kbd>+<kbd>K</kbd> (<kbd>Ctrl</kbd>+<kbd>K</kbd> off macOS) and type its name.
 
-<!-- screenshot: velaux-applications-page.png: an application's page on its Overview tab, with the header badges and the one row of tabs -->
+![The Payments application on its Overview tab: the header with its Healthy badge and Deploy, the one row of tabs grouped under Configure and Deploy, and the summary below](../../resources/velaux-applications-page.png)
 
 ## The header
 
-The header names the application and its project, with **Deploy** on the right. Beside the name, badges say what you need to know at a glance:
+The header names the application, with its project in the breadcrumb above and **Deploy** on the right. Beside the name, badges say what you need to know at a glance, followed by how many of its components are healthy:
 
 | Badge | Means |
 | --- | --- |
@@ -19,6 +19,7 @@ The header names the application and its project, with **Deploy** on the right. 
 | **Paused** | Reconciliation is paused in at least one environment; hover to see which. See [Reconciliation](reconciliation.md). |
 | **Changed outside VelaUX** | The Application in the cluster was changed after its last deploy from VelaUX, and the change isn't rolled out. Hover to see where. Deploy from VelaUX to roll out what VelaUX holds. |
 | **Read-only** | The application belongs to an addon. Change it from the Addons page; the edit and add buttons are hidden here. |
+| **Synced from cluster** | The application is managed as an Application in the cluster, created with `vela` or `kubectl`, and VelaUX picks up its changes. Deploying from VelaUX makes VelaUX its source of truth. |
 
 ## The tabs
 
@@ -43,7 +44,7 @@ Each **Configure** tab has a **+** beside its name. Click it to add a source, co
 
 Every row has its actions as icon buttons at its end: **Edit** opens the same modal with the row's values, **Delete** removes it after asking. Click a row's name, or the arrow before it, to expand it in place for its properties and status.
 
-<!-- screenshot: velaux-applications-modal.png: the Components tab with the edit modal open over it -->
+![A component's edit modal open over the Components tab, with its type, version, name, alias and Depends On, and the start of its properties](../../resources/velaux-applications-modal.png)
 
 ## Components and their dependencies
 
@@ -52,7 +53,7 @@ The **Components** tab lists one row per component:
 | Column | Shows |
 | --- | --- |
 | **Name** | The component, with its type. |
-| **Health** | A dot per environment it's deployed to, coloured by its health there. Hover for the message. |
+| **Health** | Each environment it's deployed to, with a dot coloured by its health there. Hover for the message. |
 | **Traits** | Each trait, by type. Click one to edit it, or **+** to add one. |
 | **Depends on** | What the component waits for before it deploys. |
 
@@ -65,7 +66,7 @@ The **Components** tab lists one row per component:
 
 When you set **Depends On** in a component's modal, the picker leaves out any component that already depends on this one, directly or through others, since choosing it would make a cycle. A component this one already reads through an expression is marked **inferred**: picking it only writes the order down.
 
-<!-- screenshot: velaux-applications-components.png: the Components tab with an inferred dependency on hover -->
+![The Components tab of an application with three components: worker depends on api, written in dependsOn, and api depends on db, inferred from an expression and marked with a link icon](../../resources/velaux-applications-components.png)
 
 ## Policies, including the ones applied from outside
 
@@ -98,7 +99,7 @@ Open an environment from the **Environments** tab, or from the Overview. The env
 
 The status reloads itself while you watch, and says when it last did.
 
-<!-- screenshot: velaux-applications-environment-bar.png: one environment's bar with its health, phase, the row of views and the actions -->
+![The Production environment's bar: All Environments, its Healthy health and Running phase, the Target and Component filters, the row of views, when it last updated, and the refresh, Pause and Recycle actions](../../resources/velaux-applications-environment-bar.png)
 
 **YAML** shows the environment's Application as YAML: **Running** is the one in the cluster, **Next deploy** the one a deploy from here would apply. Copy either with the button beside them.
 
@@ -129,9 +130,9 @@ Both graphs draw the environment as it runs. Hover any node for its status, mess
 
 **Resource Graph** draws every object the Application applied, under the objects that own it, so you can follow an Application down to its pods. Each object names the component, and the trait where a trait made it, that applied it, with their health on that cluster.
 
-For a kind KubeVela has no health check of its own for, VelaUX reads its health with [kstatus](https://github.com/kubernetes-sigs/cli-utils/blob/master/pkg/kstatus/README.md), which reads the standard status fields and conditions most controllers set. Those badges carry a small circled **k**; hover it to see.
+For a kind KubeVela has no health check of its own for, VelaUX reads its health with [kstatus](https://github.com/kubernetes-sigs/cli-utils/blob/master/pkg/kstatus/README.md), which reads the standard status fields and conditions most controllers set. Hover such an object and its health carries a small circled **k**; hover the **k** for a link to kstatus.
 
-<!-- screenshot: velaux-applications-resource-graph.png: the resource graph with owners, component and trait labels, and one kstatus badge -->
+![The resource graph of an environment, from the application through its cluster to each object and the objects they own, labelled with the component and trait that made them; the hover on a ConfigMap shows Healthy with the circled k](../../resources/velaux-applications-resource-graph.png)
 
 ### The application graph
 
@@ -146,7 +147,7 @@ For a kind KubeVela has no health check of its own for, VelaUX reads its health 
 
 Readers that aren't components on the graph, such as a workflow step or a policy, are listed on the source's hover instead.
 
-<!-- screenshot: velaux-applications-application-graph.png: the application graph with a source, three components and flow markers, one hovered -->
+![The application graph with two sources, three components and a marker on each link; the hover on one lists the source value it passes and the property that receives it](../../resources/velaux-applications-application-graph.png)
 
 ## What needs which KubeVela
 

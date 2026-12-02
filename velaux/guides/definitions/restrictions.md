@@ -20,7 +20,7 @@ On **Extension > Definitions**, the **Restrictions** column tags each definition
 | **Namespaces** | **Usable from**: each namespace name or glob, then the label selector, as `labels team=platform`. Matching any one is enough. |
 | **Quota** | **Quota, first match applies**: each entry in order, as the namespaces it matches and its levels, for example `labels tier=gold: warn at 8, limit 10`. An entry with no matcher reads `any other namespace`, or `every namespace` when it's the only one. A `limit` of 0 reads `not allowed`. |
 
-<!-- screenshot: velaux-definitions-restriction-tags.png: the Restrictions column with Namespaces and Quota tags, the Quota tag's hover open listing two entries -->
+![The docs-db row's Namespaces and Quota tags, with the Quota hover open: "Quota, first match applies", then labels tier=gold: warn at 3, limit 5, and any other namespace: warn at 1, limit 1](../../resources/velaux-definitions-restriction-tags.png)
 
 Take a component definition restricted to tenant namespaces and the platform team, with a tighter quota for everyone but the gold tier:
 
@@ -70,7 +70,7 @@ VelaUX reads a namespace's labels with its own identity when a selector needs th
 
 ## Check a definition's usage
 
-For a component or trait definition with a quota, **Usage** in its row's actions opens a dialog listing each namespace that uses it:
+For a component or trait definition with a quota, the **Usage** button (the chart icon) in its row's actions opens a dialog listing each namespace that uses it:
 
 | Column | What it is |
 | --- | --- |
@@ -79,7 +79,7 @@ For a component or trait definition with a quota, **Usage** in its row's actions
 | **Warn at**, **Limit** | The levels of the quota entry that governs the namespace, or `-` where it sets none. |
 | **State** | **Within quota**, **At warn level**, **Over limit**, **Exempt** for a namespace with the quota-exempt annotation, or **No quota** where no entry applies, as in `vela-system`. |
 
-<!-- screenshot: velaux-definitions-usage-dialog.png: the Usage dialog for a component definition, the restriction tags above a table with one namespace at warn level and one over its limit -->
+![The Usage dialog for docs-db: its Namespaces and Quota tags above a table where docs-tenant-blue has 2 uses against a limit of 1, Over limit, and docs-tenant-gold has 3 against a warn level of 3, At warn level](../../resources/velaux-definitions-usage-dialog.png)
 
 A namespace can be over its limit when the quota was lowered after its Applications were deployed. KubeVela leaves them running, and still lets you edit them as long as the edit adds no uses.
 
@@ -97,10 +97,10 @@ On the Definitions page, the project picked in the top bar decides what's listed
 
 | Top bar | Listed |
 | --- | --- |
-| A project | The project's own definitions, then the global ones. **Where** says **Project** or **Global**, and a global definition the project's own replaces reads **overridden by the project's**. |
+| A project | The project's own definitions and the global ones, by name, the project's first where both have a name. **Where** says **Project** or **Global**, and a global definition the project's own replaces reads **overridden by the project's**. |
 | **All projects** | The global definitions alone. |
 
-<!-- screenshot: velaux-definitions-project-scope.png: the Definitions page with a project picked, a Project row and a Global row of the same name marked "overridden by the project's" -->
+![The Definitions page with the Shop project picked and the list searched for docs: a Project docs-db row above a Global docs-db row marked "overridden by the project's"](../../resources/velaux-definitions-project-scope.png)
 
 In an application, the type picker offers the project's definition, in place of the global one, when the application's environments deploy to the project's namespace. Elsewhere, KubeVela wouldn't find it, so it's not offered. An application whose environments deploy both to the project's namespace and to another isn't offered either definition of a name the project overrides.
 

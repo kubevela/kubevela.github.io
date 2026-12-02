@@ -20,7 +20,7 @@ Once installed, VelaUX has one project, **Default**, owned by the administrator,
 
 The pages under **Delivery**, **Operations** and **Extension** work inside one project at a time. Pick it in the top bar; each page then shows that project's applications, workflows, configs, environments, pipelines, reports or definitions.
 
-<!-- screenshot: velaux-projects-picker.png: the project picker in the top bar, open, with two projects listed -->
+![The project picker in the top bar, open over Applications, offering All projects, Docs Team, Shop, System and Default, with Shop picked](../../resources/velaux-projects-picker.png)
 
 ## Create a project
 
@@ -37,7 +37,7 @@ Click **New Project** and set:
 
 VelaUX gives every new project its built-in roles (Project Admin, App Developer and Project Viewer) and binds the project's Kubernetes group, `kubevela:project:<project>`, in its namespace. That group is what VelaUX acts in on the cluster for anyone working in the project: see [Working with Kubernetes RBAC](./rbac.md#working-with-kubernetes-rbac).
 
-<!-- screenshot: velaux-projects-new.png: the New Project dialog with Name, Alias, Owner and Description -->
+![The New Project dialog on Projects, with Name, Alias, Owner and Description filled in](../../resources/velaux-projects-new.png)
 
 ### Environments
 
@@ -63,7 +63,7 @@ On **Extension > Definitions**, with a project picked, the **Where** column says
 
 That lookup is also why a project's definitions only work for applications that run in the project's namespace. An environment pointing at another namespace can't use them, and the pickers for components, traits, policies and workflow steps say so rather than offering a definition that would fail there.
 
-<!-- screenshot: velaux-projects-definitions.png: the Definitions page with a project picked, showing Project and Global in the Where column and one global definition marked overridden by the project's -->
+![Extension > Definitions with the Docs Team project picked: the project's worker marked Project in the Where column, and the global worker below it marked Global, overridden by the project's](../../resources/velaux-projects-definitions.png)
 
 To add a definition to a project, apply it to the project's namespace:
 
@@ -75,9 +75,9 @@ Reading the project's definitions takes **Definition View**; changing them (thei
 
 ## Configs
 
-**Delivery > Configs** lists the picked project's configs, and the global ones it can use. The **Where** column says which is which. When you create a config, its templates are grouped as **Project** (templates in the project's namespace) and **Global** (templates in `vela-system`). A project's configs live in its namespace.
+**Delivery > Configs** lists the picked project's configs, and the global ones it can use. The **Where** column says which is which. The **Template** filter groups the templates as **Project** (templates in the project's namespace) and **Global** (templates in `vela-system`). **New Config** offers both, with a project template's namespace in front of its name. A project's configs live in its namespace.
 
-<!-- screenshot: velaux-projects-configs.png: the Configs page under Delivery, with Project and Global configs and the template picker grouped by Project and Global -->
+![Delivery > Configs for the Docs Team project: two Project configs and the Global cluster-info config, with the Template filter open, grouped as Project and Global](../../resources/velaux-projects-configs.png)
 
 Platform configs, the ones every project can use, stay on **Global Configs** in the **Admin** section of the user menu.
 

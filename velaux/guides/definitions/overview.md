@@ -7,7 +7,7 @@ Every component, trait, policy, workflow step and source in an application is an
 
 Open it from the sidebar, at **Extension > Definitions**.
 
-<!-- screenshot: velaux-definitions-list.png: the Definitions page on the Components tab, with Where, Status and Restrictions columns, an Abstract tag and an "extends" note on two rows -->
+![The Definitions page on the Components tab, listing component definitions with their Where, Status and Restrictions columns; docs-base carries an Abstract tag and docs-db reads "extends docs-base"](../../resources/velaux-definitions-list.png)
 
 ## Find a definition
 
@@ -17,7 +17,7 @@ Each row shows:
 
 | Column | What it tells you |
 | --- | --- |
-| **Name** | The definition's name, with tags: **Abstract** for a base that can only be used through a definition that extends it, `extends <parent>` for one built on another, **Global** for a policy KubeVela applies to every Application in its namespace. |
+| **Name** | The definition's name, with tags: **Abstract** for a base that can only be used through a definition that extends it, `extends <parent>` for one built on another, **Global** for a policy KubeVela applies to every Application in its namespace, **Deprecated** or **Retired** for one on its way out (hover it for what KubeVela does with a new use). |
 | **Where** | **Global** for a definition in `vela-system`, **Project** for one that belongs to the project picked in the top bar; see [Restrictions and Projects](./restrictions.md#project-definitions). |
 | **Status** | **Enabled** or **Disabled** in VelaUX. |
 | **Restrictions** | **Namespaces** and **Quota** tags where the definition limits who may use it and how often. Hover a tag for its rules. See [Restrictions and Projects](./restrictions.md). |
@@ -34,7 +34,7 @@ Click a definition's name to open it. The header names its type, says whether it
 | **CUE Source** | The definition as the CUE file it's written as, the way `vela def get` prints it, with a **Copy** button. |
 | **UI Schema** | The form VelaUX draws for the definition's parameters, which you can tune. See [UX of Definition](../extend/ui-schema.md). |
 
-<!-- screenshot: velaux-definitions-documentation.png: a definition opened on its Documentation tab, the header showing its type, Global and Enabled badges -->
+![The webservice definition opened on its Documentation tab, with Component, Global and Enabled badges in the header and its description, resources and examples below](../../resources/velaux-definitions-documentation.png)
 
 ## Enable or disable a definition
 
@@ -57,7 +57,7 @@ Each time a definition changes, KubeVela keeps the old one as a revision. When y
 
 | Section | What it does |
 | --- | --- |
-| **Latest** | Follows the definition: whatever it becomes, this uses. Shown with the revision that's newest now, for example `latest (v3)`. |
+| **Latest** | Follows the definition: whatever it becomes, this uses. Shown with the revision that's newest now, for example `latest (v3)`, or `latest (1.2.0 / v3)` when it has a version name. |
 | **Versions** | Revisions with a version name of their own, from the definition's `spec.version`, such as `1.2.0 (v4)`. |
 | **Revisions** | Numbered revisions, `v1`, `v2`, ... |
 
@@ -65,7 +65,7 @@ Each revision shows the date it was made. Picking one writes the type as `name@v
 
 Pinning is optional, and VelaUX recommends it: while a type follows the latest, a change to the definition reaches your application whether you meant it to or not. With a version pinned, a change reaches it only when you pick the new version. See [Definition Version Control](/docs/next/end-user/definition-version-control) for how KubeVela names and keeps revisions.
 
-<!-- screenshot: velaux-definitions-version-select.png: the Add Component dialog with the Version select open, showing the Latest, Versions and Revisions sections with dates -->
+![The New Component dialog with docs-cache picked and the Version select open: latest (1.2.0 / v3) under Latest, 1.2.0 (v3) under Versions, v2 and v1 under Revisions, each revision with its date](../../resources/velaux-definitions-version-select.png)
 
 ## Forms built from the definition
 
@@ -78,7 +78,7 @@ A few things in the form follow what KubeVela enforces, so you find out in the f
 - **Immutable parameters are locked once deployed.** A parameter marked `// +immutable` (KubeVela 1.11 and later) can be set freely until the application is first deployed. After that, when you edit it, the field is disabled and a lock beside its label says **Cannot be changed once deployed** on hover. KubeVela's webhook would refuse the change anyway; see the [`+immutable` marker](/docs/next/platform-engineers/cue/parameter-markers#the-immutable-marker). A value that was never set stays editable, since setting it for the first time is allowed.
 - **An empty choice has a label.** A parameter can offer an empty string as a real choice, as the `storage` trait's `emptyDir` medium does with `*"" | "Memory"`. The select shows that choice as **Default** when it's the parameter's default, and **(empty)** otherwise, never as a blank line.
 
-<!-- screenshot: velaux-definitions-immutable-field.png: editing a deployed component, an immutable field disabled with the lock icon and its tooltip showing -->
+![Editing a deployed webapp component: the Tenant field is disabled, with a lock beside its label and the tooltip Cannot be changed once deployed](../../resources/velaux-definitions-immutable-field.png)
 
 ## Related
 

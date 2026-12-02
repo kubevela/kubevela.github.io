@@ -7,7 +7,7 @@ Most teams put VelaUX in front of people as part of their own platform, under th
 
 All of it lives in one ConfigMap, `velaux-configuration` in `vela-system`. Without it, VelaUX looks as it ships. You can write the ConfigMap with `kubectl` or GitOps, or edit it from the **Customisation** card in the console; both end up in the same place.
 
-<!-- screenshot: velaux-branding-before-after.png: the same Applications page with the default look and with a custom logo, pale sidebar colour, accent and "Services" terminology -->
+![The same Applications page twice: on the left as VelaUX ships, and on the right with a custom logo, a pale sidebar colour, a blue accent and Application renamed to Service, so the page and its sidebar entry read Services](../resources/velaux-branding-before-after.png)
 
 ## What you can set
 
@@ -24,7 +24,7 @@ All of it lives in one ConfigMap, `velaux-configuration` in `vela-system`. Witho
 Every key is optional; leave one out and that part keeps its default. A few things follow from what you set:
 
 - **Text on the sidebar follows its colour.** On a pale `sidebarColor` the text turns dark, and the default logo swaps to its dark version; on a dark one the text stays light.
-- **A custom logo or icon adds "Powered by KubeVela"** at the foot of the sidebar.
+- **A custom logo or icon adds a small "Powered by KubeVela" link** in the bottom right corner of every page.
 - **The sign-in page is branded too**: it uses the logo and the sidebar colours. The branding is read without signing in for that reason, so don't put anything in the ConfigMap you wouldn't show on a login screen.
 
 ## Set it with kubectl
@@ -59,7 +59,7 @@ VelaUX checks each value as it reads it. A value it won't accept (a logo URL wit
 
 Platform admins can edit the branding from the console. Hover over your name at the foot of the sidebar, choose **Settings** under **Admin**, and scroll to the **Customisation** card. The card's subtitle names the ConfigMap it writes.
 
-<!-- screenshot: velaux-branding-customisation-card.png: the Customisation card on the Settings page with a logo, colours, the Show coming soon switch and the terminology table filled in -->
+![The Customisation card on the Settings page, naming the velaux-configuration ConfigMap: the page title, logo and icon URLs with previews, the sidebar and accent colours, the Show coming soon switch on, the terminology table with Application, Pipeline and Target renamed, and Reset to defaults and Save](../resources/velaux-branding-customisation-card.png)
 
 - The page shows your changes as you make them: the sidebar colours, logo, icon, title and coming soon items change while you type, so you see what a save would do. Leave the page without saving and it goes back to what's stored. Terminology is the exception, as it shows once each page draws again.
 - **Save** writes the card's values to the ConfigMap. It replaces only the keys in the table above, so anything else you keep in the ConfigMap stays.

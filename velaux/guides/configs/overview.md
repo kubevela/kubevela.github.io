@@ -42,7 +42,7 @@ Choose **New Config**, pick a **Template**, and fill in:
 
 Choose **Create**. A config from a `ConfigTemplate` is written as a `Config` resource; one from a legacy template, as a Secret.
 
-<!-- screenshot: velaux-configs-new.png: the New Config dialog with a template picked and its properties form -->
+![The New Config dialog with the Helm Repository template picked, the name docs-charts, an alias and description, and the template's URL, Username, Password and CaFile properties](../../resources/velaux-configs-new.png)
 
 To change a config, click its name. **Update** saves new properties, alias and description; the template stays as it was written. **Delete** on its row removes it.
 
@@ -50,7 +50,7 @@ To change a config, click its name. **Update** saves new properties, alias and d
 
 Search by name, alias, template or description, or pick one **Template** to see only its configs. The template filter is kept in the page's address (`?template=helm-repository`), so you can link a colleague straight to it.
 
-<!-- screenshot: velaux-configs-global.png: Global Configs with a mix of Config resources showing a Status and legacy configs tagged Legacy -->
+![Global Configs listing cluster-info, a Config resource with the Status Available, and docs-charts and docs-prometheus, whose templates are tagged Legacy and which have no status](../../resources/velaux-configs-global.png)
 
 ## Configs in a project
 
@@ -65,7 +65,7 @@ The list has a **Where** column:
 
 **New Config** here creates the config in the project's namespace. The templates it offers are the project's own, from its namespace, and the global ones meant for projects; the **Template** filter groups them as **Project** and **Global**.
 
-<!-- screenshot: velaux-configs-project.png: a project's Configs page with the Where column showing Project and Global configs, and the Template filter open with its two groups -->
+![The Shop project's Configs page: docs-staging marked Project and cluster-info and docs-charts marked Global, with the Template filter open on its Project and Global groups](../../resources/velaux-configs-project.png)
 
 ## Sensitive configs
 

@@ -30,7 +30,7 @@ The refresh button (**Run again**) runs it again, and **Export CSV** downloads t
 
 A report with parameters shows a form above the result, such as how many deploys **Recent changes** should list. Change the values and choose **Run**.
 
-<!-- screenshot: velaux-reports-running-images.png: the Reports page with Running images picked, showing its tiles, pie chart and table -->
+![The Reports page for the Shop project with Running images picked: tiles for Images, Using latest and Several tags in use, a Containers by tag pie chart, and the table of repositories, tags, applications and containers](../../resources/velaux-reports-running-images.png)
 
 A report whose CUE isn't valid stays in the list, marked **Not a valid report**; pick it to see why.
 
