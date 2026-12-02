@@ -59,9 +59,9 @@ crate-as-component is disabled; enable the EnableCrateComponent feature gate to 
 
 A crate registry is a name the cluster gives to a place that holds crates. For example, the name `catalog` can point to `oci://ghcr.io/myorg/crates`; the crate `aws-s3` is then stored at `ghcr.io/myorg/crates/aws-s3`, and each version is a tag.
 
-The name belongs to the cluster, not to the crate. Each cluster can point `catalog` somewhere different, and since a `type: crate` component, an addon's `_imports.cue` and the `vela crate` commands only ever use the name, the same Application works on every cluster. vela-core fetches crates and definition modules only from registries an administrator has configured.
+The name belongs to the cluster, not to the crate. Each cluster can point `catalog` somewhere different, and since a `type: crate` component, an addon's `_imports.cue` and the `vela crate` commands only ever use the name, the same Application works on every cluster. vela-core fetches crates and definition modules only from the registries in that list, which includes every addon registry, the built-in `KubeVela` one too (see [One list with the addon registries](#one-list-with-the-addon-registries)).
 
-KubeVela stores the registries in the ConfigMap `vela-crate-registry` in `vela-system`, and each registry's credential in its own Secret, `crate-registry-<name>`. A new installation has no crate registries.
+KubeVela stores the registries in the ConfigMap `vela-crate-registry` in `vela-system`, and each registry's credential in its own Secret, `crate-registry-<name>`. A new installation has no crate registries of its own, but it does have the addon registry `KubeVela`, so a crate or import that names `registry: KubeVela` is fetched from `https://kubevela.github.io/catalog/official` with nothing configured. Delete that addon registry if crates must come only from registries you added.
 
 ```shell
 vela crate registry add NAME [URL | --git URL] [flags]
