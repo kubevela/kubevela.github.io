@@ -272,7 +272,7 @@ A `myingress` trait for it reads the container port from the Deployment and a va
 ```cue
 "myingress": {
 	type: "trait"
-	attributes: appliesToWorkloads: ["myworker"]
+	attributes: appliesToWorkloads: ["deployments.apps"]
 }
 
 template: {
