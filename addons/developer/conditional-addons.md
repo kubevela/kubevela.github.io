@@ -246,7 +246,7 @@ An entry sets at least one of `vela`, `kubernetes` (version ranges) and `feature
 addon crossplane requires kubernetes >=1.31.0 for when the addon installs Crossplane 2: ...
 ```
 
-`--skip-version-validating` skips these checks, as it skips the floors.
+`--skip-version-validating` (`-s`) skips these checks, as it skips the floors. `-y` only answers yes to the prompts: it skips `metadata.yaml`'s floors, as it always has, but not these, so a script's `vela addon enable -y` is refused where the same command typed by hand is.
 
 ## Definitions
 
@@ -368,7 +368,11 @@ vela addon upgrade crossplane version=2.0.2 --acknowledge crossplane-2
 
 ### `vela addon plan`
 
-`vela addon plan` shows what an enable installs and requires for the arguments given, without enabling anything. It takes a local directory or an addon from the registries (`--version` picks the version).
+`vela addon plan` shows what an enable installs and requires for the arguments given, without enabling anything. It takes a local directory or an addon from the registries (`--version` picks the version). An addon that is already installed is planned with the parameters it was enabled with, the ones given overriding them, as `vela addon enable` and `vela addon upgrade` merge them. If it cannot read the cluster, it says so and plans with the arguments given:
+
+```
+Could not read the installed parameters of addon crossplane, planning with those given: ...
+```
 
 ```shell
 $ vela addon plan ./crossplane --offline version=2.0.1 installWith=flux
@@ -388,7 +392,7 @@ Plan for crossplane 1.0.0
 | Definitions | `all apply`, or those that apply and those left out. Only definitions `metadata.cue` names are listed. |
 | Deprecated | Crate lines and members kept while Applications use them. |
 
-A crate the addon imports and passes parameters is fetched from the cluster's crate registries to check them; `--offline` skips the fetch, and the parameters are then checked at enable. Without `--offline`, planning an addon that passes an imported crate parameters needs a cluster.
+A crate the addon imports and passes parameters is fetched from the cluster's crate registries to check them; `--offline` skips the fetch, and the parameters are then checked at enable. `--offline` also leaves the installed parameters alone, so it plans with the arguments given only. Without `--offline`, planning an addon that passes an imported crate parameters needs a cluster.
 
 ### `vela addon enable --dry-run`
 
@@ -441,17 +445,19 @@ Here is Crossplane's addon going from 1.20 to 2.0, with an Application still on 
 | --- | --- |
 | A definition starts applying | Installed. |
 | A definition stops applying, unused | Deleted. |
-| A definition stops applying, used by an Application | Kept, labelled `definition.oam.dev/deprecated` with `definition.oam.dev/deprecated-by: addon:<addon>@<version>`. Admission refuses new uses of it. It stays until deleted by hand. |
+| A definition stops applying, used by an Application | Kept, labelled `definition.oam.dev/deprecated` with `definition.oam.dev/deprecated-by: addon:<addon>@<version>`. Admission refuses new uses of it. The next upgrade removes it once nothing uses it. |
 | A crate line or member stops applying, unused | Removed, with the line's auxiliary objects. |
 | A crate line or member stops applying, used | Kept, deprecated the same way; the next upgrade removes it once nothing uses it. |
 | A deprecated definition, line or member applies again | Restored: the marks are cleared. |
 | A dependency stops applying | Left installed, with a note. |
 | A requirement stops applying | Nothing to do. |
 
-"Used" means an Application's spec names the definition, resolved as admission resolves it. Only definitions the addon's Application installed are ever pruned.
+"Used" means an Application's spec names the definition, resolved as admission resolves it: by its name, pinned to one of its revisions, or redirected to it from a name it replaced. A definition another one in the addon now replaces follows the same rules, so a rename chain across upgrades keeps every Application parsing; see [Replaced by an addon upgrade](/docs/next/platform-engineers/cue/definition-lifecycle#replaced-by-an-addon-upgrade). Only definitions the addon's Application installed are ever pruned. The same holds for `vela addon enable` on an installed addon, and for an addon an Application's `addon` component installs.
+
+`vela addon upgrade` and `vela addon enable` print what is kept:
 
 ```
-Deprecated definitions (kept while in use; delete by hand once unused):
+Deprecated definitions (kept while in use; the next upgrade removes them once unused):
   ComponentDefinition xbucket-v1: left out by crossplane@2.0.0, used by team-a/shop, team-b/tea
 Deprecated crate definitions (kept while in use; the next upgrade removes them once unused):
   ComponentDefinition aws-s3/v1/bucket: left out by storage@2.0.0, used by team-a/shop
@@ -500,6 +506,16 @@ component type crossplane/v2alpha1/xrd comes with addon crossplane, which is sti
 ```
 
 So no Application reaches for a definition whose operator and CRDs are not running yet. A workflow step definition the addon adds is applied ahead of the addon's Application, so the addon's own workflow can use it.
+
+When they finish, `vela addon enable` and `vela addon upgrade` list what is still held. For an addon `kit` adding a trait and a step:
+
+```
+Definitions held until addon kit's workflow succeeds (other Applications cannot use them yet; "vela def list" shows them PENDING, with the reason in addons.oam.dev/pending-reason):
+  TraitDefinition kit-route
+  WorkflowStepDefinition kit-step
+```
+
+Only definitions the enable adds are held. One the addon already had stays usable through an upgrade.
 
 Once the workflow succeeds the label is cleared. A ComponentDefinition whose workload kind the cluster still does not serve stays pending, with the reason in `addons.oam.dev/pending-reason`. `vela def list` shows a `PENDING` column whenever a definition is pending: `waiting on addon <name>`, or the reason.
 
