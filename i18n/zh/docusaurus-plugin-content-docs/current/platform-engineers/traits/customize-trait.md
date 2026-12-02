@@ -353,7 +353,7 @@ template: {
 "myingress": {
 	type: "trait"
   attributes: {
-		appliesToWorkloads: ["myworker"]
+		appliesToWorkloads: ["deployments.apps"]
   }
 }
 
