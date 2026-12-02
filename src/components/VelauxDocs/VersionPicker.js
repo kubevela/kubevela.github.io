@@ -33,6 +33,11 @@ const FEATURES = [
     since: '1.12',
     before: 'New Workflow has Global off, and the API refuses a reference that would resolve to one.',
   },
+  {
+    name: 'Redirected types',
+    since: '1.12',
+    before: 'Nothing shows: older KubeVela never redirects a type.',
+  },
 ];
 
 const minor = (v) => Number(v.split('.')[1]);

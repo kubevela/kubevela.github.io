@@ -89,6 +89,22 @@ The scopes are:
 
 A global policy has no properties to edit here: it's managed outside the application, and expanding it says where it came from. KubeVela reports which application-scoped policies were applied, and their state, from 1.11.
 
+## Redirected types
+
+Your platform team can ship a definition that replaces an older one, such as `webservice-v2` declaring that it replaces `webservice`. Once `webservice` is gone, KubeVela renders an application that still says `webservice` with `webservice-v2`, and the application keeps running. VelaUX shows where that's happening, so you can finish the move when it suits you:
+
+| Where | What you see |
+| --- | --- |
+| **The row** | A **redirected to webservice-v2** tag beside the type, linking to the new definition. When environments differ, it says which ones. |
+| **The edit modal** | The new definition's form, with a note saying the type is redirected. Your properties stay as you wrote them. |
+| **Use webservice-v2** | Names the new definition in the application in place of the old one, keeping its properties. It goes out with your next deploy. |
+
+This covers components, traits, policies, workflow steps and sources. A redirect is working as intended, so it doesn't change the application's health. The one exception is a redirect your application isn't permitted to follow, when KubeVela's definition permissions are on: the tag then reads **not permitted** in red, there's no **Use**, and the deploy is refused with KubeVela's reason.
+
+![The Components tab of an application whose component type docs-web is tagged redirected to docs-web-v2 and whose trait docs-labels is tagged redirected to docs-labels-v2, each with a Use link](../../resources/velaux-applications-redirected.png)
+
+![The edit modal of the web component, typed docs-web, showing docs-web-v2's form with the note that no definition is named docs-web, so KubeVela renders it with docs-web-v2](../../resources/velaux-applications-redirected-form.png)
+
 ## An environment's live views
 
 Open an environment from the **Environments** tab, or from the Overview. The environment bar along the top holds everything about that environment in one place:
@@ -157,5 +173,6 @@ Readers that aren't components on the graph, such as a workflow step or a policy
 | Status details, pending traits, applied policies and their state | 1.11 |
 | Resync interval and workflow restart | 1.11. See [Reconciliation](reconciliation.md). |
 | Sources, dependencies from `inputs` and expressions, and source and expression flows on the graph | 1.12 |
+| Redirected types | 1.12 |
 
 On an older KubeVela the field isn't in the Application's status, so the part that shows it is simply empty. See [Versions](../../reference/versions.md).

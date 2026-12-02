@@ -36,6 +36,10 @@ Click a definition's name to open it. The header names its type, says whether it
 
 ![The webservice definition opened on its Documentation tab, with Component, Global and Enabled badges in the header and its description, resources and examples below](../../resources/velaux-definitions-documentation.png)
 
+A definition that replaces older ones says so in its header, as **Replaces:** and the names it took over. An application still using one of those names is redirected to it; see [Redirected types](../applications/overview.md#redirected-types).
+
+![The docs-web-v2 definition, whose header reads Replaces: docs-web beside its Component, Global and Enabled badges](../../resources/velaux-definitions-replaces.png)
+
 ## Enable or disable a definition
 
 **Disable** in a row's actions takes the definition out of every type picker in VelaUX, so your users aren't offered it when they add a component, trait, policy, workflow step or source. **Enable** brings it back. VelaUX records it as the `custom.definition.oam.dev/ui-hidden` label on the definition, which KubeVela itself ignores: an Application that already uses the definition carries on as before, and one written outside VelaUX can still use it. This is about what VelaUX offers, not what KubeVela allows.
