@@ -898,6 +898,8 @@ spec:
 - **Precedence.** `chart.auth.secretRef` on the component always wins over a registry.
 - **Storage.** Registries are kept in the `vela-helm-registry` ConfigMap in `vela-system`, and their credentials in a Secret there. The Secret can be any type `chart.auth` accepts. `--username` with `--password` or `--password-stdin` creates an Opaque Secret named `helm-registry-<name>`, and `--plain-http` and `--insecure-skip-tls-verify` are written into it.
 - **Rotation.** The chart cache is keyed by the credentials, so a change to the registry Secret takes effect on the next pull.
+- **Changes.** vela-core watches the `vela-helm-registry` ConfigMap, so a registry you add, change or delete applies to the next pull.
+- **Unreadable entries.** If an entry in the ConfigMap cannot be read, vela-core skips it, logs a warning, and still uses the other registries. `vela helm registry list` shows the other registries and names the entry. `vela helm registry add` with its name replaces it, and `delete` removes it. Until then, deleting another registry keeps that registry's Secret, in case the unreadable entry uses it.
 - **Deleting.** `vela helm registry delete` removes the registry, and its Secret only when the command created it.
 
 #### Multicluster
@@ -1024,9 +1026,11 @@ Besides `context.resource`, the template can read `context.appName`, `context.ap
 
 - **Order.** KubeVela sets the release namespace on resources that have none, then runs the `kustomize` patches, then the `cue` template (which sees the result of the patches), then adds its own `app.oam.dev/*` and `owner.oam.dev/*` labels. Neither can remove or change those labels.
 - **Upgrades.** A change to only `postRender` upgrades the release. A short hash of it is kept in the release label `app.oam.dev/postRenderHash`. Removing `postRender` upgrades it again and reverts the patches.
+- **Pinned releases.** If a release held by `app.oam.dev/publishVersion` is changed with the `helm` CLI, KubeVela puts the post-render back by upgrading it with the chart fetched again at the same version, because Helm does not keep a chart's subcharts in the release. The pin holds the version, not the content: a chart published again under the same version is deployed with what it contains now.
 - **Errors.** A patch that does not apply, or a template that does not compile, is rejected when you apply the Application, with the error in the message.
 - **Namespaces.** A strategic-merge patch must use the namespace the chart renders, or Kustomize reports `no matches for Id`. A `target` without `namespace` matches any namespace.
-- **No file references.** Patches are inline only. The `path` field of Kustomize is not supported.
+- **No file references.** Patches are inline only. An entry in `patches` or `patchesJson6902` may set only `patch`, `target` and `options`, and `patch` must not be empty. An entry with `path`, or any other field, is rejected when you apply the Application, so Kustomize never reads a file or a URL.
+- **Time limit.** A `cue` template must finish within 5 seconds for the whole release. A template that takes longer is rejected with `the template did not finish within 5s`. At most 4 templates are evaluated at the same time.
 
 More examples are in [docs/examples/helmchart-postrender](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender), and for CUE in its [cue](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender/cue) folder.
 
