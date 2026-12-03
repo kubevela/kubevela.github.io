@@ -860,6 +860,48 @@ spec:
 
 The Secret is in the Application's namespace, `default`, so `secretRef.namespace` can be left out. The release goes to `my-app`, but the Secret stays with the Application. The same `auth` block works for HTTPS repos (`source` + `repoURL`) and direct `.tgz` URLs. When you rotate the Secret, the cache key updates and the next reconcile pulls a fresh copy of the chart.
 
+#### Helm registries
+
+Instead of a `secretRef` in every Application, a platform operator can add a private registry once with [`vela helm registry add`](../../cli/vela_helm_registry_add.md). A `helmchart` component that pulls from the registry and sets no `chart.auth` uses the registry's credentials.
+
+```shell
+# An OCI registry that Applications in team-a and team-b may use
+printf '%s' "$TOKEN" | vela helm registry add jfrog oci://acme.jfrog.io/helm \
+  --username ci --password-stdin --namespaces team-a,team-b
+
+# A Helm repository for every namespace, with a Secret you created in vela-system
+vela helm registry add charts https://charts.example.com --secret charts-creds --all-namespaces
+
+vela helm registry list
+```
+
+The Application needs no `auth` block:
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: my-app
+  namespace: team-a
+spec:
+  components:
+    - name: my-app
+      type: helmchart
+      properties:
+        chart:
+          source: oci://acme.jfrog.io/helm/my-app
+          version: "1.0.0"
+```
+
+- **Matching.** The chart URL is the `oci://` source, the direct `.tgz` URL, or the `repoURL` of a repository source. A registry matches when it has the same scheme and host (the default port counts as the same) and its path is a whole-segment prefix of the chart URL. `oci://acme.jfrog.io/helm` matches `oci://acme.jfrog.io/helm/my-app`, not `oci://acme.jfrog.io/helm-private/my-app`. The longest match wins. Credentials are never sent to another host or scheme.
+- **Scope.** Each registry lists the Application namespaces that may use it (`--namespaces`), or all of them (`--all-namespaces`). There is no default. An Application outside the scope pulls without credentials.
+- **Precedence.** `chart.auth.secretRef` on the component always wins over a registry.
+- **Storage.** Registries are kept in the `vela-helm-registry` ConfigMap in `vela-system`, and their credentials in a Secret there. The Secret can be any type `chart.auth` accepts. `--username` with `--password` or `--password-stdin` creates an Opaque Secret named `helm-registry-<name>`, and `--plain-http` and `--insecure-skip-tls-verify` are written into it.
+- **Rotation.** The chart cache is keyed by the credentials, so a change to the registry Secret takes effect on the next pull.
+- **Changes.** vela-core watches the `vela-helm-registry` ConfigMap, so a registry you add, change or delete applies to the next pull.
+- **Unreadable entries.** If an entry in the ConfigMap cannot be read, vela-core skips it, logs a warning, and still uses the other registries. `vela helm registry list` shows the other registries and names the entry. `vela helm registry add` with its name replaces it, and `delete` removes it. Until then, deleting another registry keeps that registry's Secret, in case the unreadable entry uses it.
+- **Deleting.** `vela helm registry delete` removes the registry, and its Secret only when the command created it.
+
 #### Multicluster
 
 When the Application has a [topology policy](../policies/references.md#topology), KubeVela installs the Helm release on each selected target cluster. The hub cluster is skipped unless it is one of the targets (for example `clusters: ["local"]`). It reaches the managed cluster through cluster-gateway, as it does for the Application's other resources.
@@ -901,6 +943,97 @@ spec:
 In KubeVela v1.11 and earlier, a `helmchart` component with a topology policy installed its release on the hub cluster, and only the chart's resources reached the managed cluster. On the first successful workflow run after the upgrade, KubeVela installs the release on the managed cluster and uninstalls the copy on the hub. An Application you don't edit keeps its hub copy until its next run. To move it now, run `vela workflow restart <app> -n <namespace>`. The uninstall runs as the same identity as the install (see Permissions above), so that identity needs rights to delete the chart's resources on the hub.
 :::
 
+#### Customizing rendered resources (post-render)
+
+Use `options.postRender` to change what a chart renders when the chart has no value for it. For example, add a sidecar, a toleration, a label, or pin an image digest. KubeVela runs Kustomize inside the controller, so you don't need the `kustomize` CLI. The patches are part of the Helm release, so `helm get manifest` shows them.
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: podinfo-patched
+spec:
+  components:
+    - name: podinfo
+      type: helmchart
+      properties:
+        chart:
+          source: podinfo
+          repoURL: https://stefanprodan.github.io/podinfo
+          version: "6.11.1"
+        release:
+          name: podinfo
+          namespace: demo
+        options:
+          postRender:
+            kustomize:
+              patches:
+                # JSON 6902 patch, matched by target.
+                - target:
+                    kind: Deployment
+                    name: podinfo
+                  patch: |
+                    - op: add
+                      path: /spec/template/spec/tolerations
+                      value:
+                        - key: dedicated
+                          operator: Equal
+                          value: infra
+                          effect: NoSchedule
+                # Strategic-merge patch. It names its resource, so no target.
+                - patch: |
+                    apiVersion: apps/v1
+                    kind: Deployment
+                    metadata:
+                      name: podinfo
+                      namespace: demo
+                    spec:
+                      template:
+                        spec:
+                          containers:
+                            - name: echo-sidecar
+                              image: ghcr.io/stefanprodan/podinfo:6.11.1
+                              command: ["./podinfo", "--port=8080", "--port-metrics=0", "--grpc-port=0"]
+              # Rewrites every container that uses this image, the sidecar included.
+              images:
+                - name: ghcr.io/stefanprodan/podinfo
+                  newTag: "6.11.0"
+              replicas:
+                - name: podinfo
+                  count: 2
+```
+
+You can also write the change as a CUE template with `postRender.cue`. The template is evaluated once for each rendered resource, with the resource in `context.resource`. Its `patch` field is merged into the resource with the same rules as a trait patch, so `// +patchKey=name` merges a list by key. A resource the template produces no `patch` for is left as is.
+
+```yaml
+        options:
+          postRender:
+            cue:
+              template: |
+                if context.resource.kind == "Deployment" {
+                  patch: spec: template: spec: {
+                    // +patchKey=name
+                    containers: [{
+                      name: "podinfo"
+                      // +patchKey=name
+                      env: [{name: "DEPLOY_ENV", value: "prod"}]
+                    }]
+                  }
+                }
+```
+
+Besides `context.resource`, the template can read `context.appName`, `context.appNamespace`, `context.name` and `context.namespace`. You can set `kustomize` and `cue` together.
+
+- **Order.** KubeVela sets the release namespace on resources that have none, then runs the `kustomize` patches, then the `cue` template (which sees the result of the patches), then adds its own `app.oam.dev/*` and `owner.oam.dev/*` labels. Neither can remove or change those labels.
+- **Upgrades.** A change to only `postRender` upgrades the release. A short hash of it is kept in the release label `app.oam.dev/postRenderHash`. Removing `postRender` upgrades it again and reverts the patches.
+- **Pinned releases.** If a release held by `app.oam.dev/publishVersion` is changed with the `helm` CLI, KubeVela puts the post-render back by upgrading it with the chart fetched again at the same version, because Helm does not keep a chart's subcharts in the release. The pin holds the version, not the content: a chart published again under the same version is deployed with what it contains now.
+- **Errors.** A patch that does not apply, or a template that does not compile, is rejected when you apply the Application, with the error in the message.
+- **Namespaces.** A strategic-merge patch must use the namespace the chart renders, or Kustomize reports `no matches for Id`. A `target` without `namespace` matches any namespace.
+- **No file references.** Patches are inline only. An entry in `patches` or `patchesJson6902` may set only `patch`, `target` and `options`, and `patch` must not be empty. An entry with `path`, or any other field, is rejected when you apply the Application, so Kustomize never reads a file or a URL.
+- **Time limit.** A `cue` template has 5 seconds to compile and 5 seconds for each resource. A template that takes longer is rejected with `the template did not finish within 5s`. At most 4 evaluations run at the same time.
+
+More examples are in [docs/examples/helmchart-postrender](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender), and for CUE in its [cue](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender/cue) folder.
+
 ### Specification (helmchart)
 
 
@@ -929,6 +1062,8 @@ In KubeVela v1.11 and earlier, a `helmchart` component with a topology policy in
  Name | Description | Type | Required | Default 
  ---- | ----------- | ---- | -------- | ------- 
  secretRef | Reference to the Secret holding credentials | [secretRef](#secretref-helmchart) | true |  
+
+Leave `auth` out to use a matching [Helm registry](#helm-registries).
 
 
 #### secretRef (helmchart)
@@ -1023,6 +1158,7 @@ Only use resource kinds that expose `.status.conditions` (Deployment, StatefulSe
  recreatePods | Recreate pods (upgrade-only; ignored on first install). | bool | false | false 
  cleanupOnFail | Cleanup on failure (upgrade-only; ignored on first install). | bool | false | false 
  cache | Chart cache tuning | [cache](#cache-helmchart) | false |  
+ postRender | Kustomize patches or a CUE template applied to the rendered resources on every install and upgrade. See [Customizing rendered resources](#customizing-rendered-resources-post-render). | [postRender](#postrender-helmchart) | false |  
 
 > **Note on `wait` and `atomic` with single-replica deployments.** The Helm SDK's readiness probe for a Deployment checks `status.readyReplicas >= spec.replicas - maxUnavailable`. When a chart pins `strategy.rollingUpdate.maxUnavailable: 1` (common for staging/dev defaults) and `replicas: 1`, the right-hand side resolves to `0` and the probe is trivially satisfied even when the pod is broken. Consequence: `wait: true` returns immediately, and `atomic: true` never triggers a rollback on broken pods. The arithmetic only kicks in once `replicas > maxUnavailable`. For single-replica workloads where you actually want the wait/atomic safety net, either raise `replicas` to at least 2, lower `maxUnavailable` to `0`, or use a KubeVela `healthStatus` policy (see [healthStatus (helmchart)](#healthstatus-helmchart)) to gate the workflow step on a specific resource condition.
 
@@ -1037,6 +1173,66 @@ The chart cache is in-memory and scoped to the vela-core controller pod. It rese
  ttl | TTL for all versions, overriding the automatic immutable/mutable detection. Set to `"0"` to disable caching entirely. | string | false |  
  immutableTTL | TTL for pinned (immutable) versions such as `1.2.3` or `v2.0.0`. Falls back to the cluster-wide `immutableTTL` (`24h` by default). | string | false |  
  mutableTTL | TTL for floating versions such as `latest`, `dev`, or `-SNAPSHOT`. Falls back to the cluster-wide `mutableTTL` (`5m` by default). | string | false |  
+
+
+#### postRender (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ cue | CUE template evaluated once per rendered resource, with that resource bound to context.resource. Its `patch` field is merged back into the resource with trait patch semantics. Producing no `patch` leaves the resource untouched. | [cue](#cue-helmchart) | false |  
+ kustomize | Kustomize patches applied to rendered manifests. All sub-fields are optional. | [kustomize](#kustomize-helmchart) | false |  
+
+
+##### cue (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ template | The CUE template | string | true |  
+
+
+##### kustomize (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ patches | JSON 6902 or strategic-merge patches (preferred). Each entry needs an inline patch string. target is optional, since a strategic-merge patch names its resource itself. | [[]patches](#patches-helmchart) | false |  
+ patchesStrategicMerge | Strategic-merge patches, each shaped like the resource to patch (deprecated in kustomize; prefer patches). | []map[string]interface{} | false |  
+ patchesJson6902 | RFC 6902 JSON Patch operations (deprecated; prefer `patches`). | [[]patchesJson6902](#patchesjson6902-helmchart) | false |  
+ images | Image tag and/or digest replacements. | [[]images](#images-helmchart) | false |  
+ replicas | Override replica counts by workload name. | [[]replicas](#replicas-helmchart) | false |  
+
+
+###### patches (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ patch | Inline JSON 6902 operations or a strategic-merge patch | string | true |  
+ target | Resources to patch. Leave it out for a strategic-merge patch. Fields: `kind`, `name`, `namespace`, `group`, `version`, `annotationSelector`, `labelSelector`. | map[string]string | false |  
+
+
+###### patchesJson6902 (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ target | Resource to patch. Fields: `kind`, `name`, `namespace`, `group`, `version`. | map[string]string | true |  
+ patch | Inline JSON 6902 operations | string | true |  
+
+
+###### images (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ name | Image name to match, without tag | string | true |  
+ newName | Replacement image name | string | false |  
+ newTag | Replacement tag | string | false |  
+ digest | Replacement digest, used in place of the tag | string | false |  
+
+
+###### replicas (helmchart)
+
+ Name | Description | Type | Required | Default 
+ ---- | ----------- | ---- | -------- | ------- 
+ name | Workload name | string | true |  
+ count | Replica count, 0 or more | int | true |  
 
 
 #### Cluster-wide cache

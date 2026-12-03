@@ -45,6 +45,7 @@ title: CLI Commands
 * [vela trait](vela_trait.md)	 - List/get traits.
 * [vela def](vela_def.md)	 - Manage definitions.
 * [vela crate](vela_crate.md)	 - Manage KubeVela crates.
+* [vela helm](vela_helm.md)	 - Manage Helm settings for the helmchart component.
 
 ## System Tools
 
