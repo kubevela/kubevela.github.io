@@ -74,7 +74,7 @@ const sidebars = {
           type: 'category',
           label: 'Helm Chart CD',
           collapsed: true,
-          items: ['tutorials/helm', 'tutorials/helm-rollout'],
+          items: ['end-user/components/helm-charts', 'tutorials/helm', 'tutorials/helm-rollout'],
         },
         {
           type: 'category',
