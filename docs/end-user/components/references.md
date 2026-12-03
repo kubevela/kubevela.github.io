@@ -1030,7 +1030,7 @@ Besides `context.resource`, the template can read `context.appName`, `context.ap
 - **Errors.** A patch that does not apply, or a template that does not compile, is rejected when you apply the Application, with the error in the message.
 - **Namespaces.** A strategic-merge patch must use the namespace the chart renders, or Kustomize reports `no matches for Id`. A `target` without `namespace` matches any namespace.
 - **No file references.** Patches are inline only. An entry in `patches` or `patchesJson6902` may set only `patch`, `target` and `options`, and `patch` must not be empty. An entry with `path`, or any other field, is rejected when you apply the Application, so Kustomize never reads a file or a URL.
-- **Time limit.** A `cue` template must finish within 5 seconds for the whole release. A template that takes longer is rejected with `the template did not finish within 5s`. At most 4 templates are evaluated at the same time.
+- **Time limit.** A `cue` template has 5 seconds to compile and 5 seconds for each resource. A template that takes longer is rejected with `the template did not finish within 5s`. At most 4 evaluations run at the same time.
 
 More examples are in [docs/examples/helmchart-postrender](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender), and for CUE in its [cue](https://github.com/kubevela/kubevela/tree/master/docs/examples/helmchart-postrender/cue) folder.
 
