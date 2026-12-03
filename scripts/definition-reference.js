@@ -34,6 +34,22 @@ const MOVED = {
     'guides/authoring/cue-actions': 'reference/providers',
   },
 };
+// GUIDES maps the sections of a replaced page that were guidance rather than reference, by its path and the section's
+// old anchor, to the hand-written page they moved to and their anchor there.
+const GUIDES = {
+  'end-user/components/references': {
+    page: 'end-user/components/helm-charts',
+    anchors: {
+      'authenticating-with-private-chart-registries': 'authenticating-with-private-chart-registries',
+      'helm-registries': 'helm-registries',
+      multicluster: 'multicluster',
+      'customizing-rendered-resources-post-render': 'customizing-rendered-resources-post-render',
+      'cluster-wide-cache': 'cluster-wide-cache',
+      'cache-metrics': 'cache-metrics',
+      'known-limitations-helmchart': 'known-limitations',
+    },
+  },
+};
 const MOVED_LINK = new RegExp(
   `\\]\\((?:https://kubevela\\.io)?(/(docs|workflow)(?:/(?:next|v?[\\d.]+))?)/(${Object.values(MOVED)
     .flatMap(Object.keys)
@@ -71,8 +87,13 @@ function rewriteMovedLinks(dir, root = ROOT) {
       const to = MOVED[section][page];
       const docs = docsDir(base, root);
       if (!to || !docs || !fs.existsSync(path.join(docs, to))) return m;
-      // An anchor naming a definition goes to its page, when the version has one.
+      // An anchor naming a section that moved to a guide goes there, when the version has the guide.
       const name = (anchor || '').slice(1);
+      const guide = GUIDES[page];
+      if (guide && guide.anchors[name] && fs.existsSync(path.join(docs, `${guide.page}.md`))) {
+        return `](${base}/${guide.page}/#${guide.anchors[name]})`;
+      }
+      // An anchor naming a definition goes to its page, when the version has one.
       if (name && fs.existsSync(path.join(docs, to, `${name}.md`))) {
         return `](${base}/${to}/${name}/)`;
       }

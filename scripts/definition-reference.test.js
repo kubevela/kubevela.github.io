@@ -7,6 +7,9 @@ const { rewriteMovedLinks } = require('./definition-reference');
 
 const cases = [
   ['next, an anchor naming a definition', '[a](/docs/next/end-user/components/references#addon)', '[a](/docs/next/reference/definitions/component/addon/)'],
+  ['next, a helm guide section', '[a](/docs/next/end-user/components/references#helm-registries)', '[a](/docs/next/end-user/components/helm-charts/#helm-registries)'],
+  ['next, the helm guide limitations', '[a](/docs/next/end-user/components/references#known-limitations-helmchart)', '[a](/docs/next/end-user/components/helm-charts/#known-limitations)'],
+  ['a version without the helm guide', '[a](/docs/v1.11/end-user/components/references#multicluster)', '[a](/docs/v1.11/reference/definitions/component/#multicluster)'],
   ['next, an anchor naming none', '[a](/docs/next/end-user/components/references#nope)', '[a](/docs/next/reference/definitions/component/#nope)'],
   ['latest, absolute', '[a](https://kubevela.io/docs/end-user/policies/references#topology)', '[a](/docs/reference/definitions/policy/#topology)'],
   ['a version, trailing slash', '[a](/docs/v1.10/platform-engineers/workflow/cue-actions/)', '[a](/docs/v1.10/reference/providers/)'],
@@ -25,6 +28,8 @@ fs.writeFileSync(path.join(root, 'workflow_versions.json'), JSON.stringify(['0.7
 // v1.8 keeps its hand-written pages, so it has no generated ones.
 for (const d of [
   'docs/reference/definitions/component',
+  'docs/end-user/components',
+  'versioned_docs/version-v1.11/reference/definitions/component',
   'versioned_docs/version-v1.11/reference/definitions/policy',
   'versioned_docs/version-v1.11/reference/definitions/workflowstep',
   'versioned_docs/version-v1.10/reference/providers',
@@ -34,6 +39,7 @@ for (const d of [
   fs.mkdirSync(path.join(root, d), { recursive: true });
 }
 fs.writeFileSync(path.join(root, 'docs', 'reference', 'definitions', 'component', 'addon.md'), '');
+fs.writeFileSync(path.join(root, 'docs', 'end-user', 'components', 'helm-charts.md'), '');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'definition-reference-test-'));
 let failed = 0;
 try {
