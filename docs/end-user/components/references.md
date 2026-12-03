@@ -1009,14 +1009,14 @@ You can also write the change as a CUE template with `postRender.cue`. The templ
             cue:
               template: |
                 if context.resource.kind == "Deployment" {
-                	patch: spec: template: spec: {
-                		// +patchKey=name
-                		containers: [{
-                			name: "podinfo"
-                			// +patchKey=name
-                			env: [{name: "DEPLOY_ENV", value: "prod"}]
-                		}]
-                	}
+                  patch: spec: template: spec: {
+                    // +patchKey=name
+                    containers: [{
+                      name: "podinfo"
+                      // +patchKey=name
+                      env: [{name: "DEPLOY_ENV", value: "prod"}]
+                    }]
+                  }
                 }
 ```
 

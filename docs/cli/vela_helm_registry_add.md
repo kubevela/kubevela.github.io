@@ -10,9 +10,10 @@ Add a Helm chart registry, or replace one with the same name.
 
 URL is an oci:// address (oci://HOST/PATH) for an OCI registry, or an https://
 address (https://HOST/PATH) for a Helm repository or chart download host. The
-path is optional. A chart matches when its oci:// source, its
-download URL, or its repoURL has the same scheme and host, and starts with the
-registry path. The longest match wins.
+path is optional. A chart matches when its oci:// source, its download URL, or
+its repoURL has the same scheme and host, and the registry path is a
+whole-segment prefix of the chart path: a registry at /helm matches /helm/app,
+not /helm-private/app. The longest match wins.
 
 Credentials are stored in a Secret in the KubeVela system namespace. Either pass
 --username with --password or --password-stdin, and the command creates the
