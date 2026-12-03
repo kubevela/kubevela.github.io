@@ -211,9 +211,9 @@ An Application naming `kserve-inference` resolves like this:
 
 <TypeResolution />
 
-1. A definition of that kind named `kserve-inference` is used, as always, wherever the Application would find it: its own namespace, then `vela-system` (`vela dry-run --definition-namespace` adds the namespace it names in between). **An exact name always wins.**
-2. Otherwise the type is **redirected** to a definition of the **same kind** that replaces `kserve-inference`, searched in the same namespaces in the same order. A component type can be redirected to a ComponentDefinition or a WorkloadDefinition.
-3. Two definitions replacing the same name in one namespace are refused, naming both, so the Application has to name the one it means.
+1. The type is **redirected** to a definition of the **same kind** that replaces `kserve-inference`, wherever the Application would find a definition: its own namespace, then `vela-system` (`vela dry-run --definition-namespace` adds the namespace it names in between). This holds while a definition named `kserve-inference` is still installed. A component type can be redirected to a ComponentDefinition or a WorkloadDefinition.
+2. Two definitions replacing the same name in one namespace are refused, naming both, so the Application has to name the one it means.
+3. Otherwise, the definition named `kserve-inference` is used, as always. **A pinned type, `kserve-inference@v1`, is never redirected**: it skips the first step and renders the revision it names.
 
 Only one hop is taken: if `kserve/v1/inference` is itself replaced later, an Application naming `kserve-inference` does not follow it on. A trait never replaces a component type, and so on across kinds.
 
@@ -285,19 +285,18 @@ TraitDefinition kit-b replaces "kit-gone", which TraitDefinition vela-system/kit
 
 Two definitions see each other when they share a namespace, or when one of them is in `vela-system`.
 
-The one exception is two definitions installed by the same Application: an addon or crate Application whose new version ships the replacement applies it before the old definition is collected, and a rollback to the earlier version brings the old name back while the replacement is still there. While both exist, the exact name wins.
+The one exception is two definitions installed by the same Application: an addon or crate Application whose new version ships the replacement applies it before the old definition is collected, and a rollback to the earlier version brings the old name back while the replacement is still there. While both exist, an Application naming the old type is redirected, and only one pinned to it renders the old definition.
 
 ### Replaced by an addon upgrade
 
-When an addon upgrade drops a definition from its `definitions/` that something it installs replaces, the dropped definition follows the same rule as any other it leaves out: it is kept, [deprecated](#deprecated-by-an-addon-upgrade), while an Application uses it, and the first upgrade after none does collects it. An Application uses it if it:
+When an addon upgrade drops a definition from its `definitions/` that something it installs replaces, the dropped definition follows the same rule as any other it leaves out: it is kept, [deprecated](#deprecated-by-an-addon-upgrade), while an Application uses it, and the first upgrade after none does collects it. An Application that names it is redirected to the replacement, so it does not count. An Application uses it if it:
 
-- names it: an exact name wins, so the Application keeps rendering the old definition, with a warning, until the old one goes;
 - pins one of its revisions, `name@v1`, which go with the definition;
 - is redirected to it, written as a name the old definition itself replaced.
 
 So a rename chain, `swap-old` to `swap-new` in one version and `swap-new` to `swap-newer` in the next, keeps every Application parsing: `swap-new` stays while Applications written as `swap-old` still reach it.
 
-A crate works differently: a definition that one of an enabled line's definitions replaces is never kept, even in a line kept whole, so Applications on the old name resolve to the replacement once it is gone. `vela addon disable` still refuses while an Application names the old type, since that Application uses the replacement.
+A crate line follows the same rule: a definition that one of an enabled line's definitions replaces is kept, deprecated, only while an Application pins one of its revisions, even in a line kept whole. `vela addon disable` still refuses while an Application names the old type, since that Application uses the replacement.
 
 ### Before you replace one
 
