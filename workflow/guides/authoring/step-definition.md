@@ -209,6 +209,42 @@ against a local API server, with calls that would leave it, such as HTTP, answer
 [Testing workflow steps](/docs/next/platform-engineers/cue/definition-testing#testing-workflow-steps).
 :::
 
+## When the template does not compile
+
+KubeVela compiles a WorkflowStepDefinition's template when you apply it, with `vela def apply` or `kubectl apply`, and refuses one that does not compile. This step definition is missing a closing brace:
+
+```yaml title="broken-step.yaml"
+apiVersion: core.oam.dev/v1beta1
+kind: WorkflowStepDefinition
+metadata:
+  name: broken-step
+  namespace: vela-system
+spec:
+  schematic:
+    cue:
+      template: |
+        import "vela/op"
+
+        wait: op.#ConditionalWait & {
+          continue: true
+        parameter: {}
+```
+
+```console
+Error from server (Forbidden): error when creating "broken-step.yaml": admission webhook "validating.core.oam-dev.v1beta1.workflowstepdefinitions" denied the request: expected '}', found 'EOF' (requestUID=...)
+```
+
+The message is the CUE error. Other templates the check refuses:
+
+| Template | Message |
+|---|---|
+| imports a package that does not exist, such as `import "vela/nope"` | `builtin package "vela/nope" undefined` |
+| gives a field two values, such as `replicas: int & 3` and then `replicas: 4` | `parameter.replicas: conflicting values 4 and 3` |
+
+The check runs in vela-core's admission webhook. The standalone `vela-workflow` controller checks only WorkflowRuns, so where it runs without KubeVela, a step definition is not compiled until a step uses it.
+
+An error that depends on values known only when the step runs, such as what an action returns, shows up then. Such a step fails with reason `Execute`, its message is the CUE error, and it is retried like any failed step (see [Step phases](../../concepts/lifecycle.md#step-phases)). Workflow controllers before v0.7.3, including the v0.7.2 image the `vela-workflow` addon runs, could report such a step as `succeeded` on a later reconcile.
+
 ## HTTP limits
 
 The controller bounds every HTTP request a workflow step makes, whether through `vela/http`, the legacy `vela/op` or shipped steps such as `request` and `webhook`:
