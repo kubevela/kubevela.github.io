@@ -41,6 +41,7 @@ import (
     _ "my-platform/policies"
     _ "my-platform/traits"
     _ "my-platform/workflowsteps"
+    _ "my-platform/sources"
 )
 
 func main() {

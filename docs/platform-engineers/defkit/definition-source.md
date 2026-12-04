@@ -34,7 +34,7 @@ These are the same shape as on `ComponentDefinition`. See the [ComponentDefiniti
 
 ## Example
 
-A `team-settings` source that reads the data of a ConfigMap in the Application's own namespace. Put it in your module's `sources/` folder (see the [module layout](./modules.md)); `vela def gen-module` writes the generated CUE under `sources/` too.
+A `team-settings` source that reads the data of a ConfigMap in the Application's own namespace. Put it in your module's `sources/` folder, and import that package in `cmd/register/main.go` (see the [module layout](./modules.md#package-structure); `vela def init-module` creates neither); `vela def gen-module` writes the generated CUE under `sources/` too.
 
 <Tabs groupId="defkit-example">
 <TabItem value="go" label="Go (defkit)">
