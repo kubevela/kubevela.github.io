@@ -5,12 +5,15 @@ const path = require('path');
 const { readAddonCatalog, sidebarGroups } = require('./scripts/addon-catalog');
 
 // addonItem lists an addon's pages in the version the catalog calls latest: its overview as the category's link,
-// then parameters, definitions, guide and versions. Older versions' pages are reached from the version menu.
+// then parameters, its crates' API lines, definitions, guide and versions. Older versions' pages are reached from the version menu.
 function addonItem(addon) {
   const dir = `catalog/${addon.name}`;
   const pages = addon.pages.filter((p) => p !== '');
   const definitions = pages.filter((p) => p.startsWith('definitions/')).map((p) => `${dir}/${p}`);
-  const others = pages.filter((p) => !p.startsWith('definitions/') && p !== 'versions').map((p) => `${dir}/${p}`);
+  const lines = pages.filter((p) => p.startsWith('api/')).map((p) => `${dir}/${p}`);
+  const others = pages
+    .filter((p) => !p.startsWith('definitions/') && !p.startsWith('api/') && p !== 'versions')
+    .map((p) => `${dir}/${p}`);
   const guide = fs.existsSync(path.join(__dirname, 'addons', dir, 'guide.md')) ? [`${dir}/guide`] : [];
   return {
     type: 'category',
@@ -23,6 +26,7 @@ function addonItem(addon) {
       // doc item, because the page's sidebar_label would win over this label.
       { type: 'link', label: 'About', href: `/addons/${dir}/` },
       ...others,
+      ...(lines.length ? [{ type: 'category', label: 'API lines', items: lines }] : []),
       ...(definitions.length ? [{ type: 'category', label: 'Definitions', items: definitions }] : []),
       ...guide,
       ...(pages.includes('versions') ? [`${dir}/versions`] : []),
@@ -92,6 +96,7 @@ module.exports = {
         'developer/make-your-own-addon',
         'developer/addon-application',
         'developer/addon-reference',
+        'developer/addon-docs',
         'developer/test-locally',
         'developer/addon-registry',
         'developer/contribute',
