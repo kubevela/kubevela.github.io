@@ -44,20 +44,14 @@ aws-s3/
     definitions/
 ```
 
-KubeVela installs the parts in this order. Purple boxes are auxiliary objects, and green boxes are definitions.
-
-![Install order of a crate with two API lines: the crate-wide tier first, then each line's auxiliary tier and definitions tier](../../resources/crate/crate-tier-order.png)
-
-Each tier starts after KubeVela applies the tier before it. API lines do not wait for each other. Line `v2` does not wait for line `v1`.
+KubeVela installs the parts in tiers: `auxiliary/` first, then each line's `auxiliary/`, then each line's definitions. Lines don't wait for each other, so `v2` never waits on `v1`. [Check the install](./crate-install.md#check-the-install) steps through it.
 
 This order gives you two guarantees:
 
-- Objects in `auxiliary/` exist before the objects of a line that use them. For example, a Crossplane XRD exists before a Composition that refers to it.
-- The objects of a line exist before the definitions of that line.
+- Objects in `auxiliary/` are ready before a line's objects that use them. For example, a Crossplane XRD is established before a Composition that refers to it.
+- A line's objects are ready before its definitions install, so Application teams can't use a definition whose controller or CRD is not there yet.
 
-For a crate with placement, the guarantees cover only the hub objects. The definitions wait for the hub tiers. The runtime tiers install in a later step on the managed clusters, so the definitions can be available before the runtime objects exist. See [Crate Multi-Cluster Placement](./crate-multicluster.md).
-
-KubeVela does not wait until an object is ready. A definition can be available before the objects under it are ready. For example, Crossplane can still download a provider when Application teams can already use the definition. Tell the operators of your crate what to wait for.
+Ready means kstatus reads the object ready, not merely applied: a Deployment available, a CRD established, a Crossplane provider healthy. You tune how strictly each tier is read, and leave an object out of the check, in [Readiness](#readiness). With runtime clusters, the guarantees hold on every cluster a tier goes to; see [Crate Multi-Cluster Placement](./crate-multicluster.md).
 
 ## _crate.cue
 
@@ -66,57 +60,133 @@ crate:       "aws-s3"
 version:     "1.0.0"
 description: "S3 buckets through Crossplane"
 owners: ["team-storage"]
+parameter: platformVersion: *"v1" | "v2"
+system: vela: ">=1.12.0"
 ```
 
-| Field | Rule |
-| --- | --- |
-| `crate` | Required. A DNS-1123 label: 1 to 63 characters, lowercase letters, digits, and `-`. It must start and end with a letter or a digit. |
-| `version` | Required. `major.minor.patch`, with no `v` in front. It is the OCI tag. |
-| `placement` | Optional. `hub` or `runtime`. See [Crate Multi-Cluster Placement](./crate-multicluster.md). |
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `crate` | string | Required. A DNS-1123 label: 1 to 63 characters, lowercase letters, digits and `-`, starting and ending with a letter or digit. It is the first part of every type that names the crate's definitions. |
+| `version` | string | Required. Strict semver, `major.minor.patch`, with no `v` in front. It is the tag `vela crate publish` pushes. |
+| `type` | string | `"cue"` (the default) or `"defkit"`. See [DefKit crates](#defkit-crates). |
+| `parameter` | CUE schema | What an installer may set. `enabled` conditions read only these paths, with their defaults. |
+| `enabled` | bool or expression | `false` switches the whole crate off: no auxiliary objects, no lines, no definitions. The default is `true`. See [Lines and conditions](#lines-and-conditions). |
+| `placement` | string | `"runtime"` (the default) or `"hub"`: where auxiliary objects with no mark of their own go. See [Crate Multi-Cluster Placement](./crate-multicluster.md). |
+| `system` | object | What the hub must have: `vela` and `kubernetes` (semver constraints) and `featureGates` (vela-core gates that must be on). An unmet requirement refuses the install, naming what is missing. |
+| `kstatus` | object | How the crate-wide auxiliary tier is read ready. See [Readiness](#readiness). |
+| `runtimeClusters` | object | Only for a crate inside an addon. See [Crates in Addons](./crate-addon.md). `vela crate publish` refuses it. |
 
-The parser ignores other fields, such as `description` and `owners`. People who read the package can still use them.
+Every field but `enabled` must be a literal. Other fields, such as `description` and `owners`, are not read, but people reading the crate still use them.
+
+There is no `system.apis`: whether a cluster serves an API is not something a crate can require. A crate that depends on one takes it as a parameter, and its installer sets it.
 
 ## _version.cue
 
-Each directory at the root of the crate whose name starts with `v` is an API line. The directory must contain `_version.cue`. KubeVela does not read the other directories at the root, for example a directory `x1`.
+Each directory at the root of the crate whose name starts with `v` is an API line, and must contain `_version.cue`. KubeVela does not read other directories at the root, such as `x1`.
 
 ```cue
 apiVersion: "v1"
-enabled:    true
 ```
 
-| Field | Rule |
-| --- | --- |
-| `apiVersion` | Required. The name of the line, in the form `vN`, `vNalphaN`, or `vNbetaN`. `N` is a number. |
-| `enabled` | Optional. The default is `true`. If `false`, the line is in the package, but KubeVela does not install it. |
-| `placement` | Optional. `hub` or `runtime`. It replaces the `placement` of the crate for the objects of this line. |
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `apiVersion` | string | Required. The line's name, in the form `vN`, `vNalphaN` or `vNbetaN`. |
+| `enabled` | bool or expression | `false` leaves the line out. The default is `true`. See [Lines and conditions](#lines-and-conditions). |
+| `placement` | string | `"runtime"` or `"hub"`: the default for this line's auxiliary objects. It wins over the crate's. |
+| `system` | object | As in `_crate.cue`, added to the crate's requirements for this line only. |
+| `kstatus` | object | How this line's auxiliary tier is read ready. See [Readiness](#readiness). |
+| `source` | object | A published definition module the line installs as its definitions. See [A line from a definition module](#a-line-from-a-definition-module). |
+| `example` | object | Read only by `vela def test`: the parameters under which a line that is off by default installs, so its definitions are tested. |
 
 :::note
-The `apiVersion` in `_version.cue` is the name of the line. The directory name is not the line name. It only has to start with `v`. KubeVela uses `apiVersion` in the type and in the installed names. Give the directory the same name as the line, so that people can find the files of a line.
+The `apiVersion` in `_version.cue` is the name of the line, not the directory name, which only has to start with `v`. KubeVela uses `apiVersion` in the type and in the installed names. Give the directory the same name as the line, so people can find a line's files.
 
-A line name is `v` and a number. Then, optionally, `alpha` or `beta` and a second number. A line name has no hyphen. Accepted names are `v1`, `v2`, `v10`, `v1alpha1`, `v1alpha2`, and `v1beta1`.
+A line name is `v` and a number, then optionally `alpha` or `beta` and a second number, with no hyphen: `v1`, `v2`, `v10`, `v1alpha1`, `v1beta1`.
 :::
 
-Use `vN` for a stable contract. Use an `alpha` or `beta` line for a preview of a new contract, for example `v2beta1` before `v2`. A breaking change goes into a new line, also when the line is a preview. Each name is a separate line, so `aws-s3/v2beta1/bucket` and `aws-s3/v2/bucket` are different definitions.
+Use `vN` for a stable contract, and an `alpha` or `beta` line for a preview of a new one, such as `v2beta1` before `v2`. A breaking change goes into a new line, even when the line is a preview. Each name is a separate line, so `aws-s3/v2beta1/bucket` and `aws-s3/v2/bucket` are different definitions.
 
-Publish stops when `apiVersion` does not have one of these forms, for example `"1"`, `"one"`, or `"v1-alpha1"`. The error contains this text:
+Publish stops when `apiVersion` has another form, such as `"1"`, `"one"` or `"v1-alpha1"`:
 
 ```text
 apiVersion "1" in v1/_version.cue is invalid, must match ^v\d+(alpha\d+|beta\d+)?$
 ```
 
-Publish also stops when two lines have the same `apiVersion`, also when their directories have different names:
+It also stops when two lines have the same `apiVersion`, even in directories with different names:
 
 ```text
 Error: parse crate: duplicate line "v1" (from directory v2)
 ```
 
-Use `enabled: false` for two purposes:
+## Lines and conditions
 
-- To ship a line before it is ready. A later package version sets `enabled: true`.
-- To retire a line. The files stay in the package, and KubeVela deletes the installed definitions and auxiliary objects of the line. For an example, see [Retire line v1](./crate-crossplane.md#retire-line-v1).
+A line installs when the crate's `enabled` is true, the line's `enabled` is true, and the installer has not left it out with `onlyLines`, `skipLines` or `--line`. An installer can narrow the lines, never force on one the crate leaves out.
 
-Install that later package with `--version`. The command is in [Select a package version](#select-a-package-version).
+`enabled` is a literal `true` or `false`, or a CUE expression evaluated when the crate renders on the hub. An expression may read:
+
+| Path | What it is |
+| --- | --- |
+| `parameter.<path>` | The installer's values over the defaults `_crate.cue` declares. A path `parameter` does not declare is refused when the crate is parsed. |
+| `context.crate` | The crate's `{name, version}`. |
+| `context.namespace` | Where the definitions install. |
+| `context.apiVersion` | The line's own `apiVersion`, in `_version.cue` only. |
+| `context.cluster.kubernetesVersion` | `{major, minor, gitVersion}` of the hub. |
+| `context.cluster.velaVersion` | The vela-core version. |
+
+It may also import `vela/kube`, read only, to look at the hub. A term that reads a parameter left unset, with no default, is false. A condition never reads the parameters of an addon that installs the crate, so a crate behaves the same whoever installs it.
+
+Gating `v2` on a parameter:
+
+```cue
+// v2/_version.cue
+apiVersion: "v2"
+enabled:    parameter.platformVersion == "v2"
+```
+
+Gating a line on something the hub has:
+
+```cue
+// v2/_version.cue
+import "vela/kube"
+
+apiVersion: "v2"
+_compositions: kube.#Get & {$params: resource: {
+	apiVersion: "apiextensions.k8s.io/v1"
+	kind:       "CustomResourceDefinition"
+	metadata: name: "compositions.apiextensions.crossplane.io"
+}}
+enabled: _compositions.$returns != _|_
+```
+
+`enabled` leaves a line out quietly, and `system` refuses the whole install. Use `system` when installing without the line would be wrong, and `enabled` when the crate is still useful without it.
+
+:::caution
+`context.cluster.kubernetesVersion.minor` is `0` where KubeVela renders without reading a cluster, such as `vela def test` with no `facts`, or an offline `vela addon plan`. A condition written as `_minor >= 30` then switches the line off in every offline render. Allow for the unknown version:
+
+```cue
+apiVersion: "v2"
+_minor:     context.cluster.kubernetesVersion.minor
+enabled:    parameter.next && (_minor == 0 || _minor >= 30)
+```
+:::
+
+A line a later version leaves out, or switches off, is never removed from under the Applications using it. It stays installed, its definitions deprecated, until nothing uses it; see [Deprecated lines](./crate-install.md#deprecated-lines). So `enabled: false` is how to ship a line before it's ready, and how to retire one once its users have moved.
+
+### A line from a definition module
+
+A line can install a definition module, published with `vela def publish-module`, instead of or as well as files in `definitions/`:
+
+```cue
+// v2/_version.cue
+apiVersion: "v2"
+source: {
+	name:     "aws-s3-defs"
+	version:  "~1.5.0"
+	registry: "myorg-crates" // default: the registry the crate came from
+}
+```
+
+`version` is an exact version or a semver range. A range picks the highest matching version, checked again at most every 10 minutes, so a patch release of the module reaches installs without a new crate version. A range that matches nothing fails the render and leaves what is installed alone. The module's definitions install as the line's, beside its own files, and a name both define is refused.
 
 ## Definitions
 
@@ -216,24 +286,95 @@ KubeVela installs every file directly in `auxiliary/` and in `<line>/auxiliary/`
 
 If a namespaced object does not set `metadata.namespace`, KubeVela creates it in the install namespace. If the object sets a namespace, KubeVela keeps that namespace. A cluster-scoped object, such as an XRD, has no namespace.
 
+## Readiness
+
+Each auxiliary tier waits until kstatus reads its objects ready, not merely applied. A definitions tier is healthy once applied.
+
+| Tier | Tuned by |
+| --- | --- |
+| `auxiliary/` | `kstatus` in `_crate.cue` |
+| A line's `auxiliary/` | `kstatus` in `v<N>/_version.cue` |
+| A line's definitions | Healthy once applied |
+
+```cue
+// v1/_version.cue
+apiVersion: "v1"
+kstatus: strict: true
+```
+
+`kstatus` takes `enabled` (the default is `true`; `false` makes the tier ready once applied) and `strict` (the default is `false`; `true` also waits for `Ready=True` or a caught-up `observedGeneration` on kinds kstatus has no rules for). Any other key fails the crate's parse.
+
+To leave one object out of its tier's check, put `+kstatus=exclude` on a line of its own among the comments at the top of its YAML document or CUE file:
+
+```yaml
+# v1/auxiliary/compositions.yaml
+# Compositions report no readiness of their own.
+# +kstatus=exclude
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: aws-s3-v1
+```
+
+Strict mode, the marker's rules and what the messages look like are in [Health with kstatus](../status/kstatus-health.md#crates).
+
+## DefKit crates
+
+A crate can be written in Go with [DefKit](../defkit/overview.md). Set `type: "defkit"` in `_crate.cue`: the crate's root is then a Go module, and each `v<N>/` directory is a DefKit Go package whose functions return the line's definitions.
+
+```shell
+vela crate init kit --type defkit --go-module github.com/myorg/kit
+```
+
+```text
+kit/
+  _crate.cue        type: "defkit"
+  go.mod
+  v1/
+    _version.cue
+    kit.go          package v1: one function per definition
+```
+
+The vela CLI compiles each Go line to CUE when it runs `vela crate publish`, `vela crate deploy ./kit`, `vela addon package` and `vela def test`, and publishes the result as an ordinary crate. The Go never leaves your machine, and vela-core never builds it. A line's own `definitions/` files, if it has any, install beside the compiled ones, and a definition defined in both is refused.
+
+## Inspect a crate
+
+`vela crate describe` reads a crate directory, with no cluster, and shows each line's state and the definitions it offers, by the type an Application writes:
+
+```shell
+vela crate describe ./aws-s3
+```
+
+```text
+aws-s3: local (1.0.0)
+Type: cue
+
+LINE	STATE	SOURCE	REQUIRES
+v1  	on   	      	        
+v2  	on   	      	        
+
+DEFINITION      	TYPE               	LIFECYCLE
+aws-s3/v1/bucket	ComponentDefinition	         
+aws-s3/v2/bucket	ComponentDefinition	         
+```
+
+Given a name instead of a directory, it reads the installed crate. Pass a path, such as `./aws-s3`, when a directory of the same name is beside you.
+
 ## Publish
 
-`vela crate publish` parses the directory, checks it, and pushes it. By default, the tag is the `version` field in `_crate.cue`. To push with a different tag, see [Version rules](#version-rules).
-
-Add the registry before you publish. The URL is a positional argument. There is no `--url` flag. Read the password from stdin. For GitHub Container Registry, the password is a GitHub token with the `write:packages` scope. The `read:packages` scope is sufficient only to install a crate. Use your GitHub user name as the username.
+`vela crate publish` checks the directory, packages it, and pushes it. The tag is the `version` in `_crate.cue`, unless `--version` says otherwise.
 
 ```shell
-printf '%s' "$GITHUB_TOKEN" | vela crate registry add ghcr oci://ghcr.io/myorg/crates \
-  --username my-github-user --password-stdin
-```
-
-The registry page documents the Secret and a private package. See [Example: private packages on GHCR](./crate-registry.md#example-private-packages-on-ghcr). For publish with no cluster connection, see [Publish credentials](./crate-registry.md#publish-credentials).
-
-```shell
+# To a configured registry
 vela crate publish ./aws-s3 --registry ghcr
+
+# Straight to an OCI repository prefix, with no cluster involved: the form for CI
+vela crate publish ./aws-s3 oci://ghcr.io/myorg/crates
 ```
 
-Check the target and the package annotations first. `--dry-run` does not push:
+With `--registry`, the registry must be one publish can write to: an OCI registry, or a Helm chart repository served by [ChartMuseum](https://chartmuseum.com/) or a server with the same upload API, such as Harbor. For a git, GitHub, Gitee or GitLab registry, publish by tagging the repository, as `<name>-<version>`; for an OSS bucket, upload the crate. Credentials are in [Publish credentials](./crate-registry.md#publish-credentials).
+
+Check the target first. `--dry-run` does not push:
 
 ```shell
 vela crate publish ./aws-s3 --registry ghcr --dry-run
@@ -243,14 +384,12 @@ vela crate publish ./aws-s3 --registry ghcr --dry-run
 Would publish ghcr.io/myorg/crates/aws-s3:1.0.0
   crates.oam.dev/crate: aws-s3
   crates.oam.dev/enabled-lines: v1,v2
-  crates.oam.dev/lines: v1,v2
+  crates.oam.dev/published-lines: v1,v2
 ```
 
-The command gives the registry name, `ghcr`. The output shows the URL of that registry, `ghcr.io/myorg/crates`, then the crate name and the tag.
+`published-lines` lists every line in the crate, and `enabled-lines` the ones not switched off by a literal `enabled: false`. A line with an expression counts as enabled here; whether it installs is decided on the cluster.
 
-An omitted `--registry` uses the selected default. That default is the wrong registry when you publish somewhere else. Pass `--registry` with the registry you publish to. The rules are in [How KubeVela selects the registry](./crate-registry.md#how-kubevela-selects-the-registry).
-
-`lines` lists all lines in the package. `enabled-lines` lists the lines that KubeVela installs. After a line is retired with `enabled: false`, the line is in `lines` but not in `enabled-lines`.
+An omitted `--registry` uses the default registry, which is the wrong one when you publish somewhere else, so pass it. Tests stay with the source: `*_test.cue` files and the crate's top-level `tests/` folder are never published. Publish also warns about things that are valid but probably not what you meant, such as a file under `auxiliary/hub/` whose own annotation says `runtime`.
 
 ### Version rules
 
@@ -274,17 +413,26 @@ Use the package version to show the operator what changed:
 | Fix a template. The parameters do not change. | Increase the patch number, for example `1.0.1`. | Same line |
 | Add an optional parameter. | Increase the minor number, for example `1.1.0`. | Same line |
 | Rename a parameter, or add a required parameter. | Increase the minor number. | New line, for example `v2`. Keep `v1`. |
-| Retire line `v1`, after all Applications use `v2`. | Increase the major number, for example `2.0.0`. | Delete the `v1` directory, or set `enabled: false`. |
+| Retire line `v1`. | Increase the major number, for example `2.0.0`. | Delete the `v1` directory, or set `enabled: false`. It stays, deprecated, while Applications use it. |
 
 An API line is a promise to Application teams. Do not make a breaking change to a line that you published. KubeVela does not check that a change to a line is compatible.
 
-When you publish a new package version, install that version with `--version`. This includes a package that sets `enabled: false` on a line. For the reason, see [Pin the version](./crate-install.md#pin-the-version).
+Install a new version with `--version`. For the reason, see [Pin the version](./crate-install.md#pin-the-version).
 
 ```shell
 vela crate deploy aws-s3 --registry ghcr --version 2.0.0 -n crate-test
 ```
 
 ## Test a crate
+
+Test a crate before you publish it, with no cluster: `vela def test ./aws-s3` checks the crate parses, renders each line's definitions, and runs the crate's own tests. Then try it on a test cluster without publishing, straight from the directory:
+
+```shell
+kubectl create namespace crate-test
+vela crate deploy ./aws-s3 -n crate-test
+```
+
+To test the published crate end to end:
 
 1. Add the registry with the command in [Publish](#publish).
 2. Publish the package to that registry.

@@ -92,6 +92,7 @@ module.exports = {
         'developer/make-your-own-addon',
         'developer/addon-application',
         'developer/addon-reference',
+        'developer/conditional-addons',
         'developer/test-locally',
         'developer/addon-registry',
         'developer/contribute',

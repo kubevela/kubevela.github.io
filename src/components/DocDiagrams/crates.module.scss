@@ -1,0 +1,166 @@
+// Classes the crate, addon and definition lifecycle diagrams add to the shared
+// kit; colours come from the --dg-* palette set on styles.figure.
+.faded {
+  opacity: 0.35;
+  transition: opacity 0.35s ease;
+}
+
+.stuckCard {
+  fill: color-mix(in srgb, var(--dg-gone) 7%, var(--dg-card));
+  stroke: color-mix(in srgb, var(--dg-gone) 60%, transparent);
+  stroke-width: 1.5;
+}
+
+.terminal {
+  fill: #0f172a;
+  stroke: color-mix(in srgb, var(--dg-ink) 20%, transparent);
+}
+
+.termHead,
+.termText,
+.termBad {
+  font-size: 10.5px;
+  white-space: pre;
+}
+
+.termHead {
+  fill: #94a3b8;
+  font-weight: 700;
+}
+
+.termText {
+  fill: #e2e8f0;
+}
+
+.termBad {
+  fill: #f87171;
+}
+
+.termBlock,
+.termBadBlock {
+  font: 10.5px/1.4 var(--ifm-font-family-monospace);
+  overflow-wrap: anywhere;
+}
+
+.termBlock {
+  color: #34d399;
+}
+
+.termBadBlock {
+  color: #f87171;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faded {
+    transition: none;
+  }
+}
+
+.waiting {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dg-ink) 30%, transparent);
+  stroke-dasharray: 4 3;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// PlanBuilder: metadata.cue entries beside the plan output.
+.planGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 12px;
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.planEntries {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.planLabel {
+  font: 700 0.72rem var(--ifm-font-family-monospace);
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--dg-ink) 55%, transparent);
+}
+
+.entryOn,
+.entryOff {
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  transition: opacity 0.25s ease, border-color 0.25s ease;
+}
+
+.entryCode {
+  font-family: var(--ifm-font-family-monospace);
+  overflow-wrap: anywhere;
+}
+
+.entryOn {
+  border: 1.5px solid color-mix(in srgb, var(--dg-keep) 60%, transparent);
+  background: color-mix(in srgb, var(--dg-keep) 7%, var(--dg-card));
+}
+
+.entryOff {
+  border: 1px dashed color-mix(in srgb, var(--dg-ink) 25%, transparent);
+  opacity: 0.55;
+}
+
+.entryGroup {
+  display: block;
+  font: 600 0.68rem var(--ifm-font-family-base);
+  color: color-mix(in srgb, var(--dg-ink) 55%, transparent);
+}
+
+.planTerminal {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.planPrompt {
+  color: #94a3b8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entryOn,
+  .entryOff {
+    transition: none;
+  }
+}
+
+.deprecatedCard {
+  fill: color-mix(in srgb, #f59e0b 9%, var(--dg-card));
+  stroke: color-mix(in srgb, #f59e0b 65%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 3;
+}
+
+.deprecatedText {
+  fill: #b45309;
+  font-family: var(--ifm-font-family-base) !important;
+  font-size: 11px;
+  font-weight: 700;
+  :global(html[data-theme='dark']) & {
+    fill: #fbbf24;
+  }
+}
+
+.commandLine {
+  font: 11px/1.4 var(--ifm-font-family-monospace);
+  color: color-mix(in srgb, var(--dg-ink) 75%, transparent);
+}
