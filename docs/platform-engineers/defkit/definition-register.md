@@ -41,6 +41,7 @@ import (
     _ "my-platform/policies"
     _ "my-platform/traits"
     _ "my-platform/workflowsteps"
+    _ "my-platform/sources"
 )
 
 func main() {
@@ -57,18 +58,45 @@ func main() {
 
 ## Output Methods
 
-`ComponentDefinition` exposes four output methods; `TraitDefinition`, `PolicyDefinition`, and `WorkflowStepDefinition` expose only the two universal ones (`ToCue` and `ToYAML`).
+`ComponentDefinition` exposes four output methods; `TraitDefinition`, `PolicyDefinition`, `WorkflowStepDefinition` and `SourceDefinition` expose only the two universal ones (`ToCue` and `ToYAML`).
 
 | Method | Return | Applies to | Description |
 |---|---|---|---|
-| `.ToCue() string` | `string` | All four kinds | Generate the CUE definition as a string. |
+| `.ToCue() string` | `string` | All kinds | Generate the CUE definition as a string. |
 | `.ToCueWithImports(imports ...string) string` | `string` | `ComponentDefinition` only | Generate CUE with explicit import declarations prepended. Use `defkit.CUEImports.Strings`, `defkit.CUEImports.Strconv`, etc. for the standard CUE imports. |
 | `.ToParameterSchema() string` | `string` | `ComponentDefinition` only | Generate only the `parameter: { ... }` CUE block (without the full definition wrapper). |
-| `.ToYAML() ([]byte, error)` | `[]byte, error` | All four kinds | Generate the Kubernetes YAML manifest for the X-Definition CRD; the CUE template is embedded in `spec.schematic.cue.template`. |
+| `.ToYAML() ([]byte, error)` | `[]byte, error` | All kinds | Generate the Kubernetes YAML manifest for the X-Definition CRD; the CUE template is embedded in `spec.schematic.cue.template`. |
 
 :::tip
 `ToCue()` and `ToYAML()` are useful in unit tests to assert on the generated output without a live cluster. Use them with `go test` to verify that parameter defaults, types, and structure match expectations.
 :::
+
+## Deprecate a definition
+
+`.Deprecated()` is on every kind: `ComponentDefinition`, `TraitDefinition`, `PolicyDefinition`, `WorkflowStepDefinition` and `SourceDefinition`. It writes the `definition.oam.dev/deprecated: "true"` label on the definition:
+
+```go
+package components
+
+import "github.com/oam-dev/kubevela/pkg/definition/defkit"
+
+func OldWeb() *defkit.ComponentDefinition {
+	return defkit.NewComponent("old-web").
+		Description("Use webservice instead").
+		Workload("apps/v1", "Deployment").
+		Deprecated()
+}
+
+func init() { defkit.Register(OldWeb()) }
+```
+
+After you apply it, the admission webhook treats the definition as follows:
+
+- An Application that already uses it keeps working, and an update to it is admitted with a warning.
+- An Application that starts using it is refused with `... is deprecated; to use it anyway, list it in the app.oam.dev/allow-deprecated annotation`.
+- To admit a new use anyway, the Application lists the definition in the `app.oam.dev/allow-deprecated` annotation, comma separated, for example `app.oam.dev/allow-deprecated: "old-web,old-labels"`.
+
+`vela def list-deprecated` lists the deprecated and retired definitions in the cluster. `.IsDeprecated()` reports whether a definition built in Go is marked.
 
 ## Complete Example
 
@@ -325,3 +353,4 @@ vela up -f probe-application.yaml           # deploys an Application that refere
 - [Architecture](./architecture.md) — how the registration pipeline works end-to-end
 - [Definition Modules](./modules.md): `cmd/register/main.go` and `vela def apply-module`
 - [ComponentDefinition](./definition-component.md) — component-specific output methods
+- [SourceDefinition](./definition-source.md): sources, listed with `defkit.Sources()`

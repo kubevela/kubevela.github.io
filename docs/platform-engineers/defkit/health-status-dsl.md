@@ -95,6 +95,7 @@ All methods below are on `*HealthBuilder` and return a `HealthExpression` that c
 |---|---|
 | `defkit.HealthPolicy(expr HealthExpression) string` | Wraps a composed `HealthExpression` into the complete `healthPolicy` CUE block (preamble + `isHealth:` line). Equivalent to `Health().Policy(expr)`. Pass the result to `.HealthPolicy()`. |
 | `defkit.StatusPolicy(expr StatusExpression) string` | Wraps a composed `StatusExpression` into the complete `customStatus` CUE block. Pass the result to `.CustomStatus()`. |
+| `defkit.NewHealthScope(root string) *HealthScope` | A scope rooted at a CUE path, such as `"context.outputs.service"`, for checks on an output other than the primary one. An empty root is the primary output. See [Check other outputs](#check-other-outputs). |
 
 ### Check other outputs
 
@@ -120,6 +121,46 @@ _readyCond: [ for c in *context.output.status.conditions | [] if c.type != _|_ i
 _securityGroupReadyCond: [ for c in *context.outputs.securityGroup.status.conditions | [] if c.type != _|_ if c.type == "Ready" { c } ]
 _accessPointItems: [ for k, v in (*context.outputs | {}) if k =~ "^accessPoint" { v } ]
 isHealth: (len([ for c in _readyCond if c.status != _|_ if c.status == "True" { c } ]) > 0) && (len([ for c in _securityGroupReadyCond if c.status != _|_ if c.status == "True" { c } ]) > 0) && (len([ for _accessPointItem in _accessPointItems if _accessPointItem.status.state == "available" { _accessPointItem } ]) == len(_accessPointItems))
+```
+
+`defkit.NewHealthScope(root string) *HealthScope` gives you a scope for a CUE path of your own. It has the same methods as the scope `.Every()` passes in: `.Field()`, `.FieldRef()`, `.Condition()`, `.Exists()`, `.NotExists()`, `.Phase()` and `.PhaseField()`. An empty root means the primary output. Here a component is healthy when its Deployment is `Available` and its `service` output has a load-balancer ingress:
+
+```go
+package components
+
+import "github.com/oam-dev/kubevela/pkg/definition/defkit"
+
+func WebWithLB() *defkit.ComponentDefinition {
+	h := defkit.Health()
+	vela := defkit.VelaCtx()
+	svc := defkit.NewHealthScope("context.outputs.service")
+	return defkit.NewComponent("web-with-lb").
+		Workload("apps/v1", "Deployment").
+		Params(defkit.String("image")).
+		Template(func(tpl *defkit.Template) {
+			tpl.Output(defkit.NewResource("apps/v1", "Deployment").
+				Set("metadata.name", vela.Name()).
+				Set("spec.selector.matchLabels[app.oam.dev/component]", vela.Name()).
+				Set("spec.template.metadata.labels[app.oam.dev/component]", vela.Name()).
+				Set("spec.template.spec.containers[0].name", vela.Name()).
+				Set("spec.template.spec.containers[0].image", defkit.ParamRef("image")).
+				Set("spec.template.spec.containers[0].ports[0].containerPort", defkit.Lit(80)))
+			tpl.Outputs("service", defkit.NewResource("v1", "Service").
+				Set("metadata.name", vela.Name()).
+				Set("spec.type", defkit.Lit("LoadBalancer")).
+				Set("spec.selector[app.oam.dev/component]", vela.Name()).
+				Set("spec.ports[0].port", defkit.Lit(80)))
+		}).
+		HealthPolicyExpr(h.And(
+			h.Condition("Available").IsTrue(),
+			svc.Exists("status.loadBalancer.ingress"),
+		))
+}
+```
+
+```cue
+_availableCond: [ for c in *context.output.status.conditions | [] if c.type != _|_ if c.type == "Available" { c } ]
+isHealth: (len([ for c in _availableCond if c.status != _|_ if c.status == "True" { c } ]) > 0) && (context.outputs.service.status.loadBalancer.ingress != _|_)
 ```
 
 ## Status DSL — `defkit.Status()`

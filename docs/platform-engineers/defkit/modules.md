@@ -12,6 +12,7 @@ A definition module is a Go module of defkit definitions with a `module.yaml` at
 | `TraitDefinition` | `core.oam.dev/v1beta1` | Patches or augments a workload. Uses CUE patch semantics to modify the primary output (e.g., inject env vars, set replica count, add sidecars). |
 | `PolicyDefinition` | `core.oam.dev/v1beta1` | Controls deployment topology and behavior. Used for multi-cluster override, garbage collection rules, and apply-once semantics. |
 | `WorkflowStepDefinition` | `core.oam.dev/v1beta1` | Defines automation steps for the application workflow engine. Steps run sequentially or in parallel as part of Application deployment. |
+| `SourceDefinition` | `core.oam.dev/v1beta1` | Fetches a value once, caches it, and lets Applications read it with `$(source.<name>.<field>)`. See [SourceDefinition](./definition-source.md). |
 
 ## module.yaml
 
@@ -124,10 +125,14 @@ my-platform/
 ├── policies/
 │   ├── override.go          # PolicyDefinition: parameter override
 │   └── garbage-collect.go   # PolicyDefinition: GC policies
-└── workflowsteps/
-    ├── deploy.go             # WorkflowStepDefinition: deploy step
-    └── apply-object.go      # WorkflowStepDefinition: apply K8s object
+├── workflowsteps/
+│   ├── deploy.go            # WorkflowStepDefinition: deploy step
+│   └── apply-object.go      # WorkflowStepDefinition: apply K8s object
+└── sources/
+    └── team-settings.go     # SourceDefinition: reads a ConfigMap
 ```
+
+`vela def init-module` scaffolds `components/`, `traits/`, `policies/` and `workflowsteps/` only. For source definitions, create `sources/` yourself and add `_ "my-platform/sources"` to `cmd/register/main.go`: a package that is not imported never runs its `init()`, so its definitions are left out of `defkit.ToJSON()` without an error.
 
 </details>
 
@@ -153,6 +158,7 @@ import (
     _ "my-platform/traits"
     _ "my-platform/policies"
     _ "my-platform/workflowsteps"
+    _ "my-platform/sources"
 )
 
 func main() {
@@ -187,6 +193,7 @@ The registry provides query functions for filtering registered definitions. Thes
 | `defkit.Traits()` | `[]*TraitDefinition` | Only TraitDefinitions. |
 | `defkit.Policies()` | `[]*PolicyDefinition` | Only PolicyDefinitions. |
 | `defkit.WorkflowSteps()` | `[]*WorkflowStepDefinition` | Only WorkflowStepDefinitions. |
+| `defkit.Sources()` | `[]*SourceDefinition` | Only SourceDefinitions. |
 | `defkit.Count()` | `int` | Number of registered definitions. |
 | `defkit.Clear()` |: | Resets the registry. Use in tests to isolate test cases. |
 

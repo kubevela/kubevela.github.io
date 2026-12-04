@@ -80,7 +80,27 @@ Prefer `defkit.ContextOutput()` and its `.Field(path)` / `.HasPath(path)` method
 | `vela.StepName()` | `context.stepName` | Workflow steps | The name of the step being run. In a step template, `vela.Name()` is the Application, so read this for the step. |
 | `vela.StepSessionID()` | `context.stepSessionID` | Workflow steps | The step's ID in the workflow status. |
 | `vela.WorkflowName()` | `context.workflowName` | Components, traits, workflow steps, and policies other than Application-scoped ones | The name of the workflow being run, when it has one. |
-| `vela.Each()` | `context.each` | Workflow steps in a `forEach` | The current pass of a `forEach`, with `.Item()`, `.ItemField(path)`, `.Index()` (from 0) and `.Key()` (the item's `forEach.key`, or its index when the loop has none). It is only set inside a `forEach`, so guard reads with `vela.Each().IsSet()`. |
+| `vela.Each()` | `context.each` | Workflow steps in a `forEach` | The current pass of a `forEach`, with `.Item()`, `.ItemField(path)`, `.Index()` (from 0) and `.Key()` (the item's `forEach.key`, or its index when the loop has none). `.Path()` returns the base path, `context.each`. It is only set inside a `forEach`, so guard reads with `vela.Each().IsSet()`. |
+
+A step that reads the pass only when it runs in a `forEach`:
+
+```go
+package workflowsteps
+
+import "github.com/oam-dev/kubevela/pkg/definition/defkit"
+
+func NotifyCluster() *defkit.WorkflowStepDefinition {
+	vela := defkit.VelaCtx()
+	return defkit.NewWorkflowStep("notify-cluster").
+		Params(defkit.String("channel")).
+		Template(func(tpl *defkit.WorkflowStepTemplate) {
+			tpl.SetIf(vela.Each().IsSet(), "target", vela.Each().ItemField("name"))
+			tpl.Set("step", vela.StepName())
+		})
+}
+```
+
+The guard renders as `if context.each != _|_ { target: context.each.item.name }`, so the step also works outside a `forEach`.
 
 ## Example
 

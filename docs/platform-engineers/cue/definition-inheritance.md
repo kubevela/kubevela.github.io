@@ -622,6 +622,7 @@ If you write definitions in Go with [DefKit](../defkit/overview.md), these metho
 | `// +required` on an output | `tpl.RequireOutput("svc")` |
 | `// +final` on a field | `Resource.Final("spec.template.spec.securityContext")` |
 | `$super.output.<path>`, `$super.outputs.<name>.<path>`, `$super.patch.<path>` | `defkit.SuperOutput(path)`, `defkit.SuperOutputs(name, path)`, `defkit.SuperPatch(path)` |
+| (none: a check in Go only) | `defkit.ComponentRef("webservice").WithCUE(src)`: the parent's CUE, so `ValidateGeneratedCUE` and tests can check the child offline. It is a copy for checking only; the cluster uses the installed parent |
 
 A child similar to `team-web`, written with DefKit. It is cut down to show the methods, so it renders less than the CUE `team-web` above:
 

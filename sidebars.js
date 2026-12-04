@@ -360,6 +360,7 @@ const sidebars = {
                 'platform-engineers/defkit/definition-trait',
                 'platform-engineers/defkit/definition-policy',
                 'platform-engineers/defkit/template-workflowstep-actions',
+                'platform-engineers/defkit/definition-source',
               ],
             },
             'platform-engineers/defkit/param-scalar-types',

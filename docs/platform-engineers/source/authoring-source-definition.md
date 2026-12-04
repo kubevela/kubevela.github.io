@@ -90,6 +90,8 @@ SourceDefinition must declare a $internal block with a key field; apply it with 
 
 The simplest way to get a correct YAML file is `vela def render cluster-lookup.cue`.
 
+To write the definition in Go instead, see [SourceDefinition in defkit](../defkit/definition-source.md). `vela def apply-module` generates the cache key for it.
+
 ## The blocks of a definition
 
 The `template` of a definition has four parts, and each is used at a different time.

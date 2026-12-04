@@ -54,7 +54,7 @@ my-platform/
 └── module.yaml            # module name, description, placement, hooks
 ```
 
-Each definition registers itself from an `init()` function, and `cmd/register` imports the definition packages, so a new file in `components/` is picked up with no other wiring.
+Each definition registers itself from an `init()` function, and `cmd/register` imports the definition packages, so a new file in `components/` is picked up with no other wiring. The scaffold has no `sources/` folder: for [source definitions](./definition-source.md), create it and add `_ "github.com/acme/my-platform/sources"` to the imports in `cmd/register/main.go`.
 
 ## 3. Write a component
 
