@@ -100,6 +100,10 @@ stringData:
   token: Bearer <token>
 ```
 
+```shell
+kubectl apply -f api-token.yaml
+```
+
 Then name it in the `request` step's `headersFromSecret`: the `header` to set, the `secret`, and the `key` that holds the value.
 
 ```yaml
@@ -119,6 +123,12 @@ The request carries the Secret's value, `Bearer <token>`, as its `Authorization`
 
 ```shell
 kubectl delete workflowrun github-stars github-stars-missing
+```
+
+If you created the token Secret, delete it too:
+
+```shell
+kubectl delete secret api-token
 ```
 
 ## Read more

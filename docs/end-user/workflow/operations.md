@@ -62,9 +62,9 @@ spec:
 With `redispatch-src` holding `value: v1`, the first run writes `v1` into `redispatch-echo`. Change the source to `v2` and restart:
 
 ```bash
-kubectl create configmap redispatch-src --from-literal=value=v2 --dry-run=client -o yaml | kubectl apply -f -
-vela workflow restart redispatch
-kubectl get configmap redispatch-echo -o jsonpath='{.data.value}'
+kubectl create configmap redispatch-src -n default --from-literal=value=v2 --dry-run=client -o yaml | kubectl apply -f -
+vela workflow restart redispatch -n default
+kubectl get configmap redispatch-echo -n default -o jsonpath='{.data.value}'
 ```
 
 ```console

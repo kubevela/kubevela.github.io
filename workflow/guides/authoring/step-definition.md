@@ -173,7 +173,9 @@ req: http.#HTTPDo & {
 		method: "POST"
 		url:    parameter.url
 		request: {
-			body: json.Marshal(parameter.body)
+			if parameter.body != _|_ {
+				body: json.Marshal(parameter.body)
+			}
 			headersFromSecret: [{
 				header: "Authorization"
 				secret: "api-token"

@@ -312,7 +312,7 @@ spec:
         if: '$(has(source.cfg.data.mode) && source.cfg.data.mode == "on")'
 ```
 
-When you apply an Application, admission checks the conditions whose reads it can type, which are `context` and `source` reads:
+When you apply an Application, admission checks the conditions whose reads it can type: `context` and `source` reads, `each.index`, and `each.item` when the loop's items are a literal list or come from a source:
 
 - **The result must be a bool.** With `if: '$(source.cfg.data.mode)'`, a string, the Application is refused:
 

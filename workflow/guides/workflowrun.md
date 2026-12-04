@@ -139,7 +139,10 @@ spec:
         properties:
           <parameter values>
         if: <optional condition to decide whether this step runs>
-        forEach: <optional list to run the step once per item; needs a 0.8 controller>
+        forEach:             # optional: run the step once per item; needs a 0.8 controller
+          items: <the list>  # or from: <a workflow variable holding the list>
+          key: <optional list of item fields that name each item's sub-step>
+          mode: <optional StepByStep or DAG>
         timeout: <optional timeout for the step>
         outputs:
           - name: <output name>
@@ -196,7 +199,7 @@ steps:
 
 ### forEach and expressions
 
-Under a 0.8 controller (see the caution in [Before you start](#before-you-start)), a WorkflowRun's steps can use [forEach](steps/for-each.md) and [`$( )` expressions](steps/expressions.md) as an Application's do.
+Under a 0.8 controller (see the caution in [Before you start](#before-you-start)), a WorkflowRun's steps can use [forEach](steps/for-each.md) and [`$( )` expressions](steps/expressions.md), as they do in an Application.
 
 - **forEach with a literal list** needs nothing else.
 - **`$( )` expressions**, in properties, `forEach.items` or `if`, need two things:
@@ -247,6 +250,7 @@ spec:
 `key: [name]` names each item's sub-step by its `name` instead of its position ([Naming items by a key](steps/for-each.md#key)):
 
 ```shell
+kubectl create namespace team-a
 kubectl apply -f loop.yaml
 kubectl get workflowrun loop -n team-a -o jsonpath='{.status.status}'
 kubectl get workflowrun loop -n team-a -o jsonpath='{range .status.steps[*]}{.name}{"\t"}{.phase}{"\n"}{range .subSteps[*]}{"  "}{.name}{"\t"}{.phase}{"\n"}{end}{end}'
@@ -288,7 +292,7 @@ steps:
           from: shared-deploy
 ```
 
-A WorkflowRun in `team-a` runs it by name. `team-a` has no Workflow called `shared-deploy`, so the one in `vela-system` is used:
+A WorkflowRun in `team-a` (create the namespace first if you skipped the example above) runs it by name. `team-a` has no Workflow called `shared-deploy`, so the one in `vela-system` is used:
 
 ```yaml title="from-system.yaml"
 apiVersion: core.oam.dev/v1alpha1
