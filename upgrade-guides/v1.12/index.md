@@ -429,6 +429,12 @@ render in v1.11 for some inputs (`container-ports`, `init-container`, `k8s-updat
 - **The `request` step** accepts any reply. The body is available as `responseBody`, and parsed as
   `response` only when it is JSON, so an empty or plain-text reply no longer fails the step. A
   status of 400 now fails the step, as other 4xx statuses already did.
+- **`#HTTPPost`, `#HTTPPut` and `#HTTPDelete` from `vela/http` send their method.** In v1.10 and
+  v1.11 they sent a GET, body included, without an error. A step definition, or any other
+  definition, that calls them now sends a POST, PUT or DELETE, so check that each endpoint expects
+  it: until now it received a GET. `http.#HTTPDo` with `$params.method`, the built-in steps and the
+  legacy `vela/op` actions always sent the right method. The `vela-workflow` addon runs workflow
+  v0.7, which still sends a GET.
 - **A `$( )` step condition that cannot be evaluated fails the step**, with the evaluation error in
   its message, rather than skipping it. A CUE `if` that errors still skips the step, as in v1.11.
 - A `dependsOn` cycle is admitted, and the Application waits without a message. Check your DAGs

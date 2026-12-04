@@ -163,6 +163,8 @@ template: {
 
 `http.#HTTPDo` times out after 3s unless the definition sets `request.timeout` (a Go duration, at most the controller's maximum, 60s by default). This example does not, so for a slower endpoint add a `timeout` parameter and set it in `request`, beside `header`. KubeVela ships a fuller `request` step, with `timeout`, `headersFromSecret` and `ratelimiter`; see [Built-in Workflow Steps](/docs/next/end-user/workflow/built-in-workflow-defs#request). Requests go straight to their destination: the controller's `HTTP_PROXY` and `HTTPS_PROXY` settings are not used.
 
+`http.#HTTPGet`, `#HTTPPost`, `#HTTPPut` and `#HTTPDelete` are `http.#HTTPDo` with `$params.method` set. Before workflow v0.8 (KubeVela v1.11 and earlier, and the `vela-workflow` addon), `#HTTPPost`, `#HTTPPut` and `#HTTPDelete` sent a GET, body included, without an error. A step written against those versions now sends the method it names; where an endpoint relied on the GET, set `$params.method` on `http.#HTTPDo` explicitly.
+
 To send a token without writing it in the definition or the Application, take the header from a Secret with `request.headersFromSecret`. Each item names the `header` to set, the `secret`, and the `key` whose value becomes the header's whole value, such as `Bearer <token>`. The Secret is read from the namespace of the Application or WorkflowRun running the step:
 
 ```cue
