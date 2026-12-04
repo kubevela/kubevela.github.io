@@ -34,7 +34,7 @@ These are the same shape as on `ComponentDefinition`. See the [ComponentDefiniti
 
 ## Example
 
-A `team-settings` source that reads the data of a ConfigMap in the Application's own namespace. Put it in your module's `sources/` folder, and import that package in `cmd/register/main.go` (see the [module layout](./modules.md#package-structure); `vela def init-module` creates neither); `vela def gen-module` writes the generated CUE under `sources/` too.
+A `team-settings` source that reads the data of a ConfigMap in the namespace being rendered for (`context.namespace`). That is usually the Application's namespace. It differs when a topology or override policy places the component in another namespace; `context.appNamespace` is always the Application's own namespace (see [`context`](../source/authoring-source-definition.md#context)). Put it in your module's `sources/` folder, and import that package in `cmd/register/main.go` (see the [module layout](./modules.md#package-structure); `vela def init-module` creates neither); `vela def gen-module` writes the generated CUE under `sources/` too.
 
 <Tabs groupId="defkit-example">
 <TabItem value="go" label="Go (defkit)">
@@ -46,7 +46,7 @@ import "github.com/oam-dev/kubevela/pkg/definition/defkit"
 
 func TeamSettings() *defkit.SourceDefinition {
 	return defkit.NewSource("team-settings").
-		Description("Reads a ConfigMap's data from the Application's own namespace.").
+		Description("Reads a ConfigMap's data from the namespace being rendered for.").
 		WithImports("vela/kube").
 		Schema(defkit.Map("data").Of(defkit.ParamTypeString)).
 		StorageTTL("5m").
@@ -84,7 +84,7 @@ import (
 	type: "source"
 	annotations: {}
 	labels: {}
-	description: "Reads a ConfigMap's data from the Application's own namespace."
+	description: "Reads a ConfigMap's data from the namespace being rendered for."
 }
 
 template: {
