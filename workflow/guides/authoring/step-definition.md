@@ -163,6 +163,27 @@ template: {
 
 `http.#HTTPDo` times out after 3s unless the definition sets `request.timeout` (a Go duration, at most the controller's maximum, 60s by default). This example does not, so for a slower endpoint add a `timeout` parameter and set it in `request`, beside `header`. KubeVela ships a fuller `request` step, with `timeout`, `headersFromSecret` and `ratelimiter`; see [Built-in Workflow Steps](/docs/next/end-user/workflow/built-in-workflow-defs#request). Requests go straight to their destination: the controller's `HTTP_PROXY` and `HTTPS_PROXY` settings are not used.
 
+To send a token without writing it in the definition or the Application, take the header from a Secret with `request.headersFromSecret`. Each item names the `header` to set, the `secret`, and the `key` whose value becomes the header's whole value, such as `Bearer <token>`. The Secret is read from the namespace of the Application or WorkflowRun running the step:
+
+```cue
+req: http.#HTTPDo & {
+	$params: {
+		method: "POST"
+		url:    parameter.url
+		request: {
+			body: json.Marshal(parameter.body)
+			headersFromSecret: [{
+				header: "Authorization"
+				secret: "api-token"
+				key:    "token"
+			}]
+		}
+	}
+}
+```
+
+If the Secret or the key is missing, the step fails and its message names them. The legacy `vela/op` package's `op.#HTTPDo` has no `headersFromSecret`: there the field is accepted and ignored.
+
 Use `vela def apply my-request.cue` to deploy this Definition to the cluster, then we can use this custom step directly in the Application.
 
 Deploy the following Application: The first step of the workflow will send an HTTP request to get the information of the KubeVela repository; at the same time, this step will use the star number of the KubeVela repository as the Output, the next step will use this Output as a parameter, and sent it as message to the Slack:

@@ -86,6 +86,35 @@ report-failure	succeeded	Could not read the repository from GitHub
 
 The run is `failed` because one of its steps failed, even though the fallback ran.
 
+## Send a token from a Secret
+
+An API that needs a token gets it in a header. So that the token is not written in the WorkflowRun, put the header's whole value in a Secret, in the run's namespace. Replace `<token>` with your token:
+
+```yaml title="api-token.yaml"
+apiVersion: v1
+kind: Secret
+metadata:
+  name: api-token
+  namespace: default
+stringData:
+  token: Bearer <token>
+```
+
+Then name it in the `request` step's `headersFromSecret`: the `header` to set, the `secret`, and the `key` that holds the value.
+
+```yaml
+      - name: call-with-token
+        type: request
+        properties:
+          url: https://api.example.com/with-token
+          headersFromSecret:
+            - header: Authorization
+              secret: api-token
+              key: token
+```
+
+The request carries the Secret's value, `Bearer <token>`, as its `Authorization` header. If the Secret or the key is missing, the step fails and its message names them. In an Application, the Secret is read from the Application's namespace.
+
 ## Clean up
 
 ```shell
