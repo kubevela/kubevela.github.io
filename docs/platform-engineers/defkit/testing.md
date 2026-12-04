@@ -99,6 +99,26 @@ rendered := comp.Render(ctx, defkit.SkipCompile())
 | `.Data() map[string]any` | Returns the full resolved resource data as a map. |
 | `.Get(path string) any` | Retrieves a resolved value at the given path. Supports dot-notation (`"spec.replicas"`), array indices (`"spec.containers[0].image"`), and bracket notation (`"metadata.labels[app.oam.dev/name]"`). Returns `nil` if the path does not exist or the field was not set for the given test parameters. |
 
+## `comp.EvaluateCUE()`
+
+`comp.EvaluateCUE(ctx *TestContextBuilder) (*EvaluatedOutputs, error)` evaluates the component's **generated CUE** with the test context as fixtures. `Render()` walks the Go model. `EvaluateCUE` runs what KubeVela will run, so schema defaults, validators, raw CUE, references and comprehensions all take effect. The result has `Primary map[string]any` and `Auxiliary map[string]map[string]any`; a validator that fails, or CUE that does not evaluate, comes back as the error.
+
+| Check | What it does | Definitions |
+|---|---|---|
+| `defkit.ValidateGeneratedCUE(def)` | Compiles the generated CUE; needs no fixtures | Any kind |
+| `comp.Render(ctx)` / `comp.RenderAll(ctx)` | Runs the Go model; compiles the CUE first unless `SkipCompile()` | Components |
+| `comp.EvaluateCUE(ctx)` | Evaluates the generated CUE with fixtures | Components |
+
+For a component whose Deployment sets `metadata.name` from `vela.Name()`:
+
+```go
+outputs, err := comp.EvaluateCUE(defkit.TestContext().WithName("shop"))
+Expect(err).NotTo(HaveOccurred())
+Expect(outputs.Primary["metadata"]).To(HaveKeyWithValue("name", "shop"))
+```
+
+Use it for a validator built with `Validate` or `ValidateValue`, which `Render()` does not run: with both regions set to `us-west-2`, the [replica-region example](./definition-component.md#a-validator-message-that-names-the-bad-value) returns an error that contains `region 'us-west-2' must not match the primary region`.
+
 ## Accessor Methods (Structure Inspection)
 
 These methods on `*ComponentDefinition` (and its siblings `TraitDefinition`, `PolicyDefinition`, `WorkflowStepDefinition`) let you inspect the definition's declared structure without rendering.
