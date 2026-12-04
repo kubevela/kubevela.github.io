@@ -139,6 +139,7 @@ spec:
         properties:
           <parameter values>
         if: <optional condition to decide whether this step runs>
+        forEach: <optional list to run the step once per item; needs a 0.8 controller>
         timeout: <optional timeout for the step>
         outputs:
           - name: <output name>
@@ -192,6 +193,74 @@ steps:
     properties:
       image: crccheck/hello-world
 ```
+
+### forEach and expressions
+
+Under a 0.8 controller (see the caution in [Before you start](#before-you-start)), a WorkflowRun's steps can use [forEach](steps/for-each.md) and [`$( )` expressions](steps/expressions.md) as an Application's do.
+
+- **forEach with a literal list** needs nothing else.
+- **`$( )` expressions**, in properties, `forEach.items` or `if`, need two things:
+  - the controller's `EnableCelExpressions` gate, set with the `vela-workflow` chart value `workflow.enableCelExpressions=true` (alpha, off by default; see [Install](../getting-started/install.md));
+  - the annotation `workflowrun.oam.dev/cel-expressions: "true"` on the WorkflowRun. The Application annotation, `app.oam.dev/cel-expressions`, does not count here.
+
+A WorkflowRun has no `source` to read, and its expressions are not type-checked when you apply it: a wrong type or a missing `has()` guard shows up when the step runs. See [Standalone WorkflowRun](steps/expressions.md#workflowrun) for the differences from an Application.
+
+This WorkflowRun writes one ConfigMap per item, naming each from the item, then runs a last step only if the loop succeeded:
+
+```yaml title="loop.yaml"
+apiVersion: core.oam.dev/v1alpha1
+kind: WorkflowRun
+metadata:
+  name: loop
+  namespace: team-a
+  annotations:
+    workflowrun.oam.dev/cel-expressions: "true"
+spec:
+  workflowSpec:
+    steps:
+      - name: cms
+        type: apply-object
+        forEach:
+          items:
+            - {name: alpha}
+            - {name: beta}
+          key: [name]
+        properties:
+          value:
+            apiVersion: v1
+            kind: ConfigMap
+            metadata:
+              name: '$("wr-" + each.item.name)'
+              namespace: team-a
+      - name: gated
+        type: apply-object
+        if: '$(steps.cms.succeeded)'
+        properties:
+          value:
+            apiVersion: v1
+            kind: ConfigMap
+            metadata:
+              name: wr-gated
+              namespace: team-a
+```
+
+`key: [name]` names each item's sub-step by its `name` instead of its position ([Naming items by a key](steps/for-each.md#key)):
+
+```shell
+kubectl apply -f loop.yaml
+kubectl get workflowrun loop -n team-a -o jsonpath='{.status.status}'
+kubectl get workflowrun loop -n team-a -o jsonpath='{range .status.steps[*]}{.name}{"\t"}{.phase}{"\n"}{range .subSteps[*]}{"  "}{.name}{"\t"}{.phase}{"\n"}{end}{end}'
+```
+
+```console
+succeeded
+cms	succeeded
+  cms-alpha	succeeded
+  cms-beta	succeeded
+gated	succeeded
+```
+
+The run wrote the ConfigMaps `wr-alpha`, `wr-beta` and `wr-gated`. A WorkflowRun's phase is in `status.status`, not `status.phase`; `kubectl get workflowrun` shows it in the `PHASE` column.
 
 ### Share a Workflow from vela-system
 
