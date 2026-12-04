@@ -163,6 +163,31 @@ template: {
 
 `http.#HTTPDo` times out after 3s unless the definition sets `request.timeout` (a Go duration, at most the controller's maximum, 60s by default). This example does not, so for a slower endpoint add a `timeout` parameter and set it in `request`, beside `header`. KubeVela ships a fuller `request` step, with `timeout`, `headersFromSecret` and `ratelimiter`; see [Built-in Workflow Steps](/docs/next/end-user/workflow/built-in-workflow-defs#request). Requests go straight to their destination: the controller's `HTTP_PROXY` and `HTTPS_PROXY` settings are not used.
 
+`http.#HTTPGet`, `#HTTPPost`, `#HTTPPut` and `#HTTPDelete` are `http.#HTTPDo` with `$params.method` set. Before workflow v0.8 (KubeVela v1.11 and earlier, and the `vela-workflow` addon), `#HTTPPost`, `#HTTPPut` and `#HTTPDelete` sent a GET, body included, without an error. A step written against those versions now sends the method it names; where an endpoint relied on the GET, set `$params.method` on `http.#HTTPDo` explicitly.
+
+To send a token without writing it in the definition or the Application, take the header from a Secret with `request.headersFromSecret`. Each item names the `header` to set, the `secret`, and the `key` whose value becomes the header's whole value, such as `Bearer <token>`. The Secret is read from the namespace of the Application or WorkflowRun running the step:
+
+```cue
+req: http.#HTTPDo & {
+	$params: {
+		method: "POST"
+		url:    parameter.url
+		request: {
+			if parameter.body != _|_ {
+				body: json.Marshal(parameter.body)
+			}
+			headersFromSecret: [{
+				header: "Authorization"
+				secret: "api-token"
+				key:    "token"
+			}]
+		}
+	}
+}
+```
+
+If the Secret or the key is missing, the step fails and its message names them. The legacy `vela/op` package's `op.#HTTPDo` has no `headersFromSecret`: there the field is accepted and ignored.
+
 Use `vela def apply my-request.cue` to deploy this Definition to the cluster, then we can use this custom step directly in the Application.
 
 Deploy the following Application: The first step of the workflow will send an HTTP request to get the information of the KubeVela repository; at the same time, this step will use the star number of the KubeVela repository as the Output, the next step will use this Output as a parameter, and sent it as message to the Slack:
@@ -208,6 +233,42 @@ A workflow step can be tested without an Application or a real cluster: `vela de
 against a local API server, with calls that would leave it, such as HTTP, answered by mocks. See
 [Testing workflow steps](/docs/next/platform-engineers/cue/definition-testing#testing-workflow-steps).
 :::
+
+## When the template does not compile
+
+KubeVela compiles a WorkflowStepDefinition's template when you apply it, with `vela def apply` or `kubectl apply`, and refuses one that does not compile. This step definition is missing a closing brace:
+
+```yaml title="broken-step.yaml"
+apiVersion: core.oam.dev/v1beta1
+kind: WorkflowStepDefinition
+metadata:
+  name: broken-step
+  namespace: vela-system
+spec:
+  schematic:
+    cue:
+      template: |
+        import "vela/op"
+
+        wait: op.#ConditionalWait & {
+          continue: true
+        parameter: {}
+```
+
+```console
+Error from server (Forbidden): error when creating "broken-step.yaml": admission webhook "validating.core.oam-dev.v1beta1.workflowstepdefinitions" denied the request: expected '}', found 'EOF' (requestUID=...)
+```
+
+The message is the CUE error. Other templates the check refuses:
+
+| Template | Message |
+|---|---|
+| imports a package that does not exist, such as `import "vela/nope"` | `builtin package "vela/nope" undefined` |
+| gives a field two values, such as `replicas: int & 3` and then `replicas: 4` | `parameter.replicas: conflicting values 4 and 3` |
+
+The check runs in vela-core's admission webhook. The standalone `vela-workflow` controller checks only WorkflowRuns, so where it runs without KubeVela, a step definition is not compiled until a step uses it.
+
+An error that depends on values known only when the step runs, such as what an action returns, shows up then. Such a step fails with reason `Execute`, its message is the CUE error, and it is retried like any failed step (see [Step phases](../../concepts/lifecycle.md#step-phases)). Workflow controllers before v0.7.3, including the v0.7.2 image the `vela-workflow` addon runs, could report such a step as `succeeded` on a later reconcile.
 
 ## HTTP limits
 

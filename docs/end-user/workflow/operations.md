@@ -14,6 +14,63 @@ Once an Application's workflow is terminated with `vela workflow terminate my-ap
 
 `vela workflow restart my-app` runs the whole workflow again from the first step, whatever state it is in; add `--step <name>` to restart from that step, which must be one that failed (a step that succeeded or is still running is refused). See [Restart Workflow](/workflow/next/guides/operations#restart-workflow).
 
+### A restart refreshes passed data
+
+A restart runs the steps again, so the values they pass to components through [`inputs`](./component-dependency-parameter.md#inputs) are read again too. A component whose value has changed is dispatched again with the new value, even though the Application itself is unchanged; one whose properties come out the same is left as it is.
+
+In this Application the `read` step reads a value from the ConfigMap `redispatch-src` and passes it to the `echo` component, which writes it into the ConfigMap `redispatch-echo`:
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: redispatch
+  namespace: default
+spec:
+  components:
+    - name: echo
+      type: k8s-objects
+      inputs:
+        - from: val
+          parameterKey: objects[0].data.value
+      properties:
+        objects:
+          - apiVersion: v1
+            kind: ConfigMap
+            metadata:
+              name: redispatch-echo
+            data:
+              value: placeholder
+  workflow:
+    steps:
+      - name: read
+        type: read-object
+        properties:
+          apiVersion: v1
+          kind: ConfigMap
+          name: redispatch-src
+          namespace: default
+        outputs:
+          - name: val
+            valueFrom: output.value.data["value"]
+      - name: apply
+        type: apply-component
+        properties:
+          component: echo
+```
+
+With `redispatch-src` holding `value: v1`, the first run writes `v1` into `redispatch-echo`. Change the source to `v2` and restart:
+
+```bash
+kubectl create configmap redispatch-src -n default --from-literal=value=v2 --dry-run=client -o yaml | kubectl apply -f -
+vela workflow restart redispatch -n default
+kubectl get configmap redispatch-echo -n default -o jsonpath='{.data.value}'
+```
+
+```console
+v2
+```
+
 ### Scheduled Restarts
 
 An Application's workflow can schedule its own re-execution with the `restart-workflow` step. This enables periodic tasks, delayed execution, or time-based orchestration. See the [restart-workflow step documentation](./built-in-workflow-defs.md#restart-workflow) for examples.
@@ -38,6 +95,7 @@ The annotation accepts three formats:
 
 How the controller handles it:
 
+- A scheduled restart does not hold up an Application's first run, or the run of a new revision: both start at once. An Application created with `app.oam.dev/restart-workflow: "1h"` runs its workflow straight away, and the first restart comes an hour after that run finishes.
 - A timestamp or `"true"` is copied to `status.workflowRestartScheduledAt` and the annotation is removed, so it fires once.
 - A duration stays on the Application. Each next restart is counted from the end of the last finished run, so `24h` means 24 hours after the previous run finished, not every 24 hours on the clock.
 - A restart that comes due while a run is still executing or suspended waits for that run to finish, then runs. If the run started after the requested time, it already answered the request and no extra run happens.

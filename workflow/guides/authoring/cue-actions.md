@@ -255,6 +255,10 @@ Send HTTP request to the specified URL.
 
 `request.body` is a string, so marshal a struct with `json.Marshal` before you send it.
 
+:::caution
+`op.#HTTPDo` cannot take a header from a Secret. A `headersFromSecret` field in `request` is accepted, since `request` allows extra fields, and then ignored, so the header is not sent. Use `http.#HTTPDo` from `vela/http`, which supports it: see [the step definition guide](step-definition.md#deliver-a-simple-workflow-step).
+:::
+
 `tls_config.secret` names a Secret holding `ca.crt` to trust the server, and `client.crt` with `client.key` for a client certificate. The Secret is read from the step's namespace unless `tls_config.namespace` names another one. A Secret in another namespace is only read when the Application runs as a user (with authentication on) who may get it there; otherwise the step fails.
 
 Every request is bounded by the controller: it times out after 3s unless `request.timeout` says otherwise, and a timeout over the maximum, or a response body over the size limit, fails the step. See [HTTP limits](step-definition.md#http-limits) for the defaults, the flags that change them and the hosts a request can never reach.
