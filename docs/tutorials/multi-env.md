@@ -51,7 +51,7 @@ Environments usually differ in environment variables, replicas or resource limit
 
 ![override-policy](https://kubevela.io/images/1.5/override-policy.jpg)
 
-See the [override policy](../end-user/policies/references.md#override) reference for its parameters.
+See the [override policy](/docs/next/reference/definitions/policy/override/) reference for its parameters.
 
 ### 4. Deploy
 

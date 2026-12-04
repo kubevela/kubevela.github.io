@@ -50,7 +50,7 @@ template: {
 
 CUE provides a series of [basic builtin packages](https://cuelang.org/docs/concepts/packages/#builtin-packages), such as: `regexp`, `json`, `strings`, `math`, etc.
 
-KubeVela adds its own packages for the things a step does: `vela/http` sends HTTP requests, `vela/kube` reads and writes Kubernetes objects, `vela/builtin` waits, fails or groups actions, and so on. [Built-in Workflow Operations](cue-actions.md#packages-a-step-can-import) lists them all. Every action in these packages takes its inputs under `$params` and fills in its results under `$returns`.
+KubeVela adds its own packages for the things a step does: `vela/http` sends HTTP requests, `vela/kube` reads and writes Kubernetes objects, `vela/builtin` waits, fails or groups actions, and so on. [Built-in Workflow Operations](/workflow/next/reference/providers/) lists them all. Every action in these packages takes its inputs under `$params` and fills in its results under `$returns`.
 
 Now we can import `vela/http` and CUE's `encoding/json`, use `http.#HTTPDo` to send the request the user asked for, and use `json.Marshal()` to turn the body into a string:
 
@@ -161,7 +161,7 @@ template: {
 }
 ```
 
-`http.#HTTPDo` times out after 3s unless the definition sets `request.timeout` (a Go duration, at most the controller's maximum, 60s by default). This example does not, so for a slower endpoint add a `timeout` parameter and set it in `request`, beside `header`. KubeVela ships a fuller `request` step, with `timeout`, `headersFromSecret` and `ratelimiter`; see [Built-in Workflow Steps](/docs/next/end-user/workflow/built-in-workflow-defs#request). Requests go straight to their destination: the controller's `HTTP_PROXY` and `HTTPS_PROXY` settings are not used.
+`http.#HTTPDo` times out after 3s unless the definition sets `request.timeout` (a Go duration, at most the controller's maximum, 60s by default). This example does not, so for a slower endpoint add a `timeout` parameter and set it in `request`, beside `header`. KubeVela ships a fuller `request` step, with `timeout`, `headersFromSecret` and `ratelimiter`; see [Built-in Workflow Steps](/docs/next/reference/definitions/workflowstep/request/). Requests go straight to their destination: the controller's `HTTP_PROXY` and `HTTPS_PROXY` settings are not used.
 
 Use `vela def apply my-request.cue` to deploy this Definition to the cluster, then we can use this custom step directly in the Application.
 
@@ -319,7 +319,7 @@ What a step reads from `context` depends on where it runs.
 
 ## Legacy `vela/op`
 
-Step definitions written for older releases import `vela/op`, a single package holding most of the actions above without `$params` and `$returns` (`op.#HTTPDo & {method: ..., url: ...}`, then `response.statusCode`). It still works, so existing steps need no change; write new steps on the packages above. [Built-in Workflow Operations](cue-actions.md) is its reference.
+Step definitions written for older releases import `vela/op`, a single package holding most of the actions above without `$params` and `$returns` (`op.#HTTPDo & {method: ..., url: ...}`, then `response.statusCode`). It still works, so existing steps need no change; write new steps on the packages above. [Built-in Workflow Operations](/workflow/next/reference/providers/) is its reference.
 
 ## Kubernetes API for WorkflowStepDefinition
 

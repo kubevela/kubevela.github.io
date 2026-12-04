@@ -140,4 +140,4 @@ You can define any Kubernetes API objects in policies if you want.
 
 ## Policies that render nothing
 
-Some built-in policies, such as `topology`, `override` and `garbage-collect`, are read by the controller and render nothing. You cannot write one of these as a definition. The [built-in policy reference](../../end-user/policies/references.md) lists them all.
+Some built-in policies, such as `topology`, `override` and `garbage-collect`, are read by the controller and render nothing. You cannot write one of these as a definition. The [built-in policy reference](/docs/v1.10/reference/definitions/policy/) lists them all.
