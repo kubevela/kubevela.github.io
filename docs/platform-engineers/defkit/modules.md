@@ -124,9 +124,11 @@ my-platform/
 ├── policies/
 │   ├── override.go          # PolicyDefinition: parameter override
 │   └── garbage-collect.go   # PolicyDefinition: GC policies
-└── workflowsteps/
-    ├── deploy.go             # WorkflowStepDefinition: deploy step
-    └── apply-object.go      # WorkflowStepDefinition: apply K8s object
+├── workflowsteps/
+│   ├── deploy.go            # WorkflowStepDefinition: deploy step
+│   └── apply-object.go      # WorkflowStepDefinition: apply K8s object
+└── sources/
+    └── team-settings.go     # SourceDefinition: reads a ConfigMap
 ```
 
 </details>

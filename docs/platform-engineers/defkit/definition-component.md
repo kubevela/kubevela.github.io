@@ -78,7 +78,7 @@ _validateReplicaRegion: {
 }
 ```
 
-With `region` and `primaryRegion` both `us-west-2`, the error names the value: `_validateReplicaRegion."region 'us-west-2' must not match the primary region": conflicting values true and false`. CUE reports a validator only once its message is concrete, so a message that reads an optional parameter reports only when that parameter is set. For a fixed message, `Validate(msg)` is simpler.
+With `region` and `primaryRegion` both `us-west-2`, the error names the value: `parameter._validateReplicaRegion."region 'us-west-2' must not match the primary region": conflicting values true and false`. CUE reports a validator only once its message is concrete, so a message that reads an optional parameter reports only when that parameter is set. For a fixed message, `Validate(msg)` is simpler.
 
 ### Health & Status
 

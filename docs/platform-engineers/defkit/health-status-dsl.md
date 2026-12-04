@@ -132,15 +132,24 @@ import "github.com/oam-dev/kubevela/pkg/definition/defkit"
 
 func WebWithLB() *defkit.ComponentDefinition {
 	h := defkit.Health()
+	vela := defkit.VelaCtx()
 	svc := defkit.NewHealthScope("context.outputs.service")
 	return defkit.NewComponent("web-with-lb").
 		Workload("apps/v1", "Deployment").
 		Params(defkit.String("image")).
 		Template(func(tpl *defkit.Template) {
 			tpl.Output(defkit.NewResource("apps/v1", "Deployment").
-				Set("spec.template.spec.containers[0].image", defkit.ParamRef("image")))
+				Set("metadata.name", vela.Name()).
+				Set("spec.selector.matchLabels[app.oam.dev/component]", vela.Name()).
+				Set("spec.template.metadata.labels[app.oam.dev/component]", vela.Name()).
+				Set("spec.template.spec.containers[0].name", vela.Name()).
+				Set("spec.template.spec.containers[0].image", defkit.ParamRef("image")).
+				Set("spec.template.spec.containers[0].ports[0].containerPort", defkit.Lit(80)))
 			tpl.Outputs("service", defkit.NewResource("v1", "Service").
-				Set("spec.type", defkit.Lit("LoadBalancer")))
+				Set("metadata.name", vela.Name()).
+				Set("spec.type", defkit.Lit("LoadBalancer")).
+				Set("spec.selector[app.oam.dev/component]", vela.Name()).
+				Set("spec.ports[0].port", defkit.Lit(80)))
 		}).
 		HealthPolicyExpr(h.And(
 			h.Condition("Available").IsTrue(),

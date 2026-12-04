@@ -14,7 +14,7 @@ import TabItem from '@theme/TabItem';
 | Method | Description |
 |---|---|
 | `.Schema(fields ...Param)` | Declares the fields of the resolved `output` that an Application may read, written as the `schema:` block. Admission checks every `$(source...)` read against it, and the controller checks the resolved output against it as a closed struct. A source must declare at least one field. |
-| `.StorageTTL(ttl string)` | Sets how long a resolved value stays fresh, as a Go duration such as `"5m"`. Written as `storage: storageTTL`. Leave it out for the controller default (`15m`). |
+| `.StorageTTL(ttl string)` | Sets how long a resolved value stays fresh, as a Go duration such as `"5m"`. Written as `storageTTL` inside the `storage:` block. Leave it out for the controller default (`15m`). |
 | `.OnStaleFailure(policy StaleFailurePolicy)` | Sets what a read does when a refresh fails and only a stale value is cached: `defkit.StaleUseStale` (`"use-stale"`, the default) serves the stale value; `defkit.StaleFail` (`"fail"`) fails the read. See [When a refresh fails](../source/caching-and-operations.md#when-a-refresh-fails). |
 | `.TemplateBody(body string)` | The fetch logic, as CUE: the `output:` the source resolves to and the CueX calls that produce it. It runs only on a cache miss or when the entry has expired. |
 | `.Deprecated()` | Marks the source deprecated. See [Deprecate a definition](./definition-register.md#deprecate-a-definition). |
@@ -34,7 +34,7 @@ These are the same shape as on `ComponentDefinition`. See the [ComponentDefiniti
 
 ## Example
 
-A `team-settings` source that reads the data of a ConfigMap in the Application's own namespace. Put it in your module's `sources/` folder; `vela def gen-module` writes the generated CUE under `sources/` too.
+A `team-settings` source that reads the data of a ConfigMap in the Application's own namespace. Put it in your module's `sources/` folder (see the [module layout](./modules.md)); `vela def gen-module` writes the generated CUE under `sources/` too.
 
 <Tabs groupId="defkit-example">
 <TabItem value="go" label="Go (defkit)">

@@ -49,7 +49,7 @@ The scaffold gives you:
 ```text
 my-platform/
 ├── cmd/register/main.go   # loads every definition; the vela def commands run it
-├── components/            # also traits/, policies/, workflowsteps/
+├── components/            # also traits/, policies/, workflowsteps/, sources/
 ├── go.mod
 └── module.yaml            # module name, description, placement, hooks
 ```
