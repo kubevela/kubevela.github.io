@@ -17,6 +17,7 @@ import TabItem from '@theme/TabItem';
 | `.Annotations(map[string]string)` | Sets annotations on the `ComponentDefinition` itself, not on the workload. Use them for UI hints, categories or your own tooling. |
 | `.Labels(map[string]string)` | Sets labels on the `ComponentDefinition` itself. `ui-hidden: "true"` hides it from VelaUX; any other label works for filtering definitions. |
 | `.Version(v string)` | Sets the definition version. Use it when several versions of the same definition sit side by side, so an Application can pick one. |
+| `.Deprecated()` | Marks the definition deprecated: a new use is refused unless the Application opts in. See [Deprecate a definition](./definition-register.md#deprecate-a-definition). |
 
 ### Workload
 

@@ -42,6 +42,7 @@ These methods are the same shape as on `ComponentDefinition`. See the [Component
 | `.Annotations(map[string]string)` | Annotations on the TraitDefinition CR itself (not on the patched resource). |
 | `.Labels(map[string]string)` | Labels on the TraitDefinition CR. Use `ui-hidden: "true"` to hide from the dashboard. |
 | `.Version(v string)` | Definition version string for versioned selection. |
+| `.Deprecated()` | Marks the definition deprecated: a new use is refused unless the Application opts in. See [Deprecate a definition](./definition-register.md#deprecate-a-definition). |
 | `.Params(params ...Param)` | Adds parameter definitions that become the `parameter: { ... }` block in CUE (insertion order preserved). |
 | `.Param(param Param)` | Adds a single parameter — incremental equivalent of `Params()`. |
 | `.Template(fn func(tpl *Template))` | Provides the patch template closure. For container mutation, call `tpl.UsePatchContainer(config)` inside. Use `tpl.Patch()` for the patch block. |

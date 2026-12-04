@@ -17,6 +17,7 @@ import TabItem from '@theme/TabItem';
 | `.StorageTTL(ttl string)` | Sets how long a resolved value stays fresh, as a Go duration such as `"5m"`. Written as `storage: storageTTL`. Leave it out for the controller default (`15m`). |
 | `.OnStaleFailure(policy StaleFailurePolicy)` | Sets what a read does when a refresh fails and only a stale value is cached: `defkit.StaleUseStale` (`"use-stale"`, the default) serves the stale value; `defkit.StaleFail` (`"fail"`) fails the read. See [When a refresh fails](../source/caching-and-operations.md#when-a-refresh-fails). |
 | `.TemplateBody(body string)` | The fetch logic, as CUE: the `output:` the source resolves to and the CueX calls that produce it. It runs only on a cache miss or when the entry has expired. |
+| `.Deprecated()` | Marks the source deprecated. See [Deprecate a definition](./definition-register.md#deprecate-a-definition). |
 ### Shared base methods
 
 These are the same shape as on `ComponentDefinition`. See the [ComponentDefinition page](./definition-component.md) for the longer descriptions.

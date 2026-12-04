@@ -47,6 +47,7 @@ These methods are the same shape as on `ComponentDefinition`. See the [Component
 | `.Annotations(map[string]string)` | Annotations on the PolicyDefinition CR itself. |
 | `.Labels(map[string]string)` | Labels on the PolicyDefinition CR. |
 | `.Version(v string)` | Definition version string for versioned selection. |
+| `.Deprecated()` | Marks the definition deprecated: a new use is refused unless the Application opts in. See [Deprecate a definition](./definition-register.md#deprecate-a-definition). |
 | `.Params(params ...Param)` | Adds parameter definitions that become the `parameter: { ... }` block (insertion order preserved). |
 | `.Param(param Param)` | Adds a single parameter — incremental equivalent of `Params()`. |
 | `.Helper(name string, param Param)` | Registers a named CUE helper type definition emitted as `#Name: { ... }` before the `parameter` block. Other params reference helpers via `.WithSchemaRef("Name")`. |
