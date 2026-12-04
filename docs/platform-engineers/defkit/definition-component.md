@@ -40,6 +40,46 @@ import TabItem from '@theme/TabItem';
 | `.Validators(validators ...*Validator)` | Adds rules that check several parameters together, e.g. "if A is set then B must be set too". Each becomes a `_validate*` block in the parameter schema. Build them with `Validate(msg).FailWhen(cond)`, or with `ValidateValue(message Value)` when the message is built from an expression, so it can say which entry failed. |
 | `.ConditionalParams(block *ConditionalParamBlock)` | Adds parameters that only exist when another parameter has a given value, e.g. `strategy` and `maxSurge` only when `kind == "Deployment"`. Generates `if parameter.kind == "Deployment" {...}` blocks in the parameter schema. |
 
+#### A validator message that names the bad value
+
+`ValidateValue(message Value)` takes the message as an expression, so it can quote what the user passed. Build it with `defkit.Interpolation`:
+
+```go
+package components
+
+import "github.com/oam-dev/kubevela/pkg/definition/defkit"
+
+func ReplicaRegion() *defkit.ComponentDefinition {
+	return defkit.NewComponent("replica-region").
+		Workload("v1", "ConfigMap").
+		Params(defkit.String("region"), defkit.String("primaryRegion")).
+		Validators(
+			defkit.ValidateValue(defkit.Interpolation(
+				defkit.Lit("region '"), defkit.ParamRef("region"), defkit.Lit("' must not match the primary region"),
+			)).
+				FailWhen(defkit.Eq(defkit.ParamRef("region"), defkit.ParamRef("primaryRegion"))).
+				WithName("_validateReplicaRegion"),
+		).
+		Template(func(tpl *defkit.Template) {
+			tpl.Output(defkit.NewResource("v1", "ConfigMap").Set("data.region", defkit.ParamRef("region")))
+		})
+}
+```
+
+The generated validator puts the message in a `let`:
+
+```cue
+_validateReplicaRegion: {
+	let _message = "region '\(parameter.region)' must not match the primary region"
+	(_message): true
+	if parameter.region == parameter.primaryRegion {
+		(_message): false
+	}
+}
+```
+
+With `region` and `primaryRegion` both `us-west-2`, the error names the value: `_validateReplicaRegion."region 'us-west-2' must not match the primary region": conflicting values true and false`. CUE reports a validator only once its message is concrete, so a message that reads an optional parameter reports only when that parameter is set. For a fixed message, `Validate(msg)` is simpler.
+
 ### Health & Status
 
 | Method | Description |
