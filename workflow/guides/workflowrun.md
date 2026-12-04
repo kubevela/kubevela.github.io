@@ -154,7 +154,7 @@ spec:
 Steps behave as they do in an Application: suspend and resume, step groups, `dependsOn`, inputs and outputs, timeouts and `if` conditions all work the same way. See the [step guides](/workflow/next/guides/steps) for each of them. What differs:
 
 - **Which steps you can use.** Each step in the [step reference](../reference/built-in-steps.md) has a **Scope** section. A WorkflowRun can use the steps marked "valid in both Application and WorkflowRun" or "only valid in WorkflowRun". Steps that work on an Application's components, such as `deploy` and `apply-component`, need an Application and don't work here. In a [custom step](authoring/step-definition.md), you can't use the [application operations](authoring/cue-actions.md#application-operations).
-- **`workflowRef`.** Instead of listing steps in `workflowSpec`, you can run a `Workflow` object by name. If you set both, the steps in `workflowSpec` win. If both the WorkflowRun and the Workflow set `mode`, the WorkflowRun's `mode` wins.
+- **`workflowRef`.** Instead of listing steps in `workflowSpec`, you can run a `Workflow` object by name. If you set both, the steps in `workflowSpec` win. If both the WorkflowRun and the Workflow set `mode`, the WorkflowRun's `mode` wins. The Workflow is looked up in the WorkflowRun's namespace, then in `vela-system`: see [Share a Workflow from vela-system](#share-a-workflow-from-vela-system).
 - **`context`.** Steps and `if` conditions read the context described below, and you can add your own values to it.
 - **`vela workflow`.** The `vela workflow` commands (`suspend`, `resume`, `terminate`, `restart`, `logs`) work on WorkflowRuns too; only `rollback` is for Applications alone. They look for an Application with the name first, then a WorkflowRun; pass `--type workflow` to go straight to the WorkflowRun.
 
@@ -192,3 +192,73 @@ steps:
     properties:
       image: crccheck/hello-world
 ```
+
+### Share a Workflow from vela-system
+
+A WorkflowRun's `workflowRef` names a Workflow in its own namespace. If there is none there, the controller looks in `vela-system`, so a platform team can keep one Workflow there and teams can run it from any namespace. A Workflow with the same name in the WorkflowRun's namespace wins.
+
+This Workflow lives in `vela-system` and writes a ConfigMap into `team-a`:
+
+```yaml title="shared-deploy.yaml"
+apiVersion: core.oam.dev/v1alpha1
+kind: Workflow
+metadata:
+  name: shared-deploy
+  namespace: vela-system
+steps:
+  - name: write
+    type: apply-object
+    properties:
+      value:
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: wr-shared
+          namespace: team-a
+        data:
+          from: shared-deploy
+```
+
+A WorkflowRun in `team-a` runs it by name. `team-a` has no Workflow called `shared-deploy`, so the one in `vela-system` is used:
+
+```yaml title="from-system.yaml"
+apiVersion: core.oam.dev/v1alpha1
+kind: WorkflowRun
+metadata:
+  name: from-system
+  namespace: team-a
+spec:
+  workflowRef: shared-deploy
+```
+
+```shell
+kubectl apply -f shared-deploy.yaml
+kubectl apply -f from-system.yaml
+kubectl get workflowrun from-system -n team-a -o jsonpath='{.status.status}'
+```
+
+```console
+succeeded
+```
+
+Anyone who can edit Workflows in `vela-system` changes what these runs do in every namespace, so give that permission only to the people who own the shared Workflows.
+
+#### A reference to no Workflow is refused
+
+When `workflowSpec` is not set, the controller's admission webhook looks up the Workflow the same way, in the WorkflowRun's namespace and then in `vela-system`. If neither has it, the WorkflowRun is refused when you apply it:
+
+```yaml title="missing-ref.yaml"
+apiVersion: core.oam.dev/v1alpha1
+kind: WorkflowRun
+metadata:
+  name: missing-ref
+  namespace: team-a
+spec:
+  workflowRef: no-such-workflow
+```
+
+```console
+Error from server: error when creating "missing-ref.yaml": admission webhook "validating.core.oam.dev.v1alpha1.workflowruns" denied the request: field "spec.workflowRef": Invalid value error encountered, failed to get workflow ref: workflows.core.oam.dev "no-such-workflow" not found.
+```
+
+Create the Workflow first, then the WorkflowRun.
