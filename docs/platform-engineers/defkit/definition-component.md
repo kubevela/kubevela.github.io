@@ -71,6 +71,18 @@ These generate `attributes: restrictions: {...}` in the definition header, e.g. 
 | Method | Description |
 |---|---|
 | `.Extends(parent)`, `.Abstract()`, `defkit.ComponentRef(name)` | Builds the component on top of a parent component, or marks it as one that only exists to be extended. The template calls the parent with `tpl.Super()` and can drop or require the parent's outputs. See [Write inheritance with DefKit](../cue/definition-inheritance.md#write-inheritance-with-defkit) for the full set of methods and the CUE each one produces. |
+| `defkit.ComponentRef(name).WithCUE(src string)` | Gives an installed parent the CUE it ships with, so `ValidateGeneratedCUE` and your tests can check the child against it offline. It is a copy for checking only: on the cluster the installed parent is used. |
+
+In the template, these work on the parent:
+
+| Method | Description |
+|---|---|
+| `tpl.Super()`, `.Set(name, value)` | Calls the parent with the given properties (`$super: properties`). |
+| `tpl.DropOutput(name)` | Leaves out one of the parent's outputs (`$inherit: outputs: <name>: false`), so the child can write its own output with that name. |
+| `tpl.DropPatchOutput(name)` | Leaves out one of the parent's patch outputs. |
+| `tpl.RequireOutput(name)` | On a parent: marks an output `+required`, so no child may drop it. |
+| `Resource.Final(path)` | On a parent: marks a field `+final`, so no child may add to it. A path through a list element such as `containers[0]` panics: mark the list field instead. |
+| `defkit.SuperOutput(path)`, `defkit.SuperOutputs(name, path)`, `defkit.SuperPatch(path)` | Read what the parent rendered (`$super.output`, `$super.outputs.<name>`, `$super.patch`). |
 
 ### Escape Hatches
 
