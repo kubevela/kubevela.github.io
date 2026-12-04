@@ -65,6 +65,7 @@ module.exports = {
       // Managing addons is vela-core behaviour, so these guides stay in the KubeVela docs.
       items: [
         {type: 'link', label: 'Install and Manage Addons', href: '/docs/end-user/components/more'},
+        {type: 'link', label: 'Install an Addon as a Component', href: '/docs/next/end-user/components/addon-as-component'},
         {type: 'link', label: 'Air-gapped Installation', href: '/docs/platform-engineers/system-operation/offline-installation'},
         {type: 'link', label: 'Canary Rollout', href: '/docs/tutorials/helm-rollout'},
         {type: 'link', label: 'Observability', href: '/docs/platform-engineers/operations/observability'},

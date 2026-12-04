@@ -69,6 +69,34 @@ aws ecr get-login-password --region <region> | vela addon registry update ecr --
 
 ECR refuses a push to a repository that doesn't exist, unless your registry creates repositories on push. Create one for each addon, such as `addon/sample-addon`, and one named `addon/kubevela-addon-catalog` for the catalog.
 
+### Install from an Application
+
+From KubeVela v1.12, an Application can install an addon from this registry with a `type: addon` component that names the registry in `registry`. The component reads OCI registries and Helm repositories, not Git ones. See [Install an Addon as a Component](/docs/next/end-user/components/addon-as-component).
+
+## Where the credentials are kept
+
+`vela addon registry add` and `vela addon registry update` keep each registry in the ConfigMap `vela-addon-registry` in `vela-system`. From KubeVela v1.11, a token is not kept in that ConfigMap:
+
+| Registry type | Credential | Kept in |
+| --- | --- | --- |
+| OCI | The password from `--password` or `--password-stdin` | The Secret `addon-registry-<name>` in `vela-system`. The ConfigMap names the Secret in `tokenSecretRef`. |
+| GitHub, GitLab, Gitee | `--gitToken` | The Secret `addon-registry-<name>` in `vela-system`, as for OCI. |
+| Helm repository | The password from `--password` or `--password-stdin` | The ConfigMap. Anyone who can read ConfigMaps in `vela-system` can read it. |
+
+`vela addon registry delete` deletes the Secret together with the registry.
+
+A registry that was saved before v1.11 still has its token in the ConfigMap. It keeps working after the upgrade, and `vela` prints a warning each time it reads that registry:
+
+```text
+Warning: addon registry my-repo is using an insecure token stored in ConfigMap. Please edit and save this addon registry again to migrate the token to a secret.
+```
+
+To move the token into a Secret, save the registry again with its token. `vela addon registry update` replaces the whole record, so pass every flag that you gave to `vela addon registry add`:
+
+```shell
+vela addon registry update my-repo --type git --endpoint=<URL> --path=<path> --gitToken=<git token>
+```
+
 ## Build Addon Registry with Git Repository
 
 A directory with some subdirectories stored in a git repository can be used as an addon registry. GitHub, GitLab and Gitee are supported.

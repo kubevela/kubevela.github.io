@@ -230,6 +230,7 @@ const sidebars = {
       label: 'Operator Manual',
       items: [
         'end-user/components/more',
+        'end-user/components/addon-as-component',
         {
           type: 'category',
           label: 'Production Operations',

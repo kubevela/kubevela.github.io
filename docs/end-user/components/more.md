@@ -232,6 +232,10 @@ vela addon enable velaux --dry-run | kubectl apply -f -
 Use dry-run can render YAML results and you will also lose the validation such as vela-core version check, dependency, etc. Make sure the version you used can match to your Kubernetes clusters.
 :::
 
+#### Install addon as a component of an Application
+
+To declare an addon in an Application, for example to keep it in Git, use a `type: addon` component. The controller fetches the addon from a registry and installs it, and the Application tracks what the addon installs. See [Install an Addon as a Component](./addon-as-component.md).
+
 ### Get addon info
 
 If you want to check the detail status of an addon, or get more available parameters and other useful info of an addon, you can use command `addon status`. For example:
