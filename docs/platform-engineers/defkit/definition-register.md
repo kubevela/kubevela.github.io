@@ -57,14 +57,14 @@ func main() {
 
 ## Output Methods
 
-`ComponentDefinition` exposes four output methods; `TraitDefinition`, `PolicyDefinition`, and `WorkflowStepDefinition` expose only the two universal ones (`ToCue` and `ToYAML`).
+`ComponentDefinition` exposes four output methods; `TraitDefinition`, `PolicyDefinition`, `WorkflowStepDefinition` and `SourceDefinition` expose only the two universal ones (`ToCue` and `ToYAML`).
 
 | Method | Return | Applies to | Description |
 |---|---|---|---|
-| `.ToCue() string` | `string` | All four kinds | Generate the CUE definition as a string. |
+| `.ToCue() string` | `string` | All kinds | Generate the CUE definition as a string. |
 | `.ToCueWithImports(imports ...string) string` | `string` | `ComponentDefinition` only | Generate CUE with explicit import declarations prepended. Use `defkit.CUEImports.Strings`, `defkit.CUEImports.Strconv`, etc. for the standard CUE imports. |
 | `.ToParameterSchema() string` | `string` | `ComponentDefinition` only | Generate only the `parameter: { ... }` CUE block (without the full definition wrapper). |
-| `.ToYAML() ([]byte, error)` | `[]byte, error` | All four kinds | Generate the Kubernetes YAML manifest for the X-Definition CRD; the CUE template is embedded in `spec.schematic.cue.template`. |
+| `.ToYAML() ([]byte, error)` | `[]byte, error` | All kinds | Generate the Kubernetes YAML manifest for the X-Definition CRD; the CUE template is embedded in `spec.schematic.cue.template`. |
 
 :::tip
 `ToCue()` and `ToYAML()` are useful in unit tests to assert on the generated output without a live cluster. Use them with `go test` to verify that parameter defaults, types, and structure match expectations.
@@ -325,3 +325,4 @@ vela up -f probe-application.yaml           # deploys an Application that refere
 - [Architecture](./architecture.md) — how the registration pipeline works end-to-end
 - [Definition Modules](./modules.md): `cmd/register/main.go` and `vela def apply-module`
 - [ComponentDefinition](./definition-component.md) — component-specific output methods
+- [SourceDefinition](./definition-source.md): sources, listed with `defkit.Sources()`
