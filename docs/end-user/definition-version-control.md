@@ -50,6 +50,8 @@ The `type` of a component, trait, policy or workflow step picks the revision:
 
 Without `autoUpdate`, give the full version. With it, a new revision in the range doesn't trigger the Application: it moves on the next periodic resync (every 5 minutes by default) or the next change to the Application.
 
+A pinned type only ever loads a revision of the definition named before the `@`, read from the namespace that definition is found in: the Application's namespace if it has a definition of that name, otherwise `vela-system`. A revision of another definition is refused even when its name matches: `my-comp@vault-v1` names `my-comp-vault-v1`, which belongs to `my-comp-vault`, so the Application is refused.
+
 The webhook refuses an Application that sets both `app.oam.dev/autoUpdate: "true"` and `app.oam.dev/publishVersion`. Use one or the other.
 
 ## Walkthrough
