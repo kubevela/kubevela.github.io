@@ -3,7 +3,7 @@ title: Install an Addon as a Component
 ---
 
 :::caution
-The `addon` component is an alpha feature. It is off by default. Turn it on with the `EnableAddonComponent` feature gate. See [Turn the feature on](#turn-the-feature-on).
+The `addon` component needs KubeVela v1.12 or later. It is an alpha feature, and it is off by default. Turn it on with the `EnableAddonComponent` feature gate. See [Turn the feature on](#turn-the-feature-on).
 :::
 
 `vela addon enable`, VelaUX and a WorkflowRun install an addon from outside an Application. The `addon` component type lets you declare the addon as a component of an ordinary Application instead. The controller fetches the addon from an addon registry and installs it. There is no new CRD and no extra controller. The Application that declares the addon tracks everything the addon installs.
@@ -47,7 +47,7 @@ helm upgrade kubevela kubevela/vela-core -n vela-system \
 
 `--reset-then-reuse-values` (Helm 3.14 or later) starts from the default values of the chart, applies the values that you set on the current release, then applies the `--set` flags. The gates that are already on stay on. `--version` stops Helm from moving the installation to a different chart version.
 
-Without the chart, pass `--feature-gates=EnableAddonComponent=true` to the controller. See [Feature Gates](../../platform-engineers/system-operation/bootstrap-parameters.md#feature-gates).
+Without the chart, pass `--feature-gates=EnableAddonComponent=true` to the controller. See [Feature Gates](/docs/next/platform-engineers/system-operation/bootstrap-parameters#feature-gates).
 
 When the gate is off, admission refuses an Application that has a `type: addon` component. The message contains:
 
@@ -74,7 +74,7 @@ Two rules apply. The examples on this page meet both, because they install from 
      --set 'definitionRestrictions.overrides.addon.namespaces={vela-system,team-a}'
    ```
 
-   See [Restricting Definitions by Namespace](../../platform-engineers/auth/definition-restrictions.md#for-built-in-definitions).
+   See [Restricting Definitions by Namespace](/docs/next/platform-engineers/auth/definition-restrictions#for-built-in-definitions).
 
 2. **The right to create Applications in `vela-system`.** The controller writes the addon Application into `vela-system`, and the cluster-scoped resources of the addon, with its own identity. So the user who applies the Application must have the right to create Applications in `vela-system`. If the user does not have it, admission refuses the Application:
 
@@ -84,7 +84,7 @@ Two rules apply. The examples on this page meet both, because they install from 
 
 ### An addon registry
 
-The component reads addons from the addon registries that are configured on the cluster. See [Build your Own Registry](/addons/developer/addon-registry). It reads OCI registries and Helm repositories. The `KubeVela` registry that the chart adds is a Helm repository, so the community catalog works with no extra setup.
+The component reads addons from the addon registries that are configured on the cluster. See [Build your Own Registry](/docs/next/platform-engineers/addon/addon-registry). It reads OCI registries and Helm repositories. The `KubeVela` registry that the chart adds is a Helm repository, so the community catalog works with no extra setup.
 
 A registry backed by GitHub, GitLab or Gitee does not work here. Admission refuses a component that names one, and a component that names no registry does not search them. `vela addon enable` still installs from them.
 
@@ -154,7 +154,7 @@ To remove the addon, delete the Application that declares it. See [Uninstall the
 | `placement` | Not set | The clusters that the addon installs on. See [Place the addon on clusters](#place-the-addon-on-clusters). |
 | `acknowledge` | Not set | The breaking upgrade boundaries, named in the upgrade rules of the addon, that this upgrade may cross. |
 
-The full field reference is in the [built-in component reference](./references.md#addon).
+The full field reference is in the [built-in component reference](/docs/next/end-user/components/references#addon).
 
 This example passes parameters to the `velaux` addon:
 
@@ -272,7 +272,7 @@ spec:
             region: east
 ```
 
-KubeVela adds the topology policy `addon-placement` to the addon Application, so the components from `resources/` go to the selected clusters. The inline crates of the addon, and its imported crates that set no placement of their own, follow the same placement and keep their hub objects on the hub. See [Crates in Addons](../../platform-engineers/crate/crate-addon.md).
+KubeVela adds the topology policy `addon-placement` to the addon Application, so the components from `resources/` go to the selected clusters. The inline crates of the addon, and its imported crates that set no placement of their own, follow the same placement and keep their hub objects on the hub. See [Crates in Addons](/docs/next/platform-engineers/crate/crate-addon).
 
 Many addons select their own clusters through a parameter, such as `clusters`. KubeVela refuses `placement` for those addons:
 
@@ -314,7 +314,7 @@ spec:
 
 The trait copies itself onto each component of the addon Application. Each of those components then applies the scheduling fields to its pod template: a `webservice` or `worker` to its workload, a `helmchart` to each chart resource that has a pod template, and a `crate` to the controllers in its auxiliary objects. A `k8s-objects` component also gets the fields on each object that embeds a pod template, such as a Deployment or a CronJob. The trait skips `raw` components, and `k8s-objects` components whose name ends in `-ns` or `-namespace`, which addons use for namespaces.
 
-The trait sets `nodeSelector`, `affinity`, `tolerations`, `schedulerName`, `priorityClassName` and `topologySpreadConstraints`. Instead of `affinity`, you can use the shorter `nodeAffinity`, `podAffinity` and `podAntiAffinity` fields of the trait. The trait ignores them when `affinity` is set. A value that the trait sets wins over the same value that the addon sets, for example a `nodeSelector` key in Helm chart values. See the [affinity trait reference](../traits/references.md#affinity).
+The trait sets `nodeSelector`, `affinity`, `tolerations`, `schedulerName`, `priorityClassName` and `topologySpreadConstraints`. Instead of `affinity`, you can use the shorter `nodeAffinity`, `podAffinity` and `podAntiAffinity` fields of the trait. The trait ignores them when `affinity` is set. A value that the trait sets wins over the same value that the addon sets, for example a `nodeSelector` key in Helm chart values. See the [affinity trait reference](/docs/next/end-user/traits/references#affinity).
 
 The same trait works on a `type: crate` component and on a `helmchart` component.
 
@@ -372,7 +372,7 @@ spec:
         registry: my-oci
 ```
 
-See [Build an addon registry with an OCI registry](/addons/developer/addon-registry#build-an-addon-registry-with-an-oci-registry) for pushing addons and for Amazon ECR.
+See [Build an addon registry with an OCI registry](/docs/next/platform-engineers/addon/addon-registry#build-an-addon-registry-with-an-oci-registry) for pushing addons and for Amazon ECR.
 
 ## What KubeVela creates
 
@@ -390,7 +390,7 @@ The addon Application holds the components from `resources/` of the addon, and o
 | `addon-secret` | The Secret that holds the parameters of the addon. KubeVela renders it only when `properties` is not empty. |
 | `addon-auxiliaries` | The other objects that the template of the addon outputs. |
 
-KubeVela leaves out a component when the addon has no content for it. The crates of an addon are components of the addon Application too. See [Crates in Addons](../../platform-engineers/crate/crate-addon.md).
+KubeVela leaves out a component when the addon has no content for it. The crates of an addon are components of the addon Application too. See [Crates in Addons](/docs/next/platform-engineers/crate/crate-addon).
 
 The definitions are components of the addon Application, so they carry its labels, and KubeVela puts a definition back if something deletes it. With `vela addon enable`, the CLI applies the definitions itself, next to the Application, so the Application does not put them back.
 

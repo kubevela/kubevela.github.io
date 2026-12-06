@@ -71,7 +71,7 @@ ECR refuses a push to a repository that doesn't exist, unless your registry crea
 
 ### Install from an Application
 
-From KubeVela v1.12, an Application can install an addon from this registry with a `type: addon` component that names the registry in `registry`. The component reads OCI registries and Helm repositories, not Git ones. See [Install an Addon as a Component](/docs/next/end-user/components/addon-as-component).
+From KubeVela v1.12, an Application can install an addon from this registry with a `type: addon` component that names the registry in `registry`. The component reads OCI registries and Helm repositories, not Git ones. See [Install an Addon as a Component](/addons/getting-started/addon-as-component).
 
 ## Where the credentials are kept
 
@@ -260,7 +260,7 @@ sample-addon  localcm    An addon for KubeVela.  [1.0.0]             disabled
 
 ## Sync addons to ChartMuseum in an air-gapped environment
 
-As described in [*Air-gapped Installation for Addon*](/docs/next/platform-engineers/system-operation/offline-installation#addons), you can enable an addon from local filesystem. But some addons required a Helm Chart, then you will need to build a Chart repository for that. This section is to tackle that problem. You will also learn how to sync [addon catalog](https://github.com/kubevela/catalog) to your ChartMuseum instance, so that you can directly enable an addon from a registry, instead of enabling it from local filesystem.
+As described in [*Air-gapped Installation for Addon*](../system-operation/offline-installation.md#addons), you can enable an addon from local filesystem. But some addons required a Helm Chart, then you will need to build a Chart repository for that. This section is to tackle that problem. You will also learn how to sync [addon catalog](https://github.com/kubevela/catalog) to your ChartMuseum instance, so that you can directly enable an addon from a registry, instead of enabling it from local filesystem.
 
 ### Goals
 

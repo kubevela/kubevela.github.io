@@ -113,6 +113,6 @@ Error: this addon is being used by: default/podinfo applications. Please delete 
 ## More
 
 - [Install and Manage Addons](/docs/end-user/components/more) in the KubeVela docs covers the rest of `vela addon`: enabling on chosen clusters, enabling from VelaUX or with `kubectl`, and managing registries.
-- [Install an Addon as a Component](/docs/next/end-user/components/addon-as-component) installs an addon from an Application, with a `type: addon` component, so you can keep it in Git with the rest of your platform. It needs KubeVela v1.12.
+- [Install an Addon as a Component](./addon-as-component.md) installs an addon from an Application, with a `type: addon` component, so you can keep it in Git with the rest of your platform. It needs KubeVela v1.12.
 - [Air-gapped installation](/docs/platform-engineers/system-operation/offline-installation) covers enabling addons where the cluster can't reach the catalog.
 - [vela addon](/docs/cli/vela_addon) is the CLI reference.
