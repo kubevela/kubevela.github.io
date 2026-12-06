@@ -12,7 +12,7 @@ This section covers the addons in the community catalog, [kubevela/catalog](http
 | --- | --- |
 | Add a capability to your platform, such as Helm charts from Flux, canary releases or TLS certificates | [Install addons](./install.md), then the [Quick Start](./quick-start.md) |
 | See what's in the catalog and what each addon installs | The [Addon Catalog](/addons/catalog) |
-| Package your own operator and definitions so others can enable them with one command | [Make Your Own Addon](../developer/make-your-own-addon.md) |
+| Package your own operator and definitions so others can enable them with one command | [Make Your Own Addon](/docs/next/platform-engineers/addon/intro) |
 | Contribute an addon to the community catalog | [Contribute to the catalog](../developer/contribute.md) |
 
 ## How it relates to KubeVela
@@ -38,4 +38,4 @@ The catalog has two registries:
 
 Every addon starts as experimental. It's promoted to verified once the catalog's CI shows it enables cleanly and it has a page in these docs. Both registries are published to GitHub Pages from the catalog's `master` branch on every merge, at `https://kubevela.github.io/catalog/official` and `https://kubevela.github.io/catalog/experimental`.
 
-You can run your own registry too, in an OCI registry, a Helm repository, Git or a bucket. See [Build your Own Registry](../developer/addon-registry.md).
+You can run your own registry too, in an OCI registry, a Helm repository, Git or a bucket. See [Build your Own Registry](/docs/next/platform-engineers/addon/addon-registry).

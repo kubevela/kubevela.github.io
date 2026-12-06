@@ -122,7 +122,7 @@ kubectl delete pod -l app.oam.dev/component=velaux-server -n vela-system
 
 ### How can I build my own addon registry?
 
-See [Build your Own Registry](/addons/developer/addon-registry).
+See [Build your Own Registry](../../../platform-engineers/addon/addon-registry.md).
 
 ### How does KubeVela support stateful workload?
 

@@ -69,5 +69,9 @@
   "/addons/nginx-ingress-controller": "/addons/catalog/ingress-nginx",
   "/addons/traefik": "/addons/catalog/traefik",
   "/addons/kubevela-io": "/addons/catalog/kubevela-io",
-  "/addons/ai": "/addons/catalog/model-training"
+  "/addons/ai": "/addons/catalog/model-training",
+  "/addons/developer/make-your-own-addon": "/docs/next/platform-engineers/addon/intro",
+  "/addons/developer/addon-application": "/docs/next/platform-engineers/addon/addon-cue",
+  "/addons/developer/addon-reference": "/docs/next/platform-engineers/addon/reference",
+  "/addons/developer/addon-registry": "/docs/next/platform-engineers/addon/addon-registry"
 }

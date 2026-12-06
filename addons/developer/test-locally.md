@@ -15,7 +15,7 @@ vela install --yes
 
 ## 2. Render it without installing
 
-Before anything touches the cluster, see what the addon renders. For the `podinfo` addon from [Make Your Own Addon](./make-your-own-addon.md):
+Before anything touches the cluster, see what the addon renders. For the `podinfo` addon from [Make Your Own Addon](/docs/next/platform-engineers/addon/intro):
 
 ```shell
 vela addon enable ./podinfo --dry-run

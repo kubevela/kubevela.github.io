@@ -341,6 +341,6 @@ Successfully disable addon:greeter
 
 ## Next
 
-- [Addon Reference](../developer/addon-reference.md) lists every other file an addon can carry: UI schemas, config templates, views and Go definitions.
+- [Addon Reference](/docs/next/platform-engineers/addon/reference) lists every other file an addon can carry: UI schemas, config templates, views and Go definitions.
 - [Test an Addon Locally](../developer/test-locally.md) runs the catalog's own checks.
 - [Contribute to the Catalog](../developer/contribute.md) when it's ready to share.

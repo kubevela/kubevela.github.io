@@ -69,6 +69,6 @@ The experimental registry's addons and their constraints are in each one's `meta
 
 ## Upgrade notes
 
-- **Lists in addon CUE.** Addon CUE is compiled as plain CUE v0.14, without the compatibility layer definitions go through, so list arithmetic (`a + b`) fails when the addon is enabled. `grafana`, `loki` and `prometheus-server` were fixed for this in the catalog; an addon of your own that joins lists with `+` needs `list.Concat`. See [Addon Application in CUE or YAML](../developer/addon-application.md).
+- **Lists in addon CUE.** Addon CUE is compiled as plain CUE v0.14, without the compatibility layer definitions go through, so list arithmetic (`a + b`) fails when the addon is enabled. `grafana`, `loki` and `prometheus-server` were fixed for this in the catalog; an addon of your own that joins lists with `+` needs `list.Concat`. See [Addon Application in CUE or YAML](/docs/next/platform-engineers/addon/addon-cue).
 - **Registry address.** The catalog is published at `https://kubevela.github.io/catalog/official`, which KubeVela has registered by default since v1.9.1. If `vela addon registry list` still shows `https://addons.kubevela.net` for `KubeVela`, repoint it with `vela addon registry update KubeVela --type helm --endpoint=https://kubevela.github.io/catalog/official`.
 - **Addons that can't install.** `rollout` and `traefik` fetch their charts from `charts.kubevela.net`, which no longer exists. Use `kruise-rollout` and `ingress-nginx` instead.

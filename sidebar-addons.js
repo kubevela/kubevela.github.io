@@ -54,7 +54,7 @@ module.exports = {
       label: 'Getting Started',
       collapsed: false,
       link: {type: 'doc', id: 'getting-started/introduction'},
-      items: ['getting-started/install', 'getting-started/quick-start'],
+      items: ['getting-started/install', 'getting-started/addon-as-component', 'getting-started/quick-start'],
     },
     // The catalog is what most readers come for, so it sits right under Getting Started.
     catalog(),
@@ -88,12 +88,13 @@ module.exports = {
       label: 'Contributor Onboarding',
       collapsed: true,
       link: {type: 'doc', id: 'developer/overview'},
+      // Writing an addon depends on the KubeVela version, so these guides are versioned in the KubeVela docs.
       items: [
-        'developer/make-your-own-addon',
-        'developer/addon-application',
-        'developer/addon-reference',
+        {type: 'link', label: 'Make Your Own Addon', href: '/docs/next/platform-engineers/addon/intro'},
+        {type: 'link', label: 'Addon Application in CUE or YAML', href: '/docs/next/platform-engineers/addon/addon-cue'},
+        {type: 'link', label: 'Addon Reference', href: '/docs/next/platform-engineers/addon/reference'},
         'developer/test-locally',
-        'developer/addon-registry',
+        {type: 'link', label: 'Build your Own Registry', href: '/docs/next/platform-engineers/addon/addon-registry'},
         'developer/contribute',
       ],
     },
