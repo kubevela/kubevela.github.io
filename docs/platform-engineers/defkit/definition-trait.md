@@ -30,7 +30,8 @@ import TabItem from '@theme/TabItem';
 | `.RestrictNamespaces(namespaces ...string)` | Limits the trait to namespaces matching any of the names or `path.Match` globs. An Application in any other namespace can't use it. |
 | `.RestrictNamespaceSelector(selector *metav1.LabelSelector)` | Limits the trait to namespaces whose labels match the selector; `defkit.MatchLabels(map[string]string)` builds a simple one. With `RestrictNamespaces` as well, a namespace that matches either is allowed. |
 | `.Quota(entries ...*NamespaceQuota)` | Caps how many times each namespace may use the trait, counted across its Applications. Build entries with `defkit.QuotaFor(namespaces...)`, `defkit.QuotaForSelector(selector)` or `defkit.DefaultQuota()` (last), each with `.Warn(n)` and/or `.Limit(n)`. See [ComponentDefinition](./definition-component.md#namespace-restrictions--quota). |
-| `.Extends(parent *TraitDefinition)`, `.Abstract()`, `defkit.TraitRef(name)` | Inheritance: build on another trait, mark a trait as one to extend only, or name an installed trait to extend. See [Write inheritance with DefKit](../cue/definition-inheritance.md#write-inheritance-with-defkit). |
+| `.Extends(parent *TraitDefinition)`, `.Abstract()`, `defkit.TraitRef(name)` | Inheritance: build on another trait, mark a trait as one to extend only, or name an installed trait to extend. The template methods (`tpl.Super()`, `tpl.DropPatchOutput(name)`, `defkit.SuperPatch(path)` and the rest) are listed on [ComponentDefinition](./definition-component.md#inheritance). See [Write inheritance with DefKit](../cue/definition-inheritance.md#write-inheritance-with-defkit). |
+| `defkit.TraitRef(name).WithCUE(src string)` | Gives an installed parent trait the CUE it ships with, for checking and testing the child offline. On the cluster the installed parent is used. |
 
 ### Shared base methods
 
@@ -42,6 +43,7 @@ These methods are the same shape as on `ComponentDefinition`. See the [Component
 | `.Annotations(map[string]string)` | Annotations on the TraitDefinition CR itself (not on the patched resource). |
 | `.Labels(map[string]string)` | Labels on the TraitDefinition CR. Use `ui-hidden: "true"` to hide from the dashboard. |
 | `.Version(v string)` | Definition version string for versioned selection. |
+| `.Deprecated()` | Marks the definition deprecated: a new use is refused unless the Application opts in. See [Deprecate a definition](./definition-register.md#deprecate-a-definition). |
 | `.Params(params ...Param)` | Adds parameter definitions that become the `parameter: { ... }` block in CUE (insertion order preserved). |
 | `.Param(param Param)` | Adds a single parameter — incremental equivalent of `Params()`. |
 | `.Template(fn func(tpl *Template))` | Provides the patch template closure. For container mutation, call `tpl.UsePatchContainer(config)` inside. Use `tpl.Patch()` for the patch block. |

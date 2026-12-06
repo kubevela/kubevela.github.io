@@ -81,6 +81,25 @@ Chain methods on typed `*Param` variables that produce `Condition` values.
 | Constructor | CUE |
 |---|---|
 | `defkit.RegexMatch(source Value, pattern string)` | `source =~ "pattern"` |
+| `defkit.RegexNotMatch(source Value, pattern string)` | `source !~ "pattern"` |
+
+Both return a `Condition`, so they work anywhere a condition does: `SetIf`, `If`, `Validate(...).FailWhen(...)`. To check a parameter's own value, the `.NotMatches()` condition on a string parameter does the same (see [`StringParam` conditions](./param-scalar-types.md#stringparam-conditions)). This sets a warning when the image is not pinned by digest:
+
+```go
+image := defkit.String("image")
+
+tpl.Output(defkit.NewResource("v1", "ConfigMap").
+	SetIf(defkit.RegexNotMatch(image, `@sha256:[a-f0-9]{64}$`),
+		"data.warning", defkit.Lit("image is not pinned by digest")))
+```
+
+```cue
+if parameter.image !~ "@sha256:[a-f0-9]{64}$" {
+	data: {
+		warning: "image is not pinned by digest"
+	}
+}
+```
 
 ## CUE Standard Library Functions
 

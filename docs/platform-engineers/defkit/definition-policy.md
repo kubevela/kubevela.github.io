@@ -47,6 +47,7 @@ These methods are the same shape as on `ComponentDefinition`. See the [Component
 | `.Annotations(map[string]string)` | Annotations on the PolicyDefinition CR itself. |
 | `.Labels(map[string]string)` | Labels on the PolicyDefinition CR. |
 | `.Version(v string)` | Definition version string for versioned selection. |
+| `.Deprecated()` | Marks the definition deprecated: a new use is refused unless the Application opts in. See [Deprecate a definition](./definition-register.md#deprecate-a-definition). |
 | `.Params(params ...Param)` | Adds parameter definitions that become the `parameter: { ... }` block (insertion order preserved). |
 | `.Param(param Param)` | Adds a single parameter — incremental equivalent of `Params()`. |
 | `.Helper(name string, param Param)` | Registers a named CUE helper type definition emitted as `#Name: { ... }` before the `parameter` block. Other params reference helpers via `.WithSchemaRef("Name")`. |
@@ -69,9 +70,44 @@ These methods are the same shape as on `ComponentDefinition`. See the [Component
 |---|---|
 | `.Set(name string, value Value)` | Assigns a value to a named computed field in the policy's template body. |
 | `.Enabled(cond Condition)` | Turns an Application-scoped policy on only when the condition holds, written as `config.enabled`. |
-| `.Output()` | Returns the builder for what an Application-scoped policy changes on the Application: `.Label(key, v)`, `.Annotation(key, v)`, `.Ctx(path, v)`, `.Components(v)`, `.Workflow(v)` and `.Policies(v)`. See [Typed Policy Context](../policy/policy-context-schema.md#in-defkit). |
+| `.Output()` | Returns the builder for what an Application-scoped policy changes on the Application: `.Label(key, v)`, `.Annotation(key, v)`, `.Ctx(path, v)`, `.Components(v)` (see [Add a trait to every component](#add-a-trait-to-every-component)), `.Workflow(v)` and `.Policies(v)`. See [Typed Policy Context](../policy/policy-context-schema.md#in-defkit). |
 
 `Output()`, `Enabled()`, `Priority()` and `CtxSchema()` only apply to an Application-scoped policy; `Register` refuses a policy that uses them without `.ApplicationScoped()`.
+
+### Add a trait to every component
+
+`defkit.AppComponents()` is the Application's component list (`context.appComponents`). Its `.AddTrait(traitType string, properties map[string]Value)` appends a trait to every component, after the traits the component already has. Pass the result to `Output().Components()`:
+
+```go
+package policies
+
+import "github.com/oam-dev/kubevela/pkg/definition/defkit"
+
+func AddTeamLabels() *defkit.PolicyDefinition {
+	return defkit.NewPolicy("add-team-labels").
+		Description("Adds a labels trait with the team name to every component.").
+		ApplicationScoped().
+		Params(defkit.String("team")).
+		Template(func(tpl *defkit.PolicyTemplate) {
+			tpl.Output().Components(defkit.AppComponents().AddTrait("labels", map[string]defkit.Value{
+				"team": defkit.ParamRef("team"),
+			}))
+		})
+}
+
+func init() { defkit.Register(AddTeamLabels()) }
+```
+
+```cue
+template: {
+	output: {
+		components: [for c in context.appComponents {{for k, v in c if k != "traits" {(k): v}}, traits: [for t in *c.traits | [] {t}, {type: "labels", properties: {team: parameter.team}}]}]
+	}
+	parameter: {
+		team: string
+	}
+}
+```
 
 ## Example
 

@@ -73,7 +73,7 @@ vela crate registry delete NAME
 
 ### One list with the addon registries
 
-Crate registries and [addon registries](/addons/developer/addon-registry) are one list of names. Each is stored where the command that added it writes (`vela crate registry` or `vela addon registry`), and remembers which it was added as, but a crate can name either:
+Crate registries and [addon registries](../addon/addon-registry.md) are one list of names. Each is stored where the command that added it writes (`vela crate registry` or `vela addon registry`), and remembers which it was added as, but a crate can name either:
 
 - A crate looks a name up in the crate registries, then the addon registries. So an addon registry you already have, such as a ChartMuseum or a GitHub repository, can hold crates with no extra setup.
 - An addon looks a name up in the addon registries, then the crate registries of the kinds addons can read.

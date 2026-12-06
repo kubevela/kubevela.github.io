@@ -2,7 +2,7 @@
 title: Overview
 ---
 
-defkit is a Go SDK for authoring KubeVela X-Definitions (ComponentDefinition, TraitDefinition, PolicyDefinition and WorkflowStepDefinition) in Go. defkit generates the CUE for you, so most definitions need no hand-written CUE. You will still read the generated CUE when the controller reports an error, and a few advanced cases drop into CUE strings ([Raw CUE Blocks](./template-raw-cue.md)).
+defkit is a Go SDK for authoring KubeVela X-Definitions (ComponentDefinition, TraitDefinition, PolicyDefinition, WorkflowStepDefinition and [SourceDefinition](./definition-source.md)) in Go. defkit generates the CUE for you, so most definitions need no hand-written CUE. You will still read the generated CUE when the controller reports an error, and a few advanced cases drop into CUE strings ([Raw CUE Blocks](./template-raw-cue.md)).
 
 The controller sees an ordinary CUE definition; it doesn't know or care that Go produced it. You can mix Go-authored and CUE-authored definitions in the same cluster.
 

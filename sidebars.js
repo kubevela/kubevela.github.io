@@ -296,12 +296,12 @@ const sidebars = {
           label: 'Addons',
           collapsed: true,
           items: [
-            // Addon authoring lives in the Addons section; the topology rules apply to any workload, so they stay.
-            {type: 'link', label: 'Make Your Own Addon', href: '/addons/developer/make-your-own-addon'},
-            {type: 'link', label: 'Addon Reference', href: '/addons/developer/addon-reference'},
-            {type: 'link', label: 'Addon Application in CUE or YAML', href: '/addons/developer/addon-application'},
+            'platform-engineers/addon/intro',
+            'platform-engineers/addon/reference',
+            'platform-engineers/addon/addon-cue',
+            'platform-engineers/addon/conditional-addons',
             'reference/topology-rule',
-            {type: 'link', label: 'Build your Own Registry', href: '/addons/developer/addon-registry'},
+            'platform-engineers/addon/addon-registry',
           ],
         },
         {
@@ -361,6 +361,7 @@ const sidebars = {
                 'platform-engineers/defkit/definition-trait',
                 'platform-engineers/defkit/definition-policy',
                 'platform-engineers/defkit/template-workflowstep-actions',
+                'platform-engineers/defkit/definition-source',
               ],
             },
             'platform-engineers/defkit/param-scalar-types',

@@ -109,7 +109,7 @@ vela addon registry delete my-registry
 vela addon disable chartmuseum
 ```
 
-The registry's URL is `localhost`, so only your machine can use it. To share it, expose ChartMuseum (its `serviceType` parameter, or an Ingress) and turn on `basicAuth`; [Build your Own Registry](../developer/addon-registry.md) covers that and the other registry types.
+The registry's URL is `localhost`, so only your machine can use it. To share it, expose ChartMuseum (its `serviceType` parameter, or an Ingress) and turn on `basicAuth`; [Build your Own Registry](/docs/next/platform-engineers/addon/addon-registry) covers that and the other registry types.
 
 ## Reference
 

@@ -17,6 +17,7 @@ import TabItem from '@theme/TabItem';
 | `.Annotations(map[string]string)` | Sets annotations on the `ComponentDefinition` itself, not on the workload. Use them for UI hints, categories or your own tooling. |
 | `.Labels(map[string]string)` | Sets labels on the `ComponentDefinition` itself. `ui-hidden: "true"` hides it from VelaUX; any other label works for filtering definitions. |
 | `.Version(v string)` | Sets the definition version. Use it when several versions of the same definition sit side by side, so an Application can pick one. |
+| `.Deprecated()` | Marks the definition deprecated: a new use is refused unless the Application opts in. See [Deprecate a definition](./definition-register.md#deprecate-a-definition). |
 
 ### Workload
 
@@ -38,6 +39,46 @@ import TabItem from '@theme/TabItem';
 | `.Helper(name string, param Param)` | Adds a named schema type: a CUE definition `#Name` built from the parameter's schema, written into the `template:` block (e.g. `#HealthProbe: {path: string, port: int}`) for parameters or outputs to refer to. Not to be confused with template helpers (`tpl.Helper(name)`), which compute a list from a parameter; see [Template helpers](./collections-api.md#template-helpers-tplhelper). |
 | `.Validators(validators ...*Validator)` | Adds rules that check several parameters together, e.g. "if A is set then B must be set too". Each becomes a `_validate*` block in the parameter schema. Build them with `Validate(msg).FailWhen(cond)`, or with `ValidateValue(message Value)` when the message is built from an expression, so it can say which entry failed. |
 | `.ConditionalParams(block *ConditionalParamBlock)` | Adds parameters that only exist when another parameter has a given value, e.g. `strategy` and `maxSurge` only when `kind == "Deployment"`. Generates `if parameter.kind == "Deployment" {...}` blocks in the parameter schema. |
+
+#### A validator message that names the bad value
+
+`ValidateValue(message Value)` takes the message as an expression, so it can quote what the user passed. Build it with `defkit.Interpolation`:
+
+```go
+package components
+
+import "github.com/oam-dev/kubevela/pkg/definition/defkit"
+
+func ReplicaRegion() *defkit.ComponentDefinition {
+	return defkit.NewComponent("replica-region").
+		Workload("v1", "ConfigMap").
+		Params(defkit.String("region"), defkit.String("primaryRegion")).
+		Validators(
+			defkit.ValidateValue(defkit.Interpolation(
+				defkit.Lit("region '"), defkit.ParamRef("region"), defkit.Lit("' must not match the primary region"),
+			)).
+				FailWhen(defkit.Eq(defkit.ParamRef("region"), defkit.ParamRef("primaryRegion"))).
+				WithName("_validateReplicaRegion"),
+		).
+		Template(func(tpl *defkit.Template) {
+			tpl.Output(defkit.NewResource("v1", "ConfigMap").Set("data.region", defkit.ParamRef("region")))
+		})
+}
+```
+
+The generated validator puts the message in a `let`:
+
+```cue
+_validateReplicaRegion: {
+	let _message = "region '\(parameter.region)' must not match the primary region"
+	(_message): true
+	if parameter.region == parameter.primaryRegion {
+		(_message): false
+	}
+}
+```
+
+With `region` and `primaryRegion` both `us-west-2`, the error names the value: `parameter._validateReplicaRegion."region 'us-west-2' must not match the primary region": conflicting values true and false`. CUE reports a validator only once its message is concrete, so a message that reads an optional parameter reports only when that parameter is set. For a fixed message, `Validate(msg)` is simpler.
 
 ### Health & Status
 
@@ -70,6 +111,18 @@ These generate `attributes: restrictions: {...}` in the definition header, e.g. 
 | Method | Description |
 |---|---|
 | `.Extends(parent)`, `.Abstract()`, `defkit.ComponentRef(name)` | Builds the component on top of a parent component, or marks it as one that only exists to be extended. The template calls the parent with `tpl.Super()` and can drop or require the parent's outputs. See [Write inheritance with DefKit](../cue/definition-inheritance.md#write-inheritance-with-defkit) for the full set of methods and the CUE each one produces. |
+| `defkit.ComponentRef(name).WithCUE(src string)` | Gives an installed parent the CUE it ships with, so `ValidateGeneratedCUE` and your tests can check the child against it offline. It is a copy for checking only: on the cluster the installed parent is used. |
+
+In the template, these work on the parent:
+
+| Method | Description |
+|---|---|
+| `tpl.Super()`, `.Set(name, value)` | Calls the parent with the given properties (`$super: properties`). |
+| `tpl.DropOutput(name)` | Leaves out one of the parent's outputs (`$inherit: outputs: <name>: false`), so the child can write its own output with that name. |
+| `tpl.DropPatchOutput(name)` | Leaves out one of the parent's patch outputs. |
+| `tpl.RequireOutput(name)` | On a parent: marks an output `+required`, so no child may drop it. |
+| `Resource.Final(path)` | On a parent: marks a field `+final`, so no child may add to it. A path through a list element such as `containers[0]` panics: mark the list field instead. |
+| `defkit.SuperOutput(path)`, `defkit.SuperOutputs(name, path)`, `defkit.SuperPatch(path)` | Read what the parent rendered (`$super.output`, `$super.outputs.<name>`, `$super.patch`). |
 
 ### Escape Hatches
 

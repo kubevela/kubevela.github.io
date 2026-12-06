@@ -6,7 +6,7 @@ import LinePicker from '@site/src/components/DocDiagrams/LinePicker';
 
 An addon can ship its definitions as a crate. Applications then write `crossplane/v2alpha1/xrd`, and a new major of the tool arrives as a new line beside the old one rather than as renamed definitions. The addon installs the operator from `resources/`, then the crate brings the definitions and whatever they stand on.
 
-This page is about what an addon does with a crate. The crate's own layout, lines and lifecycle are in [Build and Publish a Crate](./crate-author.md), and the rest of an addon's `metadata.cue`, such as scenarios and upgrade rules, is in [Conditional Addons](/addons/developer/conditional-addons). If you're new to addons, read [Make Your Own Addon](/addons/developer/make-your-own-addon) first.
+This page is about what an addon does with a crate. The crate's own layout, lines and lifecycle are in [Build and Publish a Crate](./crate-author.md), and the rest of an addon's `metadata.cue`, such as scenarios and upgrade rules, is in [Conditional Addons](../addon/conditional-addons.md). If you're new to addons, read [Make Your Own Addon](../addon/intro.md) first.
 
 ## Two ways to include a crate
 
@@ -114,7 +114,7 @@ KubeVela 1.12.0-alpha.3 wrote an import as `sources: [{registry, version}]`, wit
 
 ## Selecting lines
 
-An addon picks which of a crate's lines to install in `metadata.cue`, keyed by line, with the [scenario](/addons/developer/conditional-addons#scenarios) each installs in:
+An addon picks which of a crate's lines to install in `metadata.cue`, keyed by line, with the [scenario](../addon/conditional-addons.md#scenarios) each installs in:
 
 ```cue
 crates: crossplane: lines: {

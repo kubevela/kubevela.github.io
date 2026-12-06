@@ -68,7 +68,7 @@ The velaux addon ships its own `trait-uischema-scaler`, so applying yours replac
 
 ### Ship a UI schema in an addon
 
-An addon carries its UI schemas in its `schemas/` directory, one file per definition, named `<type>-uischema-<name>.yaml`, for example `schemas/trait-uischema-scaler.yaml`. When the addon is enabled, each file becomes a ConfigMap in `vela-system` named after the file (everything before the first `.`), so a file with any other name produces a ConfigMap VelaUX never reads. `<type>` is `component`, `trait`, `policy`, `workflowstep`, `config` or `addon`. See [Addons](/addons/developer/addon-reference) for the rest of the addon layout.
+An addon carries its UI schemas in its `schemas/` directory, one file per definition, named `<type>-uischema-<name>.yaml`, for example `schemas/trait-uischema-scaler.yaml`. When the addon is enabled, each file becomes a ConfigMap in `vela-system` named after the file (everything before the first `.`), so a file with any other name produces a ConfigMap VelaUX never reads. `<type>` is `component`, `trait`, `policy`, `workflowstep`, `config` or `addon`. See [Addons](/docs/next/platform-engineers/addon/reference) for the rest of the addon layout.
 
 ## See the UI schemas in your cluster
 

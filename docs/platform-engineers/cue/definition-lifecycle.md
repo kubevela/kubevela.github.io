@@ -149,14 +149,14 @@ To bring a definition back, remove the label (`kubectl label ... definition.oam.
 
 ## Deprecated by an addon upgrade
 
-You rarely set these marks on an addon's definitions yourself. When an [addon](/addons/developer/make-your-own-addon) upgrade would leave out a definition that Applications on the hub still use, the addon keeps it installed and marks it deprecated instead:
+You rarely set these marks on an addon's definitions yourself. When an [addon](../addon/intro.md) upgrade would leave out a definition that Applications on the hub still use, the addon keeps it installed and marks it deprecated instead:
 
 | Left out | Kept as | Removed |
 | --- | --- | --- |
 | A definition from the addon's own `definitions/` | `definition.oam.dev/deprecated: "true"`, `definition.oam.dev/deprecated-by: addon:<addon>@<version>` | Automatically, by the next upgrade after nothing uses it |
 | A crate line, or one definition of a line | The same marks, on each definition kept | Automatically, by the next upgrade after nothing uses it |
 
-The same applies when an upgrade of a [conditional addon](/addons/developer/conditional-addons) leaves something out because its scenario no longer holds: the line or definition stays, deprecated, while it is in use. A refused new use then says which addon version left it out:
+The same applies when an upgrade of a [conditional addon](../addon/conditional-addons.md) leaves something out because its scenario no longer holds: the line or definition stays, deprecated, while it is in use. A refused new use then says which addon version left it out:
 
 ```text
 Error from server: error when creating "batch-jobs.yaml": admission webhook "validating.core.oam.dev.v1beta1.applications" denied the request:

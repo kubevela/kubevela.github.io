@@ -13,7 +13,7 @@ An optional `metadata.cue`, beside `metadata.yaml`, fixes that. It names the add
 This page covers the file, the entries it holds, the `upgrades` rules, the commands that show the plan, and what happens to definitions an upgrade stops selecting.
 
 :::note
-KubeVela v1.12 and later. It builds on [Make Your Own Addon](./make-your-own-addon.md) and [The Addon Application](./addon-application.md); crates themselves are covered in [Crates](/docs/next/platform-engineers/crate/intro).
+KubeVela v1.12 and later. It builds on [Make Your Own Addon](./intro.md) and [The Addon Application](./addon-cue.md); crates themselves are covered in [Crates](../crate/intro.md).
 :::
 
 ## A first look
@@ -292,7 +292,7 @@ crates: crossplane: lines: {
 }
 ```
 
-Inline crates, `crates/_imports.cue`, how line selection combines with the crate's own `enabled`, and where an addon's crates go are all in [Crates in Addons](/docs/next/platform-engineers/crate/crate-addon).
+Inline crates, `crates/_imports.cue`, how line selection combines with the crate's own `enabled`, and where an addon's crates go are all in [Crates in Addons](../crate/crate-addon.md).
 
 ## Upgrade rules
 
@@ -452,7 +452,7 @@ Here is Crossplane's addon going from 1.20 to 2.0, with an Application still on 
 | A dependency stops applying | Left installed, with a note. |
 | A requirement stops applying | Nothing to do. |
 
-"Used" means an Application's spec names the definition, resolved as admission resolves it: by its name, pinned to one of its revisions, or redirected to it from a name it replaced. A definition another one in the addon now replaces follows the same rules, so a rename chain across upgrades keeps every Application parsing; see [Replaced by an addon upgrade](/docs/next/platform-engineers/cue/definition-lifecycle#replaced-by-an-addon-upgrade). Only definitions the addon's Application installed are ever pruned. The same holds for `vela addon enable` on an installed addon, and for an addon an Application's `addon` component installs.
+"Used" means an Application's spec names the definition, resolved as admission resolves it: by its name, pinned to one of its revisions, or redirected to it from a name it replaced. A definition another one in the addon now replaces follows the same rules, so a rename chain across upgrades keeps every Application parsing; see [Replaced by an addon upgrade](../cue/definition-lifecycle.md#replaced-by-an-addon-upgrade). Only definitions the addon's Application installed are ever pruned. The same holds for `vela addon enable` on an installed addon, and for an addon an Application's `addon` component installs.
 
 `vela addon upgrade` and `vela addon enable` print what is kept:
 
@@ -469,7 +469,7 @@ An Application that already used a deprecated definition carries on, with a warn
 component type crossplane/v1alpha1/xrd is deprecated: addon crossplane@1.0.0, as it is enabled now, no longer installs it; to use it anyway, list it in the app.oam.dev/allow-deprecated annotation
 ```
 
-`app.oam.dev/allow-deprecated` takes a comma-separated list of definition names. See [Deprecating and retiring definitions](/docs/next/platform-engineers/cue/definition-lifecycle) for the lifecycle these marks share.
+`app.oam.dev/allow-deprecated` takes a comma-separated list of definition names. See [Deprecating and retiring definitions](../cue/definition-lifecycle.md) for the lifecycle these marks share.
 
 ## Render drift
 
