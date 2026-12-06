@@ -118,7 +118,7 @@ A scenario is a named condition over the addon's parameters, written once and na
 ```cue
 scenarios: "crossplane-2": {
 	label:   "Crossplane 2.x or later"
-	when:    parameter.version =~ "^[^0-9]*[2-9]([^0-9]|$)"
+	when:    parameter.version =~ "^[^0-9]*([2-9][^0-9]|[2-9]$)"
 	example: parameter: version: "^2"
 }
 ```
