@@ -348,6 +348,8 @@ component team-web adds to output.spec.template.spec.securityContext, which base
 
 The child can still add fields next to the final one, such as a label on `metadata`. A definition in the middle of a chain can also mark its own fields `+final`. In a trait, `+final` works the same way on `patch` fields.
 
+The same holds for a field the child writes under a condition on what the parent rendered, such as `if $super.output.kind == "Deployment" {...}`. It is refused with the same error. A condition on constants is checked when you apply the definition; one on parameters is checked when an Application renders it.
+
 `+final` works on fields reached through structs. It cannot be put on a field inside a list item, such as one container's `securityContext`, because the check cannot enforce it there. A definition that does this is refused when you apply it:
 
 ```
