@@ -217,7 +217,7 @@ With the default chart values, only Applications in `vela-system` can use the `a
      --set 'definitionRestrictions.overrides.addon.namespaces={vela-system,team-a}'
    ```
 
-2. Make sure whoever applies the Application may create Applications in `vela-system`, where the addon Application installs. Admission refuses the `addon` component otherwise.
+2. Make sure whoever applies the Application may create Applications in `vela-system`, where the addon Application installs. Admission refuses the `addon` component otherwise. This holds for every spelling of the type, such as `addon@v1`, and for a definition that extends `addon`.
 
 The crates' definitions install into the namespace of the installing Application, `team-a` here.
 

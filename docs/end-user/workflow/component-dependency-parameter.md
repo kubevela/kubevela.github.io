@@ -160,6 +160,8 @@ writes the value of `mysql-host` into the component's properties like this:
         value: <input value>
 ```
 
+The value is read each time the workflow runs. When a restart gives an input a new value, the component is dispatched again with it: see [A restart refreshes passed data](./operations.md#a-restart-refreshes-passed-data).
+
 ### How to Use
 
 The following Application runs WordPress, with the MySQL address passed from the MySQL component. Save it as `wordpress.yaml`:

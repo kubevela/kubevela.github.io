@@ -146,7 +146,7 @@ You can use `--feature-gates=XXX=true` to enable feature `XXX`, or set the chart
 | `SharedDefinitionStorageForApplicationRevision` | Alpha | `true` | `featureGates.sharedDefinitionStorageForApplicationRevision` | `true` | Share definition storage between ApplicationRevisions. Needs `InformerCacheFilterUnnecessaryFields`. |
 | `DisableWorkflowContextConfigMapCache` | Alpha | `true` | `featureGates.disableWorkflowContextConfigMapCache` | `true` | Don't cache workflow context ConfigMaps in an informer. |
 | `EnableCueValidation` | Beta | `false` | `featureGates.enableCueValidation` | `false` | Strict validation of CUE required parameter fields. |
-| `ValidateUndeclaredParameters` | Alpha | `false` | `featureGates.validateUndeclaredParameters` | `false` | Reject parameters that the definition's `parameter` schema doesn't declare. |
+| `ValidateUndeclaredParameters` | Alpha | `false` | `featureGates.validateUndeclaredParameters` | `false` | Reject component properties that the definition's `parameter` schema doesn't declare. Works only with `EnableCueValidation` on too. See [Refuse properties the definition does not declare](../components/custom-component.md#undeclared-parameters). |
 | `ValidateResourcesExist` | Alpha | `false` | `featureGates.validateResourcesExist` | `false` | At admission, check that the resource types a definition template references exist in the cluster. |
 | `EnableApplicationStatusMetrics` | Alpha | `false` | `featureGates.enableApplicationStatusMetrics` | `false` | Export Application status metrics and structured logs. |
 | `EnableApplicationScopedPolicies` | Alpha | `false` | `featureGates.enableApplicationScopedPolicies` | `false` | Run Application-scoped PolicyDefinitions, which transform an Application before rendering. |

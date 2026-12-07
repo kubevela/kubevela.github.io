@@ -35,6 +35,8 @@ The install namespace is the namespace of the installer Application. KubeVela cr
 
 A namespaced auxiliary object that sets no `metadata.namespace` goes into the install namespace too. One that sets it keeps its own, and a cluster-scoped object, such as a CRD, stays cluster-scoped. The crate's own Application, `crate-<name>`, is always in `vela-system`.
 
+The user who applies the installer Application must have the right to create Applications in `vela-system`, because the owned Application `crate-<name>` is created there. This holds for every install namespace. Admission refuses a `crate` component for a user without that right.
+
 The install namespace must exist first; KubeVela does not create it. There is no `namespace` property on the component, and admission refuses one.
 
 A cluster holds one install of each crate, so two teams cannot install `aws-s3` into two namespaces at once.
@@ -346,6 +348,7 @@ Move every Application off the crate's definitions first.
 | Error or symptom | Cause | What to do |
 | --- | --- | --- |
 | `crate-as-component is disabled; enable the EnableCrateComponent feature gate` | The feature gate is off. | Turn it on, as at the top of this page. |
+| `installing a crate needs the right to create Applications in namespace "vela-system"` | The user who applies the installer Application cannot create Applications in `vela-system`. | Ask a cluster admin to install the crate, or to give you that right. |
 | `cannot create object: namespaces "team-a" not found` | The install namespace does not exist. | Create it and install again. |
 | `is not a configured crate or addon registry; configured: [catalog]` | Admission refused the Application: `registry` names no configured registry. | Use a name from `vela crate registry list`. |
 | `crate registry "photos-store" not found; configured registries: catalog` | `--registry` names no configured registry, or the registry was deleted after admission. | Use a name from `vela crate registry list`. |

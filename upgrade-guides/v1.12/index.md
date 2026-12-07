@@ -255,6 +255,13 @@ Check these changes before you upgrade:
   its template says. A sensitive config's properties are never returned by `vela config` reads,
   the `read-config` and `list-config` workflow steps, or CueX; Applications can still mount its
   Secret. See [Sensitive templates](/docs/next/reference/config-template/#sensitive-templates).
+- **Properties from a Secret are checked after the Config is stored.** A Config whose
+  `propertiesFrom` Secret or key is missing, or whose properties do not match the template, is no
+  longer refused when you apply it: it is created and shows `Error` in its status until the Secret
+  is fixed. Check the Config's phase after applying it, not only the apply's result. Creating any
+  Config with `propertiesFrom`, or pointing an existing one at another Secret, needs `get` on the
+  Secret it names. See
+  [Properties from a Secret](/docs/next/reference/config-template/#properties-from-a-secret).
 - **Editing a legacy config migrates it.** `vela config create` on the name of an existing legacy
   config adopts it into a `Config` first, then applies your change. If it cannot be adopted (a
   `Config` of that name exists that migration did not create, or the config opted out of
@@ -436,6 +443,13 @@ render in v1.11 for some inputs (`container-ports`, `init-container`, `k8s-updat
 - **The `request` step** accepts any reply. The body is available as `responseBody`, and parsed as
   `response` only when it is JSON, so an empty or plain-text reply no longer fails the step. A
   status of 400 now fails the step, as other 4xx statuses already did.
+- **`#HTTPPost`, `#HTTPPut` and `#HTTPDelete` from `vela/http` send their method.** In v1.10 and
+  v1.11 they sent a GET, body included, without an error. A workflow step definition that calls
+  them now sends a POST, PUT or DELETE, so check that each endpoint expects it: until now it
+  received a GET. `http.#HTTPDo` with `$params.method`, the built-in steps and the legacy `vela/op`
+  actions always sent the right method. Component, trait and policy definitions get a different
+  `vela/http`, whose `#Post`, `#Put` and `#Delete` are not affected. The `vela-workflow` addon runs
+  workflow v0.7, which still sends a GET.
 - **A `$( )` step condition that cannot be evaluated fails the step**, with the evaluation error in
   its message, rather than skipping it. A CUE `if` that errors still skips the step, as in v1.11.
 - A `dependsOn` cycle is admitted, and the Application waits without a message. Check your DAGs
@@ -582,6 +596,15 @@ Sources and `$( )` expressions are alpha, behind the `EnableCelExpressions` feat
   `app.oam.dev/uid` label) or removed; the refusal gives both commands. Restore definitions
   **before** Applications: Velero's default order drops every Application with a custom type.
   Restored Applications run completed workflow steps again.
+- **Most changes to an Application that is being deleted are refused.** Once it has a
+  `deletionTimestamp`, an update that changes its spec, or a label or annotation other than those
+  listed here, is refused. These are still admitted, so the deletion can always finish: removing
+  finalizers or owner references, re-applying the same object, and changing the shard label, the
+  pause label, `app.oam.dev/controller-version-require` or kubectl's last-applied record. A GitOps
+  tool or script that applies a changed Application while it is being deleted now gets an error: let
+  the deletion finish, then create the Application again. vela-core also no longer reconciles an
+  Application that is being deleted without its finalizer, and ignores the
+  `app.oam.dev/restart-workflow` annotation on an Application that is being deleted.
 - Admission work can continue after the API server's webhook timeout, so very large or abusive
   Application writes can saturate the webhook for minutes. Size the webhook's CPU for your largest
   Applications.
