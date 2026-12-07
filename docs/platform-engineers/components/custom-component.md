@@ -385,7 +385,7 @@ Only the entries whose condition holds are listed: with `replicas: 20`, the mess
 A few more things to know:
 
 - `errs` needs no feature gate. KubeVela renders the component when it admits the Application, so the refusal comes at apply time.
-- Empty strings in the list are ignored, so an entry that is `""` refuses nothing.
+- Empty strings, and strings of only spaces, are ignored, so an entry that is `""` refuses nothing and is not listed.
 - `errs` must be a list of strings. If it is anything else, KubeVela ignores it and logs a warning in the vela-core controller, so the Application is not refused.
 - A TraitDefinition's template can have an `errs` list too.
 
