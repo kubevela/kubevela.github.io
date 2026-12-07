@@ -320,6 +320,11 @@ Each gap has a reason:
 - **No `source` in built-in or Application-scoped policies.** Those are consumed before
   or outside any render, so there is nothing to fetch a source through. They can still
   read `context`.
+- **No expression in a policy patch's `type`.** A component or trait `type` in an
+  `override` or `env-binding` patch names the definition admission checks, so it is
+  refused as an expression. So is an expression standing in for the components, a
+  component, its traits, an env or its patch. The patch's `properties` can use
+  expressions.
 
 A standalone `WorkflowRun` has no `source` or `component` at all; see
 [Standalone WorkflowRun](/workflow/next/guides/steps/expressions#workflowrun).
