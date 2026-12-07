@@ -48,6 +48,8 @@ steps:
 
 A Workflow has `steps` at the top level, not under `spec`, and an optional `mode`.
 
+A WorkflowRun finds the template in its own namespace first, then in `vela-system`. To share one template with every namespace, create it in `vela-system`; a Workflow with the same name in a WorkflowRun's namespace still wins. See [Share a Workflow from vela-system](../guides/workflowrun.md#share-a-workflow-from-vela-system).
+
 ## Two runs
 
 ```yaml title="configure-runs.yaml"
@@ -123,4 +125,4 @@ kubectl delete configmap app-config-dev app-config-prod
 ## Read more
 
 - [Context](../concepts/context.md): the values a run carries, and how `spec.context` adds to them.
-- [Run a Workflow without an Application](../guides/workflowrun.md#how-steps-behave): `workflowRef`, and which `mode` wins when both set one.
+- [Run a Workflow without an Application](../guides/workflowrun.md#how-steps-behave): `workflowRef`, where it looks for the Workflow, and which `mode` wins when both set one.
