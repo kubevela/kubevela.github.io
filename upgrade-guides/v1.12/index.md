@@ -589,6 +589,15 @@ Sources and `$( )` expressions are alpha, behind the `EnableCelExpressions` feat
   `app.oam.dev/uid` label) or removed; the refusal gives both commands. Restore definitions
   **before** Applications: Velero's default order drops every Application with a custom type.
   Restored Applications run completed workflow steps again.
+- **Most changes to an Application that is being deleted are refused.** Once it has a
+  `deletionTimestamp`, an update that changes its spec, or a label or annotation other than those
+  listed here, is refused. These are still admitted, so the deletion can always finish: removing
+  finalizers or owner references, re-applying the same object, and changing the shard label, the
+  pause label, `app.oam.dev/controller-version-require` or kubectl's last-applied record. A GitOps
+  tool or script that applies a changed Application while it is being deleted now gets an error: let
+  the deletion finish, then create the Application again. vela-core also no longer reconciles an
+  Application that is being deleted without its finalizer, and ignores the
+  `app.oam.dev/restart-workflow` annotation on an Application that is being deleted.
 - Admission work can continue after the API server's webhook timeout, so very large or abusive
   Application writes can saturate the webhook for minutes. Size the webhook's CPU for your largest
   Applications.
