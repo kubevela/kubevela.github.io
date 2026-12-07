@@ -321,6 +321,74 @@ spec:
 
 Use [dry run](../../tutorials/dry-run.md) to see what an Application renders without deploying it.
 
+## Refuse properties with your own messages {#errs}
+
+A parameter's type and constraints already refuse many bad values, such as `int & >=0` refusing a negative number, but the user sees the CUE constraint, not the reason. To give the reason in your own words, add an `errs` list to the template. If any entry is a non-empty string, the Application is refused when it is applied, and each such entry is shown to the user.
+
+Wrap each entry in an `if`, so that it is in the list only when its condition holds. This component renders a ConfigMap and accepts 1 to 10 replicas:
+
+```cue title="sized-config.cue"
+"sized-config": {
+	type: "component"
+	attributes: workload: type: "autodetects.core.oam.dev"
+}
+template: {
+	output: {
+		apiVersion: "v1"
+		kind:       "ConfigMap"
+		metadata: name: context.name
+		data: replicas: "\(parameter.replicas)"
+	}
+	errs: [
+		if parameter.replicas < 1 {"replicas must be at least 1, got \(parameter.replicas)"},
+		if parameter.replicas > 10 {"replicas must be at most 10, got \(parameter.replicas)"},
+	]
+	parameter: replicas: *1 | int
+}
+```
+
+```shell
+vela def apply sized-config.cue
+```
+
+An Application that asks for 0 replicas:
+
+```yaml title="sized.yaml"
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: sized
+spec:
+  components:
+    - name: sized
+      type: sized-config
+      properties:
+        replicas: 0
+```
+
+is refused when you apply it, with the message under `User Errors`:
+
+```shell
+kubectl apply -f sized.yaml
+```
+
+```console
+Error from server: error when creating "sized.yaml": admission webhook "validating.core.oam.dev.v1beta1.applications" denied the request:
+  1) "schematic": cannot create the validation process context of app=sized in namespace=default: evaluate base template app=sized in namespace=default: validation failed for workload sized:
+
+User Errors:
+  replicas must be at least 1, got 0. (requestUID=...)
+```
+
+Only the entries whose condition holds are listed: with `replicas: 20`, the message is `replicas must be at most 10, got 20` alone. With `replicas: 3` the list is empty, and the Application is admitted and renders.
+
+A few more things to know:
+
+- `errs` needs no feature gate. KubeVela renders the component when it admits the Application, so the refusal comes at apply time.
+- Empty strings in the list are ignored, so an entry that is `""` refuses nothing.
+- `errs` must be a list of strings. If it is anything else, KubeVela ignores it and logs a warning in the vela-core controller, so the Application is not refused.
+- A TraitDefinition's template can have an `errs` list too.
+
 
 ## CUE `Context` for runtime information
 
