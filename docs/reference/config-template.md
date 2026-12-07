@@ -235,7 +235,7 @@ the Config.
 |---|---|
 | `spec.templateRef` | `name` and `namespace` of the template; `namespace` defaults to `vela-system`. If no ConfigTemplate of that name exists, a v1.11 `config-template-<name>` ConfigMap is used. Without a `templateRef`, nothing is rendered: the Secret holds the properties, as JSON, in its `input-properties` key. It cannot be changed after the Config is created: delete and recreate the Config to use another template. |
 | `spec.properties` | The properties, inline. |
-| `spec.propertiesFrom.secretRef` | Read the properties from a Secret in the Config's namespace instead: `name`, and `key` (default `properties`) holding a JSON object. A Config that uses it is always sensitive. |
+| `spec.propertiesFrom.secretRef` | Read the properties from a Secret in the Config's namespace instead: `name`, and `key` (default `properties`) holding a JSON object. A Config that uses it is always sensitive. You must be able to `get` that Secret. |
 | `spec.alias`, `spec.description` | Display name and description. |
 
 Set either `properties` or `propertiesFrom`, not both.
@@ -298,6 +298,13 @@ spec:
 When the properties Secret changes, the Config is rendered again. A Config with `propertiesFrom` is
 always sensitive: its Secret is marked `config.oam.dev/sensitive: "true"`, whatever the template
 says.
+
+To create a Config with `propertiesFrom`, or point an existing one at another Secret, you must be
+able to `get` that Secret. The admission webhook checks this, but does not read the Secret. The
+controller reads it and checks the properties: a Secret that is missing, a missing key, or
+properties that do not match the template show as `Error` in the Config's status, and the Config
+becomes `Available` once the Secret is fixed. `vela config create` writes the Secret before the
+Config, so the Config does not wait in `Error` for it. You still need `get` on that Secret.
 
 ## What the controller writes
 
@@ -438,15 +445,18 @@ is stored when:
 | Config | Inline `properties` on a sensitive template | `is sensitive: spec.properties must not be set, use spec.propertiesFrom instead` |
 | Config | The user may not use a namespace-scoped template in another namespace | `is namespace-scoped: a config in <namespace> may use it only if its author can get it` |
 | Config | A template in another namespace does not exist yet | `is not available yet` |
-| Config | The properties do not match the template's schema | `properties do not match template schema` |
-| Config | The template fails to render with the properties | `failed to render config template` |
-| Config | The `propertiesFrom` Secret or key does not exist | `failed to load spec.propertiesFrom secret`, or `secret <namespace>/<name> has no key "<key>"` |
+| Config | `propertiesFrom` names a Secret the user may not `get` | `spec.propertiesFrom names secret <namespace>/<name>, which <user> may not get` |
+| Config | Inline `properties` do not match the template's schema | `properties do not match template schema` |
+| Config | The template fails to render with the inline `properties` | `failed to render config template` |
 
 For example:
 
 ```console
 admission webhook "validating.config.oam.dev.v1alpha1.configs" denied the request: spec.properties and spec.propertiesFrom are mutually exclusive
 ```
+
+Properties from a Secret are checked by the controller, not at admission: see
+[Properties from a Secret](#properties-from-a-secret).
 
 With the webhooks disabled, the controller applies the same rules where it can and reports a
 violation as `Error` in the status. Some checks only the webhooks can make: that `templateRef` does

@@ -248,6 +248,13 @@ Check these changes before you upgrade:
   its template says. A sensitive config's properties are never returned by `vela config` reads,
   the `read-config` and `list-config` workflow steps, or CueX; Applications can still mount its
   Secret. See [Sensitive templates](/docs/next/reference/config-template/#sensitive-templates).
+- **Properties from a Secret are checked after the Config is stored.** A Config whose
+  `propertiesFrom` Secret or key is missing, or whose properties do not match the template, is no
+  longer refused when you apply it: it is created and shows `Error` in its status until the Secret
+  is fixed. Check the Config's phase after applying it, not only the apply's result. Creating any
+  Config with `propertiesFrom`, or pointing an existing one at another Secret, needs `get` on the
+  Secret it names. See
+  [Properties from a Secret](/docs/next/reference/config-template/#properties-from-a-secret).
 - **Editing a legacy config migrates it.** `vela config create` on the name of an existing legacy
   config adopts it into a `Config` first, then applies your change. If it cannot be adopted (a
   `Config` of that name exists that migration did not create, or the config opted out of
