@@ -389,6 +389,92 @@ A few more things to know:
 - `errs` must be a list of strings. If it is anything else, KubeVela ignores it and logs a warning in the vela-core controller, so the Application is not refused.
 - A TraitDefinition's template can have an `errs` list too.
 
+## Refuse properties the definition does not declare {#undeclared-parameters}
+
+By default, a property that the component's `parameter` does not declare is accepted and ignored, so a misspelled property name goes unnoticed. With two feature gates on, admission refuses it instead:
+
+- `EnableCueValidation` (beta), which also refuses an Application that leaves out a required parameter;
+- `ValidateUndeclaredParameters` (alpha).
+
+Both are off by default, and `ValidateUndeclaredParameters` does nothing without `EnableCueValidation`. Turn both on in the vela-core chart:
+
+```shell
+helm upgrade kubevela kubevela/vela-core -n vela-system --reuse-values \
+  --set featureGates.enableCueValidation=true \
+  --set featureGates.validateUndeclaredParameters=true
+```
+
+This component declares `greeting`, and optionally `labels`, `ports` and `resources`:
+
+```cue title="greeting-config.cue"
+"greeting-config": {
+	type: "component"
+	attributes: workload: type: "autodetects.core.oam.dev"
+}
+template: {
+	output: {
+		apiVersion: "v1"
+		kind:       "ConfigMap"
+		metadata: {
+			name: context.name
+			if parameter.labels != _|_ {
+				labels: parameter.labels
+			}
+		}
+		data: {
+			greeting: parameter.greeting
+			if parameter.ports != _|_ {
+				ports: "\(len(parameter.ports))"
+			}
+		}
+	}
+	parameter: {
+		greeting: string
+		// A pattern field: any key is declared.
+		labels?: [string]: string
+		ports?: [...{
+			port:  int
+			name?: string
+		}]
+		resources?: {
+			cpu?:    string
+			memory?: string
+		}
+	}
+}
+```
+
+An Application that also sets `replicas`, which the component does not declare:
+
+```yaml title="greeting.yaml"
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: greeting
+spec:
+  components:
+    - name: greeting
+      type: greeting-config
+      properties:
+        greeting: hello
+        replicas: 2
+```
+
+is refused when you apply it:
+
+```console
+Error from server: error when creating "greeting.yaml": admission webhook "validating.core.oam.dev.v1beta1.applications" denied the request:
+  1) "schematic": component "greeting": undeclared parameters: replicas. (requestUID=...)
+```
+
+With either gate off, the same Application is admitted, and `replicas` is ignored.
+
+What the check covers:
+
+- **Top-level property names only.** A field inside a declared property is not checked. With `ports: [{port: 8080, protocol: TCP}]`, or `resources: {cpu: "1", gpu: "1"}`, the Application is admitted, although `protocol` and `gpu` are not declared.
+- **A pattern field accepts any key.** `labels?: [string]: string` declares every key under `labels`, so `labels: {team: payments, any-key-you-like: "yes"}` is admitted.
+- **Component properties only.** Trait, policy and workflow step properties are not checked.
+
 
 ## CUE `Context` for runtime information
 
