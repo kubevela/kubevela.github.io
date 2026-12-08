@@ -120,6 +120,8 @@ vela def upgrade my-definition.cue --target-version=v1.11
 3. Run `vela def upgrade` against each affected definition file and re-apply it, so the stored definition itself is CUE v0.14-native.
 4. Once nothing is flagged by `vela def compatibility-check`, you can leave the compatibility layer enabled (it's a no-op for compliant definitions) or disable it with `--enable-cue-version-compatibility=false` for stricter enforcement going forward.
 
+Upgrading on from v1.11 to v1.12 needs no further CUE step: v1.12 runs the same CUE version, and the layer is unchanged. See [CUE compatibility layer](../v1.12/index.md#cue-compatibility-layer) in the v1.12 upgrade guide.
+
 ## Known limitation
 
 Workflow step templates evaluated at execution time by the `kubevela/workflow` engine were not covered by the compatibility layer prior to `kubevela/workflow` v0.7.0. KubeVela v1.11.0 bundles v0.7.0 or later, which wires in the same rewrite passes — if you're consuming `kubevela/workflow` independently of the `vela-core` chart, confirm you're on v0.7.0+.
