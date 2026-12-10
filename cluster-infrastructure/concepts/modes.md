@@ -147,9 +147,9 @@ stateDiagram-v2
     Snapshotted --> Active: roll back
 ```
 
-Every phase up to `Snapshotted` can be rolled back. `Deprovisioning` needs a manual approval and cannot be undone. A decommission is blocked while another cluster still reads outputs from this one, unless you choose otherwise. Three strategies cover the common cases: `graceful` runs every phase, `force` skips drain and snapshot for emergencies, and `drain-only` empties a cluster without deleting it, for example before a replacement.
+Every phase up to `Snapshotted` can be rolled back. `Deprovisioning` needs a manual approval and cannot be undone. A decommission is blocked while another cluster still reads outputs from this one. That check is on by default; `crossClusterDependencies.action` can relax it to `warn` or `ignore` when you have moved the dependency yourself. Three strategies cover the common cases: `graceful` runs every phase, `force` skips drain and snapshot for emergencies, and `drain-only` empties a cluster without deleting it, for example before a replacement.
 
-On delete, phases are cleaned up in reverse order: validation first, then planes, then the foundation, and last the shared infrastructure, which stays as long as another cluster uses it.
+On delete, phases are cleaned up in reverse order: validation first, then planes, then the foundation, and last the shared infrastructure, which stays as long as another cluster uses it. Only what KubeVela created is deleted. For an adopted or connected cluster, the cluster itself and any infrastructure built outside KubeVela stay in place.
 
 ## Next
 

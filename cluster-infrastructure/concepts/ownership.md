@@ -110,14 +110,14 @@ Application teams are unaffected by any of this. The payments team keeps deployi
 
 ## Shared planes
 
-A shared plane, such as a VPC used by both `prod-ap-southeast-1` and `staging-ap-southeast-1`, raises a question: who owns resources that several clusters use? The answer is the clusters themselves.
+A shared plane, such as a VPC used by both `prod-ap-southeast-1` and `staging-ap-southeast-1`, raises a question: who owns resources that several clusters use? Like any plane, a shared plane and the resources it creates belong to the team that owns the plane, not to whichever cluster came first. The clusters that use it are its consumers, and the consumer list decides its lifecycle.
 
-- The first cluster that needs the shared plane creates it.
+- The first cluster that needs the shared plane triggers its creation.
 - Each further cluster that uses it is recorded as a consumer and reads its outputs without creating anything.
 - While any consumer exists, the shared plane cannot be deleted.
 - When the last consumer goes, a cleanup policy decides whether its resources are deleted or kept.
 
-There is no separate owner object to keep in sync: the consumer list is the ownership record. Which clusters may consume a shared plane at all is controlled by a label selector on the plane.
+There is no separate object to keep in sync: the plane's owner label says who may change it, and the consumer list records who uses it and keeps it alive. Which clusters may consume a shared plane at all is controlled by a label selector on the plane.
 
 ## Next
 

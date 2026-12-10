@@ -12,7 +12,7 @@ A `SpokeCluster` is the hub's handle for one cluster. It is the object you list 
 
 <FleetPicture />
 
-`SpokeCluster` is in the API group `core.oam.dev/v1beta1`. It is namespaced, and its short name is `spc`, so `kubectl get spc -n vela-system` lists the fleet.
+`SpokeCluster` is in the API group `core.oam.dev/v1beta1`. It is namespaced, and its short name is `spc`, so `kubectl get spc -A` lists the whole fleet and `kubectl get spc -n vela-system` lists one namespace.
 
 ## Two ways to reach a cluster
 
@@ -113,8 +113,8 @@ The hub never deletes your kubeconfig Secret.
 
 | Condition | `True` means |
 | --- | --- |
+| `CredentialValid` | The credential passed its checks. For a provider spoke, it also means the spoke accepted the credential the provider gave. Whether the spoke accepts a kubeconfig credential shows in `Connected`. |
 | `Registered` | The cluster Secret for Cluster Gateway exists and is current. |
-| `CredentialValid` | The credential could be built, and the spoke accepted it. |
 | `Connected` | The last probe through Cluster Gateway succeeded. |
 | `InfoSynced` | The last inventory read succeeded. |
 

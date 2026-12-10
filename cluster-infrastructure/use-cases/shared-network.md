@@ -136,7 +136,9 @@ spec:
 
 ## What happens
 
-The first cluster that needs the network creates it. The hub reconciles `shared-vpc-ap-southeast-1` once: the VPC, subnets and NAT gateways come up, and the plane records its outputs. A later cluster finds the plane already reconciled, consumes its outputs and adds itself as a consumer. Each cluster's own `aws-foundation` builds its control plane and node pools inside the shared subnets, and its spoke then reconciles `networking`, `security` and `observability` as usual.
+Shared planes are the exception to the rule that a spoke reconciles its own planes. A plane with `scope: shared` is referenced through `infraProvisioning`, so the hub reconciles it, before the cluster exists, and never dispatches it to a spoke.
+
+The first cluster that needs the network triggers its creation. The hub reconciles `shared-vpc-ap-southeast-1` once: the VPC, subnets and NAT gateways come up, and the plane records its outputs. A later cluster finds the plane already reconciled, consumes its outputs and adds itself as a consumer. Each cluster's own `aws-foundation` builds its control plane and node pools inside the shared subnets, and its spoke then reconciles `networking`, `security` and `observability` as usual.
 
 ```shell
 vela plane status shared-vpc-ap-southeast-1

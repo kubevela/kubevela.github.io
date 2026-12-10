@@ -25,14 +25,17 @@ The hub could apply every resource to every spoke itself. Cluster Infrastructure
 ```mermaid
 sequenceDiagram
     participant hub as acme-hub
+    participant gw as Cluster Gateway<br/>(acme-hub)
     participant core as vela-cluster-core<br/>(prod-eu-west-1)
     participant cl as Cluster<br/>(prod-eu-west-1)
-    hub->>core: dispatch production-standard-v2.3.0
+    hub->>gw: dispatch production-standard-v2.3.0
+    gw->>core: forward with the spoke credential
     core->>cl: resolve planes, apply in order
     loop every resync, hub or no hub
         core->>cl: keep converged, update status
     end
-    hub->>cl: read health on demand
+    hub->>gw: read health on demand
+    gw->>cl: forward the read
     cl-->>hub: Healthy, 4 of 4 planes
 ```
 

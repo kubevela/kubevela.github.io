@@ -13,13 +13,14 @@ When a cluster does not connect, the hub usually knows why. This page goes from 
 ```mermaid
 flowchart TD
     a["Read the conditions"] --> b{"First condition<br>that is not True?"}
-    b -- "Registered or CredentialValid" --> c["Credential, config or provider:<br>see the kubeconfig or provider tables"]
+    b -- CredentialValid --> c["Credential, config or provider:<br>see the kubeconfig or provider tables"]
+    b -- "Registered (RegisterFailed)" --> r["Gateway Secret write or name conflict:<br>the message names the owner"]
     b -- Connected --> d["Send the probe yourself<br>through the gateway"]
     b -- InfoSynced --> e["Spoke RBAC or metrics-server:<br>see Inventory"]
     d --> f["Read the vela-cluster-core leader log,<br>and the provider leader log"]
 ```
 
-Start with the conditions. The first one that is not `True` names the failing step, and its message has the detail:
+Start with the conditions. The first one that is not `True` names the failing step, and its message has the detail. The hub checks them in the order `CredentialValid`, `Registered`, `Connected`, `InfoSynced`. `Registered=False` with `RegisterFailed` means the gateway Secret could not be written, most often because a Secret with that name belongs to something else, such as a cluster joined with `vela cluster join`. Its other reasons repeat a `CredentialValid` failure.
 
 ```shell
 kubectl get spokecluster prod-us-east-1 -n vela-system \
@@ -53,7 +54,7 @@ kubectl -n vela-system logs "$LEADER" | grep 'credential provider call' | tail -
 | --- | --- | --- |
 | `helm install` fails with `featureGates.enableClusterInfrastructure is true but multicluster.enabled is false` | vela-cluster-core reaches every spoke through Cluster Gateway. | Keep `multicluster.enabled=true`. |
 | One vela-cluster-core pod stays `Pending` | Two replicas with required anti-affinity need two nodes. | On a single-node hub, set `clusterCore.replicaCount=1`. |
-| The cluster-gateway pod exits with an unknown flag or an unknown feature gate | The gateway image is older than the flags the chart passes, or than the `ClusterCredentialProviders` gate. | Set `multicluster.clusterGateway.image.tag` to a build that matches the chart. |
+| The cluster-gateway pod exits with an unknown flag or an unknown feature gate | `multicluster.clusterGateway.credentialProviders.enabled` or `multicluster.clusterGateway.manageServingCert` is on, and the gateway image is the default tag or another build without the `ClusterCredentialProviders` gate or the serving-certificate flags. The default install and kubeconfig spokes work with the default tag. | Set `multicluster.clusterGateway.image.tag` to a build that has them, or turn those values off. See [Chart Values](../reference/chart-values.md#cluster-gateway). |
 | `kubectl get spokeclusters` works but nothing ever gets a status | The feature gate is off, so nothing reconciles the CRD. | Set `featureGates.enableClusterInfrastructure=true`. |
 | `kubectl apply` of a `SpokeCluster` fails with `failed calling webhook` | The webhook's failure policy is `Fail` and no vela-cluster-core pod serves. | Check the vela-cluster-core pods and their log. |
 
@@ -76,7 +77,7 @@ kubectl -n vela-system logs "$LEADER" | grep 'credential provider call' | tail -
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `CredentialValid=False MaterializeFailed`, message `spoke endpoint "https://127.0.0.1:6443" is not permitted: host "127.0.0.1" is in blocked range 127.0.0.0/8`, or `... is hub in-cluster DNS ...` | The kubeconfig's server is an address only your machine can reach, or the hub itself. | Use an address the hub's pods can reach. |
-| `MaterializeFailed`, `... is in private range ... (spoke-endpoint-deny-private is enabled)` | The hub is configured to refuse private addresses. | Use a public endpoint, or turn off `clusterCore.spokeEndpoint.denyPrivate`. |
+| `MaterializeFailed`, `... is in private range ... (spoke-endpoint-deny-private is enabled)` | The hub is configured to refuse private addresses, for the server and the `proxy-url`. | Use a public endpoint or proxy, or turn off `clusterCore.spokeEndpoint.denyPrivate`. |
 | `MaterializeFailed`, `has no certificate-authority-data` or `uses a file-path certificate-authority` | The CA is not inline. | Rebuild the kubeconfig with `--embed-certs=true`. |
 | `Connected=False ProbeFailed`, `the spoke rejected the credential (401)` | The token expired, or was deleted or revoked on the spoke. | Write a new kubeconfig into the Secret. The controller reads it on the next pass. |
 | `ProbeFailed`, `TLS verification failed; the endpoint host must match the spoke certificate SAN` | The server's host is not in the spoke's serving certificate, for example a load balancer address the certificate does not list. | Use a host the certificate lists. |
@@ -93,7 +94,7 @@ kubectl -n vela-system logs "$LEADER" | grep 'credential provider call' | tail -
 | Provider pods restart and log that no identity was found | The Pod Identity association or the IRSA role was bound after the pods started. | `kubectl -n vela-system rollout restart deployment/credential-provider-aws`. |
 | IRSA spokes fail with `ConfigInvalid`, and the registration's `identities` is only `podIdentity` | The pod has no IRSA identity: EKS does not inject IRSA next to a Pod Identity association. | Set `irsa.roleArn` in the provider values, so the chart wires IRSA itself. |
 | `AccessDenied`, `... is not allowed for cluster prod-us-east-1` | The `roleArn` is not on the provider's `allowedRoles`. | Add it and `helm upgrade` the provider. |
-| `AccessDenied`, `... is not authorized to perform: sts:TagSession on resource: ...role/acme-vela-spoke-prod-us-east-1` | The spoke role's trust policy refused the session tag: the `SpokeCluster` name is not the `vela-cluster` value in the trust policy. A hub identity that the role does not trust fails the same way. | Make the trust policy's tag match the `SpokeCluster` name, and check `identity`. |
+| `AccessDenied`, `... is not authorized to perform: sts:TagSession on resource: ...role/acme-vela-spoke-prod-us-east-1` | The session tag was refused. Either the spoke role's trust policy refused it, because the `SpokeCluster` name is not the `vela-cluster` value there, or the hub role's own policy does not allow `sts:TagSession` on the spoke role. A hub identity that the role does not trust fails the same way. | Make the trust policy's tag match the `SpokeCluster` name, allow `sts:AssumeRole` and `sts:TagSession` on the spoke role in the hub role's policy (see [step 1](../connect/aws-eks.md#1-create-the-iam-roles)), and check `identity`. |
 | `AccessDenied`, `... is not authorized to perform: sts:AssumeRole on resource: ...` | The tag matched, but the external ID is wrong, or the hub role's own policy does not allow the assume. | Use the [external ID convention](../connect/aws-eks.md#the-external-id) in both places. |
 | `Connected=False ProbeFailed` with `403`, and `CredentialValid` is not `False` | The spoke maps the role, but its RBAC refuses the probe. | Bind the [least-privilege role](./security.md#least-privilege-on-the-spoke) to the mapped group. |
 | `Connected=False ProbeFailed` with `401` | The spoke does not map the role at all. | Add the `aws-auth` entry or the access entry. |

@@ -8,7 +8,7 @@ import {StatusBadge} from '@site/src/components/ClusterInfra';
 
 <StatusBadge status="available" />
 
-This page lists every field of the `SpokeCluster` resource, its defaults, and the messages its validation rules return, so you know before you apply a manifest what the hub will accept. For what a `SpokeCluster` is and how it fits the model, see [SpokeCluster](../concepts/spokecluster.md).
+This page lists every field of the `SpokeCluster` resource, its defaults, and the messages its validation rules return, so you know before you apply a manifest what the hub will accept. It covers the CRD as it ships today. Fields that exist only in the planned full model, such as `patches`, `maintenance` and `managementScope`, are not in the CRD yet; see [In the full model](../concepts/spokecluster.md#in-the-full-model). For what a `SpokeCluster` is and how it fits the model, see [SpokeCluster](../concepts/spokecluster.md).
 
 `SpokeCluster` is in the API group `core.oam.dev`, version `v1beta1`. It is namespaced, its short name is `spc`, and it is in the category `oam`.
 
@@ -32,7 +32,7 @@ This page lists every field of the `SpokeCluster` resource, its defaults, and th
 | `type` | string | Required. `kubeconfig` or `credentialProvider`. |
 | `kubeconfig` | object | Required when `type` is `kubeconfig`, forbidden otherwise. |
 | `kubeconfig.secretRef.name` | string | Required. The Secret holding the kubeconfig. |
-| `kubeconfig.secretRef.namespace` | string | Optional. Must equal the `SpokeCluster`'s namespace if set. |
+| `kubeconfig.secretRef.namespace` | string | Optional. Defaults to the `SpokeCluster`'s namespace, and must equal it if set. |
 | `kubeconfig.secretRef.key` | string | The data key. Defaulted to `kubeconfig` by the mutating webhook. |
 | `credentialProvider` | object | Required when `type` is `credentialProvider`, forbidden otherwise. |
 | `credentialProvider.name` | string | Required. A DNS label: 1 to 63 lower-case letters, digits and `-`, starting and ending with a letter or digit. Not `kubeconfig`. |

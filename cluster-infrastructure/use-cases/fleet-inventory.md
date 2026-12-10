@@ -8,7 +8,7 @@ import {StatusBadge, TerminalDemo} from '@site/src/components/ClusterInfra';
 
 <StatusBadge status="available" />
 
-Every connected cluster reports its version, size, load and connection to the hub. One command then answers the questions a platform team gets every week: what runs where, on which version, and how full it is.
+Every connected cluster reports its version, size and connection to the hub, and its load where metrics-server runs on the spoke. One command then answers the questions a platform team gets every week: what runs where, on which version, and how full it is.
 
 <TerminalDemo />
 
@@ -93,11 +93,11 @@ vela-cluster-core exports the same facts as Prometheus metrics, labelled with th
 
 ## What happens behind the list
 
-The hub probes each spoke every 30 seconds through Cluster Gateway, and reads its inventory at most every 5 minutes: `/version`, the nodes, the running pods and, where metrics-server runs, the node metrics. It writes the result to `status.clusterInfo` on the `SpokeCluster`. The CLI and `kubectl` read that status from the hub's API server, so listing the fleet makes no call to any spoke and works even while a spoke is unreachable.
+By default, the hub probes each spoke every 30 seconds through Cluster Gateway, and reads its inventory at most every 5 minutes. Each `SpokeCluster` can change the first with `spec.probeIntervalSeconds`, and the chart value `clusterCore.inventoryInterval` changes the second for the hub; see [Chart values](../reference/chart-values.md#vela-cluster-core). The inventory read covers `/version`, the nodes, the running pods and, where metrics-server runs, the node metrics. The hub writes the result to `status.clusterInfo` on the `SpokeCluster`. The CLI and `kubectl` read that status from the hub's API server, so listing the fleet makes no call to any spoke and works even while a spoke is unreachable.
 
 ## Why it is safe
 
-- **The hub only reads.** The spoke role the hub uses can list nodes, pods and namespaces and nothing more. See [least privilege on the spoke](../operate/security.md#least-privilege-on-the-spoke).
+- **The hub only reads.** The spoke role the hub uses is read-only: it reads the API version, the `kube-system` namespace, and lists nodes, pods and node metrics. See [least privilege on the spoke](../operate/security.md#least-privilege-on-the-spoke).
 - **No long-lived credentials for the EKS clusters.** The credential provider gets a short-lived token each time it is needed; the hub stores only the provider name and its config.
 - **Stale data is visible.** `Last Synced` and `status.clusterInfo.lastSyncedTime` move only on a successful read, so a cluster that has gone quiet shows its age instead of looking current.
 

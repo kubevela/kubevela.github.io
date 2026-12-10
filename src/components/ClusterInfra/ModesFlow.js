@@ -65,6 +65,8 @@ function Wide({ on }) {
   const modeY = (i) => 14 + i * 82;
   return (
     <Svg viewBox="0 0 640 262">
+      {/* The fleet card is a backdrop: draw it first so the connectors stay visible on top of it. */}
+      <Fleet x={370} y={14} w={256} h={234} on={on} />
       {MODES.map((m, i) => {
         const y1 = modeY(i) + 32;
         const y2 = rowY(i) + 20;
@@ -78,7 +80,6 @@ function Wide({ on }) {
       {MODES.map((m, i) => (
         <Mode key={m.name} m={m} i={i} x={20} y={modeY(i)} w={240} h={66} on={on} />
       ))}
-      <Fleet x={370} y={14} w={256} h={234} on={on} />
       {MODES.map((m, i) => (
         <Row key={m.name} m={m} i={i} x={386} y={rowY(i)} w={224} on={on} />
       ))}
@@ -92,6 +93,7 @@ function Narrow({ on }) {
   const rowY = (i) => fleetY + 54 + i * 48;
   return (
     <Svg viewBox="0 0 340 450">
+      <Fleet x={30} y={fleetY} w={300} h={204} on={on} />
       {MODES.map((m, i) => {
         const rx = 24 - i * 6;
         const y1 = modeY(i) + 33;
@@ -106,7 +108,6 @@ function Narrow({ on }) {
       {MODES.map((m, i) => (
         <Mode key={m.name} m={m} i={i} x={30} y={modeY(i)} w={300} h={62} on={on} />
       ))}
-      <Fleet x={30} y={fleetY} w={300} h={204} on={on} />
       {MODES.map((m, i) => (
         <Row key={m.name} m={m} i={i} x={52} y={rowY(i)} w={264} on={on} />
       ))}

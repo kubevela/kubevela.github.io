@@ -77,7 +77,7 @@ Acme's networking team needs a new ingress controller version on every cluster t
 4. <StatusBadge status="planned" /> **The rollout strategy decides the order.** `production-rollout` lets `canary-us-west-2` go first, waits for it to stay healthy, then lets `staging-us-east-1` go, then holds the production wave for an approval and for each cluster's weekend maintenance window.
 5. <StatusBadge status="available" /> **The hub reaches each spoke.** Every dispatch and every status read goes through the `SpokeCluster` connection that connect mode already maintains, with a short-lived credential for each EKS cluster.
 6. <StatusBadge status="planned" /> **Each spoke reconciles.** `vela-cluster-core` on the spoke resolves the blueprint into planes and upgrades the ingress controller, in dependency order, then reports the result on its local `Cluster`.
-7. <StatusBadge status="planned" /> **Health gates the next wave.** The hub reads each spoke's health on demand. If error rates breach the SLO, the strategy rolls the wave back to `production-standard-v2.3.0`.
+7. <StatusBadge status="planned" /> **Health gates the next wave.** The hub reads each spoke's health on demand. If error rates breach the SLO, the strategy rolls the wave back to `production-standard-v2.3.0`. The rollback does not edit `blueprintRef`, so Git still asks for 2.4.0 until a pull request sets the revision back, as in [Emergency rollback](../use-cases/emergency-rollback.md).
 8. <StatusBadge status="available" /> **The fleet stays visible.** `vela cluster spokes list` shows every cluster, its version, size and connection, from the inventory connect mode already reads.
 
 ## Next

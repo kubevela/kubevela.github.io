@@ -8,7 +8,7 @@ import {StatusBadge, PlaneCompose} from '@site/src/components/ClusterInfra';
 
 <StatusBadge status="planned" />
 
-If you have written a KubeVela `ComponentDefinition`, you already know how to extend Cluster Infrastructure. Planes are built from the same four kinds of definition as applications: components, traits, policies and workflow steps. They use the same CUE, the same CRDs and the same `vela def` commands. One marker says which definitions are for infrastructure.
+If you have written a KubeVela `ComponentDefinition`, you already know how to extend Cluster Infrastructure. Planes are built from four of the definition kinds applications use: components, traits, policies and workflow steps. Other kinds, such as `SourceDefinition`, are not part of the plane design. Planes use the same CUE, the same CRDs and the same `vela def` commands. One marker says which definitions are for infrastructure.
 
 <PlaneCompose />
 

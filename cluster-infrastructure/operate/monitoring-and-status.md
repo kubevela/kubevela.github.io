@@ -39,7 +39,7 @@ When the spec or the credential fails its checks, the pass writes no gateway Sec
 | `True` | `SecretMaterialized` | The gateway Secret is up to date. For a provider spoke whose `configFrom` cannot be read, the message says that the Secret keeps the last config that could be built. | |
 | `False` | `RegisterFailed` | The gateway Secret could not be written. Most often a Secret with that name already exists that this `SpokeCluster` did not write: a cluster joined with `vela cluster join`, another `SpokeCluster`, or a provider registration. | Pick another name, or remove the other registration. The message names the owner. |
 | `False` | `MaterializeFailed` | A kubeconfig credential failed its checks, so the controller revoked the gateway Secret. | See `CredentialValid`. |
-| `False` | `ConfigRefNotFound` | A `configFrom` reference cannot be read, and there is no gateway Secret until it can. | Create the ConfigMap or Secret, or fix the reference. |
+| `False` | `ConfigRefNotFound` | A `configFrom` reference cannot be read, and there is no provider gateway Secret to keep. This happens for a new spoke, for a spoke that switches from a kubeconfig credential (its old Secret is revoked), and when the Secret with that name belongs to someone else. An existing provider spoke stays `True` with `SecretMaterialized`, as above. | Create the ConfigMap or Secret, or fix the reference. |
 
 ### CredentialValid
 

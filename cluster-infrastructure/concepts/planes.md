@@ -16,9 +16,9 @@ Each team changes its plane on its own schedule and publishes it as a version. T
 
 ## A plane is a template
 
-Creating a plane creates no infrastructure. A plane is a template: applying it validates it and, when you publish, records a revision. Nothing reaches a cluster until a blueprint that includes the plane is dispatched to a spoke, and the spoke reconciles it.
+Creating a plane creates no infrastructure. A plane is a template: applying it validates it and, when you publish, records a revision. A per-cluster plane reaches a cluster only when a blueprint that includes it is dispatched to a spoke, and the spoke reconciles it. A shared plane is reconciled once on the hub, through the `infraProvisioning` blueprint of the first `SpokeCluster` that needs it.
 
-That keeps every resource tied to a cluster that asked for it. A plane runs only where a blueprint sends it, and deleting the cluster cleans up what the plane put there.
+That keeps every resource tied to a cluster that asked for it. A per-cluster plane runs only where a blueprint sends it, and deleting the cluster cleans up what the plane put there. A shared plane stays while any cluster still uses it; see [Per-cluster and shared planes](#per-cluster-and-shared-planes).
 
 ## Components, traits and order
 
@@ -64,6 +64,8 @@ spec:
         chart: external-dns
         version: "1.14.3"
         namespace: external-dns
+        values:
+          txtOwnerId: "{{ inputs.vpcId }}"
   inputs:
     - name: vpcId
       fromPlane: aws-foundation
@@ -92,7 +94,7 @@ The component and trait types come from [infrastructure definitions](./definitio
 
 Planes pass values to each other. A plane declares **outputs**, values read from its components' status, and other planes declare **inputs** that consume them. Acme's `networking` plane needs the VPC ID that `aws-foundation` creates, and publishes the ingress class that application teams use.
 
-Inputs resolve from planes reconciled for the same cluster, including shared planes. A `required` input that cannot be resolved blocks the plane instead of letting it deploy with a missing value.
+Inputs resolve from planes reconciled for the same cluster, including shared planes. Components refer to an input as `{{ inputs.<name> }}`, as `external-dns` does with `{{ inputs.vpcId }}` above. A `required` input that cannot be resolved blocks the plane instead of letting it deploy with a missing value.
 
 ### Inputs from other clusters
 

@@ -147,7 +147,9 @@
       opacity: 1;
     }
   }
-  .dg-dim {
+  // Listed with .dg-component.on so a dimmed component that has arrived stays dimmed.
+  .dg-dim,
+  .dg-component.on.dg-dim {
     opacity: 0.45;
   }
   .dg-block {

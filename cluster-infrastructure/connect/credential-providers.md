@@ -47,10 +47,14 @@ Cluster Gateway serves provider spokes only when its `ClusterCredentialProviders
 
 ```shell
 helm upgrade kubevela kubevela/vela-core -n vela-system --reuse-values \
+  --set multicluster.enabled=true \
   --set featureGates.enableClusterInfrastructure=true \
   --set multicluster.clusterGateway.credentialProviders.enabled=true \
+  --set multicluster.clusterGateway.image.tag="$GATEWAY_TAG" \
   --wait
 ```
+
+`GATEWAY_TAG` is a Cluster Gateway build with the `Provider` credential type. The chart's default gateway tag is older and exits on the unknown feature gate; kubeconfig spokes do not need it. See [Chart Values](../reference/chart-values.md#cluster-gateway).
 
 With the gate on, the chart also lets the gateway's ServiceAccount request tokens for itself, which the gateway sends to the provider.
 
@@ -142,7 +146,7 @@ flowchart LR
 * Each item has exactly one of `configMapRef` and `secretRef`. `key` defaults to `config`, and its value is a JSON or YAML object. At most 16 items.
 * References stay in the `SpokeCluster`'s namespace.
 * The gateway Secret holds the merged result. The gateway never follows a reference.
-* A ConfigMap change reaches every `SpokeCluster` that uses it at once, because ConfigMaps are watched. A Secret change is picked up at the next probe.
+* A ConfigMap change reaches every `SpokeCluster` that uses it at once, because ConfigMaps are watched. A Secret change is picked up at once in the gateway namespace (`vela-system`), where Secrets are watched, and at the next probe in any other namespace.
 * A value from a `secretRef` still ends up in `provider-config` in the gateway Secret. Do not put a credential in it.
 
 If a reference cannot be resolved, the controller writes no gateway Secret for a new spoke and keeps the last good config for an existing one. In both cases `CredentialValid` is `False` with the reason `ConfigRefNotFound`.

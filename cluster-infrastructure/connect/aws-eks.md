@@ -65,6 +65,7 @@ SPOKE_PROFILE=acme-workloads       # AWS CLI profile for the workloads account
 HUB_REGION=us-east-1
 HUB_CLUSTER=acme-hub
 NAMESPACE=vela-system
+GATEWAY_TAG=<cluster-gateway tag>   # a build with the Provider credential type
 HUB_CONTEXT=acme-hub
 EAST_CONTEXT=prod-us-east-1
 WEST_CONTEXT=prod-eu-west-1
@@ -167,6 +168,7 @@ The chart binds the IRSA role in step 5.
 helm upgrade kubevela kubevela/vela-core -n "$NAMESPACE" --reuse-values \
   --set featureGates.enableClusterInfrastructure=true \
   --set multicluster.clusterGateway.credentialProviders.enabled=true \
+  --set multicluster.clusterGateway.image.tag="$GATEWAY_TAG" \
   --wait
 kubectl get deploy kubevela-cluster-gateway -n "$NAMESPACE" \
   -o jsonpath='{.spec.template.spec.containers[0].args}' | tr ',' '\n' | grep ClusterCredentialProviders
@@ -202,13 +204,16 @@ Add the entry to the existing list. Do not replace `mapRoles`: it also maps the 
 
 ### prod-eu-west-1: an access entry
 
-An access entry needs the authentication mode `API` or `API_AND_CONFIG_MAP`. Moving away from `CONFIG_MAP` cannot be undone, so check the mode first:
+An access entry needs the authentication mode `API` or `API_AND_CONFIG_MAP`. Moving away from `CONFIG_MAP` cannot be undone, so check the mode first, and change it only when it is still `CONFIG_MAP`:
 
 ```shell
 WEST="--profile $SPOKE_PROFILE --region eu-west-1"
-aws $WEST eks describe-cluster --name prod-eu-west-1 --query 'cluster.accessConfig.authenticationMode' --output text
-aws $WEST eks update-cluster-config --name prod-eu-west-1 --access-config authenticationMode=API_AND_CONFIG_MAP
-aws $WEST eks wait cluster-active --name prod-eu-west-1
+MODE=$(aws $WEST eks describe-cluster --name prod-eu-west-1 --query 'cluster.accessConfig.authenticationMode' --output text)
+echo "$MODE"
+if [ "$MODE" = CONFIG_MAP ]; then
+  aws $WEST eks update-cluster-config --name prod-eu-west-1 --access-config authenticationMode=API_AND_CONFIG_MAP
+  aws $WEST eks wait cluster-active --name prod-eu-west-1
+fi
 aws $WEST eks create-access-entry --cluster-name prod-eu-west-1 \
   --principal-arn "arn:aws:iam::$SPOKE_ACCOUNT:role/acme-vela-spoke-prod-eu-west-1" \
   --type STANDARD --username vela-hub --kubernetes-groups vela:spoke-connect
@@ -324,7 +329,7 @@ credential-provider-aws   2/2     2            2           1m
 
 Both provider replicas are Ready. They elect a leader with the Lease `credential-provider-aws`, and the leader writes its own pod IP into the registration Secret, so only the leader receives calls. There is no Service in this mode. `identities` is `podIdentity,irsa` when the pod holds both; if it shows only `podIdentity`, the IRSA wiring is missing, so check `irsa.roleArn`.
 
-If you associated the Pod Identity role after the install, restart the pods with `kubectl -n vela-system rollout restart deployment/credential-provider-aws`. The provider exits when it finds no identity, and a restarted container does not pick up an identity bound later; only a new pod does.
+If you associated the Pod Identity role after the install, restart the pods with `kubectl -n "$NAMESPACE" rollout restart deployment/credential-provider-aws`. The provider exits when it finds no identity, and a restarted container does not pick up an identity bound later; only a new pod does.
 
 ## 6. Create the SpokeClusters
 

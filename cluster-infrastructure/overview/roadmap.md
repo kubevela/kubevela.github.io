@@ -17,7 +17,7 @@ Cluster Infrastructure grows in stages. Each stage is useful on its own, and eac
 | Stage | On the hub | On the spoke | What you get |
 | --- | --- | --- | --- |
 | **Today, without Cluster Infrastructure** | Nothing | A kubeconfig joined by hand | Clusters joined with `vela cluster join` |
-| **Connect** | `SpokeCluster` with `mode: connect` | Nothing extra | The hub registers and probes every spoke; fleet listing and inventory work |
+| **Connect** | `SpokeCluster` with `mode: connect` | A credential for the hub and a read-only role; no KubeVela component | The hub registers and probes every spoke; fleet listing and inventory work |
 | **Dispatch** | `SpokeCluster` with a `blueprintRef` | `vela-cluster-core` installed | The hub dispatches a blueprint revision; the spoke reconciles its own `Cluster` |
 | **Provision** | `SpokeCluster` with `mode: provision` | `vela-cluster-core` installed at bootstrap | The hub creates the cluster, then dispatches the blueprint to it |
 
@@ -60,8 +60,8 @@ The `SpokeCluster` API already carries fields for the planned parts, such as `bl
 - **The `ClusterGateway` healthy flag stays `false` for provider spokes.** It belongs to a separate Cluster Gateway feature. Read the `SpokeCluster` conditions instead.
 - **Inventory can be older than the connection state.** No inventory is read while a spoke is unreachable, so `InfoSynced` keeps its last value. `status.clusterInfo.lastSyncedTime` says how old the data is.
 - **Cloud status follows the describe interval.** A short control plane update that starts and ends between two describes may not show as `Updating`.
-- **Per-spoke intervals start at one minute.** The webhook refuses annotation values under `1m`. A token refresh interval longer than 80% of the credential's life has no effect.
-- **The hub-wide gateway defaults are not chart values.** Use the per-spoke annotations to change token refresh, describe interval and CA retention.
+- **Per-spoke intervals apply to provider spokes only.** Kubeconfig spokes ignore the token refresh, describe interval and CA retention annotations. The webhook refuses interval values under `1m`. A token refresh interval longer than 80% of the credential's life has no effect.
+- **The hub-wide gateway defaults are chart values.** Set them under `multicluster.clusterGateway.credentialProviders` (`tokenRefreshInterval`, `describeInterval`, `caRetention`); the per-spoke annotations override them.
 - **A spoke with no cached credential waits for the provider leader.** During a leader change, connected spokes keep working from the gateway's cache.
 - **The provider allowlist is read at start-up.** Change `allowedRoles` with a `helm upgrade`.
 - **Nothing renews a kubeconfig credential.** The hub reads the Secret again before the token or certificate expires; putting a new credential in it is up to you.

@@ -1,6 +1,7 @@
 ---
 title: Cluster Infrastructure
 sidebar_label: Introduction
+hide_title: true
 description: Cluster Infrastructure extends KubeVela from the apps to the clusters under them. Connect your fleet today, and grow into team-owned planes, versioned blueprints and fleet rollouts.
 ---
 

@@ -7,7 +7,7 @@ import {StatusBadge} from '@site/src/components/ClusterInfra';
 
 <StatusBadge status="available" />
 
-You configure Cluster Infrastructure on the hub through the vela-core chart: turn the feature on, size and place vela-cluster-core, tune how often spokes are probed and inventoried, and limit what it may read and reach. This page lists those values, the flags they set, and the Cluster Gateway flags that provider spokes depend on. A provider has its own chart; see the [AWS provider's README](https://github.com/kubevela/aws-auth-provider) for its values.
+You configure Cluster Infrastructure on the hub through the vela-core chart: turn the feature on, size and place vela-cluster-core, tune how often spokes are inventoried, limit what it may read and reach, and choose the Cluster Gateway image and its provider defaults. This page lists those values, the flags they set, and the Cluster Gateway flags that provider spokes depend on. A provider has its own chart; see the [AWS provider's README](https://github.com/kubevela/aws-auth-provider) for its values. How often a spoke is probed is not a chart value: each `SpokeCluster` sets it in [`spec.probeIntervalSeconds`](./spokecluster-api.md#spec).
 
 ## vela-core chart values
 
@@ -16,7 +16,7 @@ You configure Cluster Infrastructure on the hub through the vela-core chart: tur
 | Value | Default | Meaning |
 | --- | --- | --- |
 | `featureGates.enableClusterInfrastructure` | `false` | Deploys vela-cluster-core with the `SpokeCluster` controller and webhooks, and its RBAC. The CRD is installed either way. Requires `multicluster.enabled=true`. |
-| `multicluster.clusterGateway.credentialProviders.enabled` | `false` | Starts Cluster Gateway with the `ClusterCredentialProviders` feature gate, which provider spokes need, and lets the gateway request tokens for its own ServiceAccount. Requires a gateway image that knows the gate. |
+| `multicluster.clusterGateway.credentialProviders.enabled` | `false` | Starts Cluster Gateway with the `ClusterCredentialProviders` feature gate, which provider spokes need, and lets the gateway request tokens for its own ServiceAccount. Requires a gateway build that knows the gate, which the default image tag does not; see [Cluster Gateway](#cluster-gateway). |
 
 ### vela-cluster-core
 
@@ -30,7 +30,7 @@ You configure Cluster Infrastructure on the hub through the vela-core chart: tur
 | `clusterCore.concurrentReconciles` | `5` | `SpokeCluster` objects reconciled at once. |
 | `clusterCore.credentialCacheTTLSeconds` | `900` | The longest a parsed kubeconfig credential is reused before its Secret is read again. A credential is never reused past its own expiry. `0` reads the Secret on every pass. Provider spokes are not affected. |
 | `clusterCore.inventoryInterval` | `5m` | How often the inventory of a connected spoke is read. `0s` reads it on every probe. |
-| `clusterCore.spokeEndpoint.denyPrivate` | `false` | Also refuse kubeconfig endpoints in private ranges (RFC 1918 and CGNAT). |
+| `clusterCore.spokeEndpoint.denyPrivate` | `false` | Also refuse kubeconfig endpoints and `proxy-url` values in private ranges (RFC 1918 and CGNAT). |
 | `clusterCore.kubeconfigSecretNamespaces` | `[]` | Namespaces where vela-cluster-core may read the Secrets a `SpokeCluster` refers to. Empty grants Secret reads in every namespace; a list grants them only there (the release namespace is always readable). |
 | `clusterCore.webhook.enabled` | `true` | Serve the `SpokeCluster` admission webhooks. |
 | `clusterCore.webhook.port` | `9445` | Webhook port. |
@@ -42,10 +42,21 @@ You configure Cluster Infrastructure on the hub through the vela-core chart: tur
 
 vela-cluster-core uses the chart's `image` value, the same image as vela-core.
 
+### Cluster Gateway
+
+| Value | Default | Meaning |
+| --- | --- | --- |
+| `multicluster.clusterGateway.image.repository`, `.tag` | `oamdev/cluster-gateway`, the released tag pinned by digest | The gateway image. The default tag works for the default install and for kubeconfig spokes. Provider spokes need a gateway build with the `Provider` credential type: set `.tag` to such a build before you turn on `credentialProviders.enabled`. |
+| `multicluster.clusterGateway.manageServingCert` | `false` | Off: vela-core creates the gateway's serving certificate and sets the APIService CA bundle, as in earlier releases. On: Cluster Gateway creates and renews its own certificate and sets the CA bundle. Applies only with `secureTLS.enabled` on and `secureTLS.certManager.enabled` off, and needs a gateway build that has the serving-certificate flags, which the default tag does not. |
+| `multicluster.clusterGateway.credentialProviders.tokenRefreshInterval` | `""` | Hub default for `--token-refresh-interval`, as a Go duration of at least `1m`. Empty keeps the gateway default, 80% of the credential's life; a longer value is capped there. |
+| `multicluster.clusterGateway.credentialProviders.describeInterval` | `""` | Hub default for `--describe-interval`, as a Go duration of at least `1m`. Empty keeps the gateway default, `5m`. |
+| `multicluster.clusterGateway.credentialProviders.caRetention` | `""` | Hub default for `--ca-retention`, as a Go duration. `0` drops a CA at once. Empty keeps the gateway default, `168h`. |
+
+The three interval values are rendered only when `credentialProviders.enabled` is true, and each only when it is not empty. The per-spoke annotations override them.
+
 ### Values that apply as for vela-core
 
 * `admissionWebhooks.patch.enabled` and `admissionWebhooks.certManager.enabled` decide where the webhook's serving certificate comes from. By default vela-cluster-core makes it itself, in the Secret `<fullname>-cluster-core-admission`, sets the webhook configurations' CA bundle, and raises their failure policy from `Ignore` to `admissionWebhooks.failurePolicy` once its webhook serves.
-* `multicluster.clusterGateway.image.repository` and `.tag` choose the gateway image. It must know the flags the chart passes, including the `ClusterCredentialProviders` gate when provider spokes are on.
 
 ## vela-cluster-core flags
 
@@ -64,7 +75,7 @@ The chart sets these from the values above. They are listed here to help with re
 | `--concurrent-reconciles` | `5` | Parallel reconciles. |
 | `--credential-cache-ttl` | `15m` | The longest a kubeconfig credential is reused. `0` turns the cache off. |
 | `--inventory-interval` | `5m` | Inventory read interval. `0` reads on every probe. |
-| `--spoke-endpoint-deny-private` | `false` | Refuse private-range kubeconfig endpoints. |
+| `--spoke-endpoint-deny-private` | `false` | Refuse private-range kubeconfig endpoints and `proxy-url` values. |
 | `--enable-leader-election` | `false` | The chart turns it on. |
 | `--leader-election-namespace`, `--leader-election-lease-duration`, `--leader-election-renew-deadline`, `--leader-election-retry-period` | pod namespace, `30s`, `20s`, `5s` | Leader election tuning. |
 | `--metrics-bind-address` | `:8080` | Metrics endpoint. |
@@ -72,7 +83,7 @@ The chart sets these from the values above. They are listed here to help with re
 
 ## Cluster Gateway flags for provider spokes
 
-These set the gateway's defaults for every provider spoke, and the per-spoke annotations override them. The vela-core chart does not set them, so the built-in defaults apply unless you edit the gateway Deployment's arguments yourself.
+These set the gateway's defaults for every provider spoke, and the per-spoke annotations override them. The vela-core chart sets the last three from the `multicluster.clusterGateway.credentialProviders` values above; when a value is empty, the flag is left out and the built-in default applies.
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
@@ -85,7 +96,7 @@ The gateway's own minimums (5 seconds and 30 seconds) are lower than what the `S
 
 ## Example values
 
-A typical production setup for `acme-hub`, with provider spokes, the network policy on, and Secret reads narrowed to the namespaces that hold kubeconfig Secrets:
+A typical production setup for `acme-hub`, with provider spokes on a gateway build that supports them, the network policy on, and Secret reads narrowed to the namespaces that hold kubeconfig Secrets:
 
 ```yaml
 featureGates:
@@ -93,8 +104,11 @@ featureGates:
 multicluster:
   enabled: true
   clusterGateway:
+    image:
+      tag: <a cluster-gateway build with the Provider credential type>
     credentialProviders:
       enabled: true
+      describeInterval: 10m
 clusterCore:
   replicaCount: 2
   inventoryInterval: 5m
@@ -107,5 +121,4 @@ clusterCore:
 
 ## Current limits
 
-* The hub-wide gateway defaults are not chart values. `--token-refresh-interval`, `--describe-interval` and `--ca-retention` can only be changed in the gateway Deployment's arguments. Use the per-spoke annotations instead.
 * A token refresh interval longer than 80% of the credential's life has no effect. The gateway renews at 80% at the latest, so on EKS anything over about 11 minutes behaves like 11 minutes.

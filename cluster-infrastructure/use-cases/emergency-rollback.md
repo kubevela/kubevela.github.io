@@ -104,7 +104,7 @@ spec:
       dependsOn: [networking, security]
 ```
 
-The team sets 2.4.1 on canary and staging through Git, and the whole fleet runs one current revision again. Meanwhile, the networking team reproduces the bug, ships ingress-nginx 4.9.1 in `networking-v2.4.1`, and the next blueprint revision carries it through canary, staging and production in the usual waves.
+The team sets 2.4.1 on canary and staging through Git. Once it is healthy there, the team sets 2.4.1 on the production `SpokeCluster` objects too, and the production wave takes them off 2.3.0. Then the whole fleet runs one current revision again. Meanwhile, the networking team reproduces the bug, ships ingress-nginx 4.9.1 in `networking-v2.4.1`, and the next blueprint revision carries it through canary, staging and production in the usual waves.
 
 ## Rollback granularity: blueprint, not plane
 

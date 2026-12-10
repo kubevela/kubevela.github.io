@@ -145,7 +145,7 @@ Last, the team adds the label `tier: production` and `rolloutStrategyRef: {name:
 
 ## Why it is safe
 
-- **Connecting changes nothing on the cluster.** Until a blueprint is set, the hub only reads, through a role that can list and nothing more.
+- **Connecting changes nothing on the cluster.** Until a blueprint is set, the hub only reads, through a read-only role on the spoke.
 - **The cluster stays the cloud team's.** Connect mode never creates, replaces or deletes the cluster. The blueprint adds the planes on top.
 - **The same revision as production.** A blueprint revision is immutable, so the new cluster runs the exact plane versions the rest of production runs.
 - **The desired state is in Git.** Every step above is a reviewed change to one `SpokeCluster`.

@@ -35,10 +35,14 @@ A ServiceAccount token on the spoke meets these requirements and is the usual ch
 ## 1. Make a ServiceAccount on the spoke
 
 ```shell
+HUB_CONTEXT=acme-hub
 SPOKE_CONTEXT=partner-apac
 SPOKE_NAME=partner-apac
+SPOKE_NAMESPACE=vela-system
 SPOKE_SERVER=https://api.partner-apac.example.com:6443
 ```
+
+`HUB_CONTEXT` is the hub in your kubeconfig, and `SPOKE_NAMESPACE` is the hub namespace for the `SpokeCluster` and its kubeconfig Secret.
 
 Apply the ServiceAccount and its permissions, the same as in the [Quick Start](./quick-start.md#2-make-a-credential-on-the-spoke). [Least privilege on the spoke](../operate/security.md#least-privilege-on-the-spoke) explains each rule, and `09-spoke-least-privilege-rbac.yaml` in the [example files](../reference/examples.md) has the same manifest. Bind more roles to the same ServiceAccount for what your Applications deploy.
 
@@ -86,23 +90,29 @@ unset TOKEN
 
 ## 3. Create the Secret and the SpokeCluster
 
+The rest of this page runs against the hub, so switch to it first:
+
+```shell
+kubectl config use-context "$HUB_CONTEXT"
+```
+
 With the CLI, in one step:
 
 ```shell
-vela cluster spokes create "$SPOKE_NAME" --kubeconfig "./$SPOKE_NAME.kubeconfig"
+vela cluster spokes create "$SPOKE_NAME" -n "$SPOKE_NAMESPACE" --kubeconfig "./$SPOKE_NAME.kubeconfig"
 ```
 
 Or with kubectl, which suits [GitOps](./gitops.md):
 
 ```shell
-kubectl create secret generic "$SPOKE_NAME-kubeconfig" -n vela-system \
+kubectl create secret generic "$SPOKE_NAME-kubeconfig" -n "$SPOKE_NAMESPACE" \
   --from-file=kubeconfig="./$SPOKE_NAME.kubeconfig"
 kubectl apply -f - <<YAML
 apiVersion: core.oam.dev/v1beta1
 kind: SpokeCluster
 metadata:
   name: $SPOKE_NAME
-  namespace: vela-system
+  namespace: $SPOKE_NAMESPACE
 spec:
   mode: connect
   credential:
@@ -124,7 +134,7 @@ Warning: kubeconfig Secret vela-system/partner-apac-kubeconfig does not exist ye
 ## 4. Check it
 
 ```shell
-kubectl get spokecluster "$SPOKE_NAME" -n vela-system
+kubectl get spokecluster "$SPOKE_NAME" -n "$SPOKE_NAMESPACE"
 kubectl get secret "$SPOKE_NAME" -n vela-system -o jsonpath='{.metadata.labels}{"\n"}'
 ```
 
@@ -143,7 +153,7 @@ If the Secret exists when you apply the `SpokeCluster`, the webhook checks the c
 | `insecure-skip-tls-verify: true` | It would turn off TLS verification of the spoke. Put the real CA in the kubeconfig. |
 | A server that is not `https` | The gateway only dials spokes over TLS. |
 | A server on loopback (`localhost`, `127.0.0.0/8`), link-local or cloud metadata addresses (`169.254.0.0/16` and others), `0.0.0.0`, or hub cluster DNS (`*.svc`, `*.cluster.local`, `kubernetes.default`) | A `SpokeCluster` must not make the gateway dial the hub itself or its metadata service. Host names are resolved, and every address is checked. |
-| A server in a private range, only with `clusterCore.spokeEndpoint.denyPrivate=true` | Off by default, so clusters in the same network keep working. |
+| A server or `proxy-url` in a private range, only with `clusterCore.spokeEndpoint.denyPrivate=true` | Off by default, so clusters and proxies in the same network keep working. |
 | `tls-server-name` that differs from the server's host | The gateway always checks the certificate against the server's host, so the spoke would fail every TLS handshake. |
 | `secretRef.namespace` other than the `SpokeCluster`'s namespace | Otherwise anyone who can create a `SpokeCluster` could make the controller read a Secret from any namespace. |
 
@@ -157,10 +167,10 @@ DNS is checked on every pass. If the server's name starts to resolve into a refu
 
 ## Rotate the credential
 
-Write the new kubeconfig into the same Secret:
+Write the new kubeconfig into the same Secret, in the `SpokeCluster`'s namespace:
 
 ```shell
-kubectl create secret generic "$SPOKE_NAME-kubeconfig" -n vela-system \
+kubectl create secret generic "$SPOKE_NAME-kubeconfig" -n "$SPOKE_NAMESPACE" \
   --from-file=kubeconfig="./$SPOKE_NAME.kubeconfig" --dry-run=client -o yaml | kubectl apply -f -
 ```
 

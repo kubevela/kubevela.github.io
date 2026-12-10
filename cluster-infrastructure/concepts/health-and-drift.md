@@ -57,10 +57,11 @@ Each component in a plane can declare checks of several kinds:
 The plane then says how to aggregate them: all components healthy, any, a majority, or a weighted score with a threshold. A grace period keeps a brief blip from marking a plane unhealthy.
 
 :::info Design preview
-This manifest shows the planned API. Field names may change before release.
+This fragment of a `ClusterPlane` spec shows the planned API. Field names may change before release.
 :::
 
 ```yaml
+# ClusterPlane.spec (fragment)
 components:
   - name: ingress-nginx
     type: helm-release

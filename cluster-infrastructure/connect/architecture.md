@@ -11,7 +11,7 @@ This page explains what happens on the hub when you connect a cluster: which com
 
 Connect is the first layer of the [Cluster Infrastructure model](../overview/how-it-works.md). A `SpokeCluster` is the hub's handle for one cluster, and Connect mode gives that handle to a cluster that already exists: Acme's partner-run `partner-apac`, or its EKS clusters `prod-us-east-1` and `prod-eu-west-1`. Everything the model adds later (planes, blueprints, rollouts) reaches a cluster through this same handle, so the way Connect reaches a spoke is the way the whole feature reaches it.
 
-Connect adds one controller to the hub and, for provider spokes, one provider pod. Requests to a spoke still go through Cluster Gateway, as they do for any KubeVela cluster.
+Connect adds one controller to the hub and, for provider spokes, one provider deployment (two replicas by default, one of them the leader). Requests to a spoke still go through Cluster Gateway, as they do for any KubeVela cluster.
 
 ## Components
 
@@ -24,7 +24,7 @@ Connect adds one controller to the hub and, for provider spokes, one provider po
 
 vela-cluster-core only runs when `featureGates.enableClusterInfrastructure` is `true`. Helm always installs the chart's CRDs, so the `SpokeCluster` CRD is there either way; with the gate off, nothing reconciles it.
 
-The provider must run in the namespace where Cluster Gateway reads cluster Secrets, which is `vela-system` with the vela-core chart. For provider spokes, Cluster Gateway also needs its `ClusterCredentialProviders` feature gate, turned on by the chart value `multicluster.clusterGateway.credentialProviders.enabled`.
+The provider must run in the namespace where Cluster Gateway reads cluster Secrets, which is `vela-system` with the vela-core chart. For provider spokes, Cluster Gateway also needs its `ClusterCredentialProviders` feature gate, turned on by the chart value `multicluster.clusterGateway.credentialProviders.enabled`, and a gateway build with the `Provider` credential type, set with `multicluster.clusterGateway.image.tag`. Kubeconfig spokes work with the default gateway image.
 
 ## Two Secrets for a kubeconfig spoke
 

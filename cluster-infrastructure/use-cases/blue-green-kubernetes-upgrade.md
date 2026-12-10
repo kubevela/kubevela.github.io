@@ -41,10 +41,13 @@ spec:
   strategy:
     type: blueGreen
     blueGreen:
+      blueCluster:
+        name: prod-us-east-1
       greenClusters:
         provision:
           count: 1
           template:
+            inheritLabels: true    # start from the blue cluster's labels
             labels:
               role: green
               k8sVersion: "1.34"
@@ -61,6 +64,8 @@ spec:
             duration: 10m
       blueRetention: 72h
 ```
+
+`blueCluster` names the cluster the rollout replaces. `inheritLabels: true` copies the labels of `prod-us-east-1` onto the green cluster first, and the labels listed under `template` are added on top. Applications that select the blue cluster by label then also select the green cluster.
 
 ### 3. Watch it go
 

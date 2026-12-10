@@ -41,6 +41,23 @@ export function Figure({ label, children, narrowAt = 560, className, frameless =
     return () => observer.disconnect();
   }, []);
 
+  // Follow a reduced-motion change made while the page is open: turning it on
+  // rests the drawing on its last frame and hides Replay.
+  useEffect(() => {
+    const mq = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : null;
+    if (!mq?.addEventListener) {
+      return;
+    }
+    const onChange = (e) => {
+      setReduced(e.matches);
+      if (e.matches) {
+        setCue({ takes: 0 });
+      }
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) {

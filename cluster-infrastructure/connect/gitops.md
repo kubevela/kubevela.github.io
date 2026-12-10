@@ -84,6 +84,6 @@ spec:
 
 * **Deleting from Git detaches the cluster.** With pruning on, removing a file deletes the `SpokeCluster`. With the default `deletionPolicy: detach`, the controller then removes the gateway Secret, and KubeVela can no longer reach that cluster. Set `deletionPolicy: orphan` on spokes you want to survive an accidental removal.
 * **Names are unique across the hub.** The gateway Secret is keyed by name alone, so two folders cannot both define `prod-us-east-1`, even in different namespaces. The webhook refuses the second one.
-* **Status stays on the hub.** Git holds the desired state; the controller writes `status`. Read it with `kubectl get spokeclusters` or `vela cluster spokes list`, see [Monitoring and status](../operate/monitoring-and-status.md).
+* **Status stays on the hub.** Git holds the desired state; the controller writes `status`. Read it with `kubectl get spokeclusters -n vela-system` or `vela cluster spokes list`, see [Monitoring and status](../operate/monitoring-and-status.md).
 
-The rest of the model is designed the same way. A `SpokeCluster` refers to its [ClusterBlueprint](../concepts/blueprints.md) with `blueprintRef`, a field in the same file, so changing what runs under a cluster becomes a pull request too.
+The rest of the model is designed the same way. A `SpokeCluster` refers to its [ClusterBlueprint](../concepts/blueprints.md) with `blueprintRef`, a field in the same file, so changing what runs under a cluster becomes a pull request too. Blueprints are planned: connect mode accepts `blueprintRef` today but does not act on it, so a merged change to it takes effect only once dispatch is available.

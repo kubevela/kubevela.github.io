@@ -7,7 +7,7 @@ import {StatusBadge, TerminalDemo} from '@site/src/components/ClusterInfra';
 
 <StatusBadge status="available" />
 
-At the end of this guide your hub knows a second cluster by name. It probes that cluster every 30 seconds, keeps its inventory (Kubernetes version, nodes, CPU and memory) in a `SpokeCluster` status, and can send requests to it through Cluster Gateway, so KubeVela Applications can deploy there. Plan on about ten minutes.
+At the end of this guide your hub knows a second cluster by name. It probes that cluster every 30 seconds, keeps its inventory (Kubernetes version, nodes, CPU and memory) in a `SpokeCluster` status, and can send requests to it through Cluster Gateway. The spoke role in this guide is read-only; to deploy KubeVela Applications there, you bind more permissions later. Plan on about ten minutes.
 
 Acme Retail's platform team runs its hub, `acme-hub`, and wants to bring in `partner-apac`, a cluster that a partner runs for the Asia-Pacific stores. The partner hands over API access, and nothing on the partner side runs KubeVela. Connect is made for this case.
 
@@ -46,7 +46,14 @@ helm install kubevela kubevela/vela-core \
   --wait
 ```
 
-If KubeVela is already installed from this chart, run the same command as `helm upgrade` instead.
+If KubeVela is already installed from this chart, turn the gate on with an upgrade that keeps your current values:
+
+```shell
+helm upgrade kubevela kubevela/vela-core \
+  --namespace vela-system --reuse-values \
+  --set featureGates.enableClusterInfrastructure=true \
+  --wait
+```
 
 The gate adds a second Deployment, vela-cluster-core, next to vela-core. It runs the `SpokeCluster` controller and its admission webhook, with two replicas by default that the chart places on two different nodes. On a single-node hub, add `--set clusterCore.replicaCount=1`, or the second pod stays `Pending`.
 
@@ -122,9 +129,11 @@ With these permissions the hub can check that the spoke answers and read its inv
 
 ## 3. Write the kubeconfig
 
-Build a kubeconfig with the CA inline and the token embedded, which is the only form the controller accepts:
+Build a kubeconfig with the CA inline and the token embedded, which is the only form the controller accepts. The spoke fills the token Secret a moment after it is created, so wait until it holds both the token and the CA first:
 
 ```shell
+until kubectl --context "$SPOKE_CONTEXT" -n kube-system get secret kubevela-spoke-connect-token \
+  -o jsonpath='{.data.token} {.data.ca\.crt}' | grep -q '. .'; do sleep 1; done
 kubectl --context "$SPOKE_CONTEXT" -n kube-system get secret kubevela-spoke-connect-token \
   -o jsonpath='{.data.ca\.crt}' | base64 -d > partner-apac-ca.crt
 TOKEN=$(kubectl --context "$SPOKE_CONTEXT" -n kube-system get secret kubevela-spoke-connect-token \

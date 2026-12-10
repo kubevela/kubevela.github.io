@@ -75,10 +75,10 @@ Do not bind `cluster-admin`. Every hub user and controller allowed to use that c
 
 ## The AWS provider's controls
 
-Four controls apply to every request. Any one of them is enough to stop a misused config:
+Four controls apply to every request. They are layers: each one stops a different misuse, and they protect a spoke only together.
 
 * **`allowedRoles`.** The provider refuses a role that is not on its list before any AWS call. An entry with `{cluster}`, such as `arn:aws:iam::444455556666:role/acme-vela-spoke-{cluster}`, ties each role to the `SpokeCluster` of that name. Admission does not check which role a config names; the allowlist does.
-* **The external ID.** Every spoke role's trust policy requires `sts:ExternalId`, by convention `<region>/<hub account>/<hub cluster>/<namespace>/credential-provider-aws`. It names the one provider ServiceAccount on one hub that may use the role.
+* **The external ID.** Every spoke role's trust policy requires `sts:ExternalId`, by convention `<region>/<hub account>/<hub cluster>/<namespace>/credential-provider-aws`. It names the one provider ServiceAccount on one hub that may use the role. Every spoke of that hub uses the same value, so the external ID alone does not stop a config copied from one of them to another.
 * **The session tag.** The provider tags every session with `vela-cluster=<SpokeCluster name>`, and the trust policy requires that value, with `sts:TagSession` allowed for it. A config copied to a `SpokeCluster` with another name is refused by AWS, even with the right role and external ID.
 * **The hub role's policy.** Each hub role may assume only the spoke roles named in its permission policy.
 
@@ -88,7 +88,7 @@ A spoke role shared by several spokes lists several tag values, which weakens th
 
 A `SpokeCluster` must not turn the gateway into a way into the hub's own network. For a kubeconfig spoke, the controller refuses endpoints on loopback, link-local and cloud metadata addresses, unspecified addresses, and hub cluster DNS names, and it requires `https` with an inline CA. On every pass it resolves host names and checks every address, and it revokes the gateway Secret when a name starts to resolve into a refused range.
 
-`clusterCore.spokeEndpoint.denyPrivate=true` also refuses private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`). Turn it on when every spoke has a public endpoint.
+`clusterCore.spokeEndpoint.denyPrivate=true` also refuses private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`), for the server and for a kubeconfig `proxy-url`. Turn it on when every spoke, and every proxy in front of one, has a public address.
 
 The gateway itself has no list of refused addresses when it dials, so after a revoke there is a short window before the gateway stops using the old Secret.
 
