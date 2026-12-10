@@ -163,7 +163,7 @@ An exec kubeconfig is refused like this:
 admission webhook "validating.core.oam.dev.v1beta1.spokeclusters" denied the request: spec.credential.kubeconfig.secretRef: kubeconfig Secret vela-system/prod-us-east-1-kubeconfig key "kubeconfig": kubeconfig user "arn:aws:eks:us-east-1:444455556666:cluster/prod-us-east-1" uses the exec credential helper "aws"; exec credentials are not supported for connect; use credential type "credentialProvider" with provider "aws" instead
 ```
 
-DNS is checked on every pass. If the server's name starts to resolve into a refused range, the controller deletes the gateway Secret and reports `MaterializeFailed` with `possible DNS rebinding`. With `multicluster.clusterGateway.spokeDialPolicy` set, the gateway also checks the address each time it connects, so it never reaches a refused address in between. See [Endpoint checks](../operate/security.md#endpoint-checks).
+DNS is checked on every pass. If the server's name starts to resolve into a refused range, the controller deletes the gateway Secret and reports `MaterializeFailed` with `possible DNS rebinding`. With `multicluster.clusterGateway.spokeDialPolicy` set to `metadata` or `private`, the gateway also checks the address each time it connects, so it never reaches an address in the ranges that policy refuses in between. `none` checks nothing. See [Endpoint checks](../operate/security.md#endpoint-checks).
 
 ## Rotate the credential
 

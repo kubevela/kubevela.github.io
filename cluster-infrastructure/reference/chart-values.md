@@ -30,7 +30,7 @@ You configure Cluster Infrastructure on the hub through the vela-core chart: tur
 | `clusterCore.concurrentReconciles` | `5` | `SpokeCluster` objects reconciled at once. |
 | `clusterCore.credentialCacheTTLSeconds` | `900` | The longest a parsed kubeconfig credential is reused before its Secret is read again. A credential is never reused past its own expiry. `0` reads the Secret on every pass. Provider spokes are not affected. |
 | `clusterCore.inventoryInterval` | `5m` | How often the inventory of a connected spoke is read. `0s` reads it on every probe. |
-| `clusterCore.spokeEndpoint.denyPrivate` | `false` | Also refuse kubeconfig endpoints and `proxy-url` values in private ranges (RFC 1918 and CGNAT). With `multicluster.clusterGateway.credentialProviders.enabled` or `manageServingCert` on, it also starts Cluster Gateway with `--spoke-dial-policy=private`, unless `multicluster.clusterGateway.spokeDialPolicy` is set. |
+| `clusterCore.spokeEndpoint.denyPrivate` | `false` | Also refuse kubeconfig endpoints and `proxy-url` values in private ranges (RFC 1918 and CGNAT). When it is `true` and `multicluster.clusterGateway.credentialProviders.enabled` or `manageServingCert` is on, it also starts Cluster Gateway with `--spoke-dial-policy=private`, unless `multicluster.clusterGateway.spokeDialPolicy` is set. With the default `false`, the chart passes no dial policy. |
 | `clusterCore.kubeconfigSecretNamespaces` | `[]` | Namespaces where vela-cluster-core may read the Secrets a `SpokeCluster` refers to. Empty grants Secret reads in every namespace; a list grants them only there (the release namespace is always readable). |
 | `clusterCore.webhook.enabled` | `true` | Serve the `SpokeCluster` admission webhooks. |
 | `clusterCore.webhook.port` | `9445` | Webhook port. |
@@ -48,7 +48,7 @@ vela-cluster-core uses the chart's `image` value, the same image as vela-core.
 | --- | --- | --- |
 | `multicluster.clusterGateway.image.repository`, `.tag` | `oamdev/cluster-gateway`, the released tag pinned by digest | The gateway image. The default tag works for the default install and for kubeconfig spokes. Provider spokes need a gateway build with the `Provider` credential type: set `.tag` to such a build before you turn on `credentialProviders.enabled`. |
 | `multicluster.clusterGateway.manageServingCert` | `false` | Off: vela-core creates the gateway's serving certificate and sets the APIService CA bundle, as in earlier releases. On: Cluster Gateway creates and renews its own certificate and sets the CA bundle. Applies only with `secureTLS.enabled` on and `secureTLS.certManager.enabled` off, and needs a gateway build that has the serving-certificate flags, which the default tag does not. |
-| `multicluster.clusterGateway.spokeDialPolicy` | `""` | `--spoke-dial-policy` of the gateway: `none`, `metadata` or `private`. The gateway checks the IP address it connects to and refuses a refused range there with `403` and the cause `DialDenied`. See [Endpoint checks](../operate/security.md#endpoint-checks). Empty renders no flag, except as described for `clusterCore.spokeEndpoint.denyPrivate`. Any value needs a gateway build that has the flag, which the default tag does not. Another value fails the install. |
+| `multicluster.clusterGateway.spokeDialPolicy` | `""` | `--spoke-dial-policy` of the gateway: `none`, `metadata` or `private`. The gateway checks the IP address it connects to and refuses a connection to loopback, link-local and cloud metadata addresses (`metadata`), and also to the private ranges (`private`), with `403` and the cause `DialDenied`. `none` refuses nothing. See [Endpoint checks](../operate/security.md#endpoint-checks). Empty renders no flag, except as described for `clusterCore.spokeEndpoint.denyPrivate`. Any value needs a gateway build that has the flag, which the default tag does not. Another value fails the install. |
 | `multicluster.clusterGateway.credentialProviders.tokenRefreshInterval` | `""` | Hub default for `--token-refresh-interval`, as a Go duration of at least `1m`. Empty keeps the gateway default, 80% of the credential's life; a longer value is capped there. |
 | `multicluster.clusterGateway.credentialProviders.describeInterval` | `""` | Hub default for `--describe-interval`, as a Go duration of at least `1m`. Empty keeps the gateway default, `5m`. |
 | `multicluster.clusterGateway.credentialProviders.caRetention` | `""` | Hub default for `--ca-retention`, as a Go duration. `0` drops a CA at once. Empty keeps the gateway default, `168h`. |
@@ -89,11 +89,11 @@ These set the gateway's defaults for every provider spoke, and the per-spoke ann
 | Flag | Default | Meaning |
 | --- | --- | --- |
 | `--feature-gates=ClusterCredentialProviders=true` | off | Serve gateway Secrets of type `Provider`. |
-| `--token-refresh-interval` | `0` | How often a provider spoke's credential is renewed. `0` renews at 80% of its life. A longer value is capped at 80%, otherwise at least 1 minute. |
-| `--describe-interval` | `5m` | How often the provider is asked for the endpoint, CA and cloud status. At least 1 minute. |
+| `--token-refresh-interval` | `0` | How often a provider spoke's credential is renewed. `0` renews at 80% of its life. A longer value is capped at 80%. A nonzero value under 1 minute is refused at startup. |
+| `--describe-interval` | `5m` | How often the provider is asked for the endpoint, CA and cloud status. A value under 1 minute is refused at startup. |
 | `--ca-retention` | `168h` | How long a CA the provider stopped returning is still trusted. `0` drops it at once. |
 
-The gateway refuses flag values under 1 minute, the same minimum the `SpokeCluster` webhook enforces for the annotations, and raises a shorter value in a gateway Secret edited by hand to 1 minute.
+The gateway refuses these flags under 1 minute at startup (`0` for the token refresh interval keeps its meaning, 80% of the life), the same minimum the `SpokeCluster` webhook enforces for the annotations. A shorter annotation in a gateway Secret edited by hand is raised to 1 minute.
 
 ## Example values
 
