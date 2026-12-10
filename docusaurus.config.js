@@ -18,7 +18,7 @@ const RELEASE_DOCS_PATH = new RegExp(`^/docs/(${SECTIONS.map((s) => s.dir).join(
 // Pages that moved from the next docs into a section of their own (written by the split tooling). Each new URL
 // redirects from its old /docs/next/ one; released versions keep their own copies, so they need none. A page moved
 // into a versioned section lands in that section's next version.
-const VERSIONED_SECTIONS = ['workflow', 'velaux', 'prism', 'cluster-gateway', 'terraform'];
+const VERSIONED_SECTIONS = ['workflow', 'velaux', 'prism', 'cluster-gateway', 'terraform', 'cluster-infrastructure'];
 const MOVED_FROM = Object.fromEntries(
   Object.values(require('./moved-docs.json')).map(({section, to, from_url}) => [
     `/${section}/${VERSIONED_SECTIONS.includes(section) ? 'next/' : ''}${to.replace(/(\/index)?\.mdx?$/, '')}`,
@@ -109,6 +109,7 @@ const config = {
             {type: 'custom-product', docsPluginId: 'velaux', to: 'velaux/getting-started/introduction', activeBaseRegex: '^(/zh)?/velaux', html: sectionItem('velaux', 'VelaUX')},
             {type: 'custom-product', docsPluginId: 'workflow', to: 'workflow/getting-started/introduction', activeBaseRegex: '^(/zh)?/workflow', html: sectionItem('workflow', 'Vela Workflow')},
             {type: 'custom-product', docsPluginId: 'cluster-gateway', to: 'cluster-gateway/getting-started/introduction', activeBaseRegex: '^(/zh)?/cluster-gateway', html: sectionItem('cluster-gateway', 'Cluster Gateway')},
+            {type: 'custom-product', docsPluginId: 'cluster-infrastructure', to: 'cluster-infrastructure/next/overview/introduction', activeBaseRegex: '^(/zh)?/cluster-infrastructure', html: sectionItem('cluster-infrastructure', 'Cluster Infrastructure')},
             {type: 'custom-product', docsPluginId: 'prism', to: 'prism/getting-started/introduction', activeBaseRegex: '^(/zh)?/prism', html: sectionItem('prism', 'Prism')},
             {type: 'custom-product', docsPluginId: 'terraform', to: 'terraform/getting-started/introduction', activeBaseRegex: '^(/zh)?/terraform', html: sectionItem('terraform', 'Terraform Controller')},
           ],
@@ -505,6 +506,25 @@ const config = {
           // The banner reads "<site title> <label>", so the label carries the product name.
           current: {label: 'Prism Next', path: 'next'},
           '1.7': {label: 'Prism 1.7'},
+        },
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        // Cluster Infrastructure, the SpokeCluster API and the clusters it connects. It ships with KubeVela but is in no
+        // released version yet, so it has only its next version, at /cluster-infrastructure/next/. The first KubeVela
+        // release that carries it adds a version here, as cluster-gateway does.
+        id: 'cluster-infrastructure',
+        path: 'cluster-infrastructure',
+        routeBasePath: 'cluster-infrastructure',
+        sidebarPath: require.resolve('./sidebar-cluster-infrastructure.js'),
+        editUrl: 'https://github.com/kubevela/kubevela.github.io/edit/main/',
+        showLastUpdateAuthor: true,
+        showLastUpdateTime: true,
+        versions: {
+          // The banner reads "<site title> <label>", so the label carries the product name.
+          current: {label: 'Cluster Infrastructure Next', path: 'next', banner: 'unreleased'},
         },
       },
     ],

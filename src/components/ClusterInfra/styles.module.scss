@@ -1,0 +1,465 @@
+// The Cluster Infrastructure drawings share the homepage drawings'
+// vocabulary: rounded cards, faint tracks, a blue line for what moves, green
+// for what is healthy, amber for what waits or has drifted. The homepage keeps
+// its rules under .home; these are the same rules, scoped to .figure, so the
+// homepage is untouched.
+
+.figure,
+.ui {
+  --dg-ink: #0f172a;
+  --dg-accent: #3b82f6;
+  --dg-ok: #22c55e;
+  --dg-ok-text: #16a34a;
+  --dg-wait: #b45309;
+  --dg-card: #ffffff;
+  --ci-net: #3b82f6;
+  --ci-sec: #8b5cf6;
+  --ci-obs: #14b8a6;
+  :global(html[data-theme='dark']) & {
+    --dg-ink: #f1f5f9;
+    --dg-accent: #5b8cff;
+    --dg-ok-text: #22c55e;
+    --dg-wait: #f59e0b;
+    --dg-card: #0f172a;
+    --ci-net: #5b8cff;
+    --ci-sec: #a78bfa;
+    --ci-obs: #2dd4bf;
+  }
+}
+
+.figure {
+  position: relative;
+  margin: 12px 0 28px;
+  padding: 18px 16px 14px;
+  background: color-mix(in srgb, var(--dg-ink) 2%, var(--dg-card));
+  border: 1px solid var(--kv-line, #e2e8f0);
+  border-radius: 12px;
+}
+
+.frameless {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.stage {
+  position: relative;
+}
+
+.replay {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 8px;
+  color: var(--kv-muted, #64748b);
+  font: 600 11px/18px var(--ifm-font-family-base);
+  background: color-mix(in srgb, var(--dg-card) 85%, transparent);
+  border: 1px solid var(--kv-line, #e2e8f0);
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  svg {
+    width: 11px;
+    height: 11px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover,
+  &:focus-visible {
+    color: var(--dg-accent);
+    opacity: 1;
+  }
+  .frameless & {
+    top: 6px;
+    right: 8px;
+    color: #94a3b8;
+    background: rgba(15, 23, 42, 0.6);
+    border-color: rgba(148, 163, 184, 0.25);
+  }
+}
+
+// Drawings
+.figure :global {
+  .dg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+  }
+  .dg.dg-mid {
+    max-width: 640px;
+  }
+  .dg * {
+    transition:
+      fill 0.3s ease,
+      stroke 0.3s ease,
+      stroke-dashoffset 0.45s ease-in-out,
+      opacity 0.4s ease,
+      transform 0.45s ease;
+  }
+  .dg-card > rect:first-child {
+    fill: color-mix(in srgb, var(--dg-ink) 4%, var(--dg-card));
+    stroke: color-mix(in srgb, var(--dg-ink) 14%, transparent);
+  }
+  .dg-card.accent > rect:first-child {
+    stroke: color-mix(in srgb, var(--dg-accent) 65%, transparent);
+    stroke-width: 1.5;
+  }
+  .dg-card.okline > rect:first-child {
+    stroke: color-mix(in srgb, var(--dg-ok) 55%, transparent);
+  }
+  .dg-card.warnline > rect:first-child {
+    stroke: color-mix(in srgb, var(--dg-wait) 70%, transparent);
+    stroke-width: 1.5;
+  }
+  .dg-zone {
+    fill: color-mix(in srgb, var(--dg-accent) 4%, transparent);
+    stroke: color-mix(in srgb, var(--dg-accent) 28%, transparent);
+    stroke-dasharray: 4 3;
+  }
+  .dg-zone.plain {
+    fill: color-mix(in srgb, var(--dg-ink) 2%, transparent);
+    stroke: color-mix(in srgb, var(--dg-ink) 20%, transparent);
+  }
+  // Something that arrives: hidden, a little above, until on.
+  .dg-component {
+    opacity: 0;
+    transform: translateY(-10px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.35);
+    &.on {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .dg-fade {
+    opacity: 0;
+    &.on {
+      opacity: 1;
+    }
+  }
+  .dg-dim {
+    opacity: 0.45;
+  }
+  .dg-block {
+    fill: color-mix(in srgb, var(--dg-ink) 6%, var(--dg-card));
+    stroke: color-mix(in srgb, var(--dg-ink) 20%, transparent);
+  }
+  .dg-slot {
+    fill: none;
+    stroke: color-mix(in srgb, var(--dg-ink) 22%, transparent);
+    stroke-dasharray: 4 3;
+    &.on {
+      fill: color-mix(in srgb, var(--dg-ink) 6%, var(--dg-card));
+      stroke: color-mix(in srgb, var(--dg-ink) 20%, transparent);
+      stroke-dasharray: none;
+    }
+    &.new {
+      fill: color-mix(in srgb, var(--dg-accent) 12%, var(--dg-card));
+      stroke: color-mix(in srgb, var(--dg-accent) 60%, transparent);
+    }
+  }
+  .dg-type {
+    fill: var(--dg-accent);
+  }
+  .dg-type.k1 {
+    fill: color-mix(in srgb, var(--dg-accent) 80%, var(--dg-ink) 8%);
+  }
+  .dg-type.k2 {
+    fill: color-mix(in srgb, var(--dg-accent) 62%, var(--dg-ink) 12%);
+  }
+  .dg-type.k3 {
+    fill: color-mix(in srgb, var(--dg-accent) 46%, var(--dg-ink) 16%);
+  }
+  .dg-type.k4 {
+    fill: color-mix(in srgb, var(--dg-accent) 32%, var(--dg-ink) 20%);
+  }
+  .dg-plane {
+    &.net {
+      fill: var(--ci-net);
+    }
+    &.sec {
+      fill: var(--ci-sec);
+    }
+    &.obs {
+      fill: var(--ci-obs);
+    }
+  }
+  .dg-line {
+    fill: color-mix(in srgb, var(--dg-ink) 16%, transparent);
+  }
+  .dg-text {
+    fill: color-mix(in srgb, var(--dg-ink) 78%, transparent);
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 11px;
+    &.strong {
+      fill: var(--dg-ink);
+      font-weight: 600;
+    }
+    &.small {
+      font-size: 9.5px;
+    }
+    &.tiny {
+      font-size: 8.5px;
+    }
+    &.muted {
+      fill: color-mix(in srgb, var(--dg-ink) 55%, transparent);
+      font-size: 9.5px;
+    }
+    &.accent {
+      fill: var(--dg-accent);
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+    &.okt {
+      fill: var(--dg-ok-text);
+    }
+    &.warnt {
+      fill: var(--dg-wait);
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+    &.title {
+      fill: var(--dg-ink);
+      font-family: var(--ifm-font-family-base);
+      font-size: 12.5px;
+      font-weight: 700;
+      &.sm {
+        font-size: 11px;
+      }
+    }
+    &.stage {
+      fill: color-mix(in srgb, var(--dg-ink) 50%, transparent);
+      font-family: var(--ifm-font-family-base);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+  }
+  .dg-edge,
+  .dg-flow {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dg-edge {
+    stroke: color-mix(in srgb, var(--dg-ink) 12%, transparent);
+  }
+  // A line is hidden until it draws: undrawn, its round cap would show as a
+  // dot.
+  .dg-flow {
+    stroke: var(--dg-accent);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    &.on {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transition:
+        stroke-dashoffset 0.5s ease-in-out,
+        opacity 0s;
+    }
+  }
+  .dg-flow.dg-return {
+    stroke: var(--dg-ok);
+  }
+  .dg-flow.dg-drift {
+    stroke: var(--dg-wait);
+  }
+  .dg-head {
+    fill: var(--dg-accent);
+    opacity: 0;
+    transition: opacity 0.2s ease 0.35s;
+    &.on {
+      opacity: 1;
+    }
+    &.dg-return {
+      fill: var(--dg-ok);
+    }
+  }
+  .dg-carry {
+    transition: opacity 0.4s ease;
+    &.gone {
+      opacity: 0;
+    }
+  }
+  .dg-dot {
+    fill: color-mix(in srgb, var(--dg-ink) 20%, transparent);
+    &.ok {
+      fill: var(--dg-ok);
+    }
+    &.wait {
+      fill: var(--dg-wait);
+      animation: dgPulse 1.4s ease-in-out infinite;
+    }
+    &.warn {
+      fill: var(--dg-wait);
+    }
+  }
+  .dg-pill {
+    rect {
+      fill: color-mix(in srgb, var(--dg-ink) 8%, transparent);
+    }
+    .dg-pill-dot {
+      fill: color-mix(in srgb, var(--dg-ink) 30%, transparent);
+    }
+    text {
+      fill: color-mix(in srgb, var(--dg-ink) 58%, transparent);
+      font-family: var(--ifm-font-family-base);
+      font-size: 9px;
+      font-weight: 600;
+    }
+    &.wait,
+    &.warn {
+      rect {
+        fill: color-mix(in srgb, var(--dg-wait) 16%, transparent);
+      }
+      .dg-pill-dot {
+        fill: var(--dg-wait);
+      }
+      text {
+        fill: var(--dg-wait);
+      }
+    }
+    &.wait .dg-pill-dot {
+      animation: dgPulse 1.4s ease-in-out infinite;
+    }
+    &.ok {
+      rect {
+        fill: color-mix(in srgb, var(--dg-ok) 16%, transparent);
+      }
+      .dg-pill-dot {
+        fill: var(--dg-ok);
+      }
+      text {
+        fill: var(--dg-ok-text);
+      }
+    }
+    &.accent {
+      rect {
+        fill: color-mix(in srgb, var(--dg-accent) 14%, transparent);
+      }
+      .dg-pill-dot {
+        fill: var(--dg-accent);
+      }
+      text {
+        fill: var(--dg-accent);
+      }
+    }
+  }
+  // A layer that lands on a cluster: it drops in from above.
+  .dg-layer {
+    opacity: 0;
+    transform: translateY(-14px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    &.on {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .dg-lock {
+    fill: none;
+    stroke: color-mix(in srgb, var(--dg-ink) 55%, transparent);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .dg-lock-body {
+    fill: color-mix(in srgb, var(--dg-ink) 55%, transparent);
+  }
+  .dg-bump {
+    animation: ciBump 0.6s ease;
+  }
+  // The terminal-free timeline: a bar that fills as time passes.
+  .dg-bar {
+    fill: color-mix(in srgb, var(--dg-accent) 10%, var(--dg-card));
+    stroke: color-mix(in srgb, var(--dg-accent) 45%, transparent);
+    &.spent {
+      fill: color-mix(in srgb, var(--dg-ink) 5%, var(--dg-card));
+      stroke: color-mix(in srgb, var(--dg-ink) 20%, transparent);
+      stroke-dasharray: 3 3;
+    }
+  }
+  .dg-bar.b:not(.spent) {
+    fill: color-mix(in srgb, var(--ci-sec) 10%, var(--dg-card));
+    stroke: color-mix(in srgb, var(--ci-sec) 50%, transparent);
+  }
+  .dg-bar-fill.b:not(.spent) {
+    fill: color-mix(in srgb, var(--ci-sec) 30%, transparent);
+  }
+  .dg-bar-fill {
+    fill: color-mix(in srgb, var(--dg-accent) 32%, transparent);
+    transition: width 0.6s linear, fill 0.3s ease;
+    &.spent {
+      fill: color-mix(in srgb, var(--dg-ink) 10%, transparent);
+    }
+  }
+  .dg-cursor {
+    transition: transform 0.6s linear;
+    line {
+      stroke: var(--dg-accent);
+      stroke-width: 1.5;
+      stroke-dasharray: 3 3;
+    }
+  }
+  .dg-tick {
+    stroke: color-mix(in srgb, var(--dg-ink) 25%, transparent);
+    stroke-width: 1;
+  }
+  .dg-req {
+    opacity: 0;
+    transform: scale(0.3);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 0.2s ease,
+      transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+    &.on {
+      opacity: 1;
+      transform: none;
+    }
+    &.t1 {
+      fill: var(--dg-accent);
+    }
+    &.t2 {
+      fill: var(--ci-sec);
+    }
+  }
+}
+
+.resetting :global(.dg *) {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure :global(.dg *),
+  .ui,
+  .ui * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@keyframes :global(ciBump) {
+  40% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes :global(dgPulse) {
+  50% {
+    opacity: 0.6;
+  }
+}
