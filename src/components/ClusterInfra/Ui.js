@@ -116,7 +116,9 @@ export function RoadmapView({ compact = false }) {
 }
 
 const COMMAND = 'vela cluster spokes list';
-const COLUMNS = ['NAME', 'NAMESPACE', 'MODE', 'AUTH', 'VERSION', 'READY', 'NODES', 'CPU%', 'MEM%', 'PLATFORM', 'STATUS'];
+const COLUMNS = ['NAME', 'NAMESPACE', 'STATUS', 'VERSION', 'PLATFORM', 'READY', 'NODES', 'CPU%', 'MEM%', 'MODE', 'AUTH'];
+// STATUS is the cell shown in the ok color.
+const STATUS = COLUMNS.indexOf('STATUS');
 // SIZES is the canonical Acme Retail fleet: nodes, CPU%, MEM% and age. Every
 // sample output in the docs uses these numbers. The age is not a column of
 // vela cluster spokes list; kubectl get spokeclusters shows it.
@@ -133,7 +135,7 @@ const ROWS = [...FLEET]
   .map((c) => {
     const [nodes, cpu, mem] = SIZES[c.name];
     const auth = c.platform === 'eks' ? 'provider:aws' : 'kubeconfig';
-    return [c.name, 'vela-system', 'connect', auth, 'v1.33.1', nodes, nodes, cpu, mem, c.platform, 'Connected'].map(String);
+    return [c.name, 'vela-system', 'Connected', 'v1.33.1', c.platform, nodes, nodes, cpu, mem, 'connect', auth].map(String);
   });
 const WIDTHS = COLUMNS.map((h, k) => Math.max(h.length, ...ROWS.map((r) => r[k].length)) + 3);
 const pad = (cells, from = 0) => cells.map((v, k) => v.padEnd(WIDTHS[from + k])).join('');
@@ -164,8 +166,9 @@ function Terminal() {
         {shown.map((r) => {
           return (
             <span key={r[0]} className={styles.row}>
-              {pad(r.slice(0, 10))}
-              <span className={styles.ok}>{r[10]}</span>
+              {pad(r.slice(0, STATUS))}
+              <span className={styles.ok}>{pad([r[STATUS]], STATUS)}</span>
+              {pad(r.slice(STATUS + 1), STATUS + 1).trimEnd()}
               {'\n'}
             </span>
           );

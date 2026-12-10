@@ -76,7 +76,7 @@ These apply to provider spokes. Each takes a Go duration, overrides Cluster Gate
 | `region` | string | Cloud region from the node labels, or `N/A` |
 | `nodes.total`, `nodes.ready` | integer | Node count, and nodes whose `Ready` condition is `True` |
 | `nodes.byZone`, `nodes.byOSArch`, `nodes.kubeletVersions`, `nodes.containerRuntimes` | map of string to integer | Node counts per zone, `os/arch`, kubelet version and container runtime |
-| `cpu`, `memory` | object | `capacity`, `allocatable` (summed over nodes), `usage` (from `metrics.k8s.io`, empty without it), `usagePercent` (usage over allocatable, rounded down) |
+| `cpu`, `memory` | object | `capacity`, `allocatable` (summed over nodes), `usage` (from `metrics.k8s.io`, empty without it), `usagePercent` (usage over allocatable, rounded down). `kubectl get` shows `usagePercent` as `CPU%` and `MEM%`; `usage` is not a column, and `vela cluster spokes show` prints it |
 | `pods.running`, `pods.allocatable` | integer | Pods in phase Running, and the nodes' pod slots |
 | `apiServerEndpoint` | string | The spoke API server endpoint |
 | `latencyMillis` | integer | Round trip of the last successful probe |

@@ -70,8 +70,8 @@ kubectl get spokecluster prod-ap-south-1 -n vela-system
 ```
 
 ```console
-NAME              MODE      VERSION   READY   NODES   CPU%   MEM%   PLATFORM   STATUS      AGE
-prod-ap-south-1   connect   v1.33.1   3       3       5      10     eks        Connected   1m
+NAME              STATUS      VERSION   PLATFORM   READY   NODES   CPU%   MEM%   MODE      AGE
+prod-ap-south-1   Connected   v1.33.1   eks        3       3       5      10     connect   1m
 ```
 
 Within a minute the cluster is `Connected`, its inventory is on the hub, and it shows up in `vela cluster spokes list` next to the other five. Application teams can already target it by name in a `topology` policy. If a step fails, the first condition that is not `True` names it; see [Troubleshooting](../operate/troubleshooting.md).

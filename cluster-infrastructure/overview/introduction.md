@@ -44,12 +44,12 @@ vela cluster spokes list
 ```
 
 ```console
-NAME                NAMESPACE     MODE      AUTH           VERSION   READY   NODES   CPU%   MEM%   PLATFORM   STATUS
-canary-us-west-2    vela-system   connect   provider:aws   v1.33.1   3       3       20     30     eks        Connected
-partner-apac        vela-system   connect   kubeconfig     v1.33.1   6       6       35     50     gke        Connected
-prod-eu-west-1      vela-system   connect   provider:aws   v1.33.1   10      10      40     55     eks        Connected
-prod-us-east-1      vela-system   connect   provider:aws   v1.33.1   12      12      45     60     eks        Connected
-staging-us-east-1   vela-system   connect   provider:aws   v1.33.1   4       4       25     35     eks        Connected
+NAME                NAMESPACE     STATUS      VERSION   PLATFORM   READY   NODES   CPU%   MEM%   MODE      AUTH
+canary-us-west-2    vela-system   Connected   v1.33.1   eks        3       3       20     30     connect   provider:aws
+partner-apac        vela-system   Connected   v1.33.1   gke        6       6       35     50     connect   kubeconfig
+prod-eu-west-1      vela-system   Connected   v1.33.1   eks        10      10      40     55     connect   provider:aws
+prod-us-east-1      vela-system   Connected   v1.33.1   eks        12      12      45     60     connect   provider:aws
+staging-us-east-1   vela-system   Connected   v1.33.1   eks        4       4       25     35     connect   provider:aws
 ```
 
 Each cluster is a `SpokeCluster` on the hub. KubeVela checks it keeps answering, reads its inventory, and makes it a deploy target for your Applications. With a credential provider, the hub stores no cluster credential at all.

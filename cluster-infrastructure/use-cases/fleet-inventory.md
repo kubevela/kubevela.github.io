@@ -25,17 +25,17 @@ vela cluster spokes list
 ```
 
 ```console
-NAME                NAMESPACE     MODE      AUTH           VERSION   READY   NODES   CPU%   MEM%   PLATFORM   STATUS
-canary-us-west-2    vela-system   connect   provider:aws   v1.33.1   3       3       20     30     eks        Connected
-partner-apac        vela-system   connect   kubeconfig     v1.33.1   6       6       35     50     gke        Connected
-prod-eu-west-1      vela-system   connect   provider:aws   v1.33.1   10      10      40     55     eks        Connected
-prod-us-east-1      vela-system   connect   provider:aws   v1.33.1   12      12      45     60     eks        Connected
-staging-us-east-1   vela-system   connect   provider:aws   v1.33.1   4       4       25     35     eks        Connected
+NAME                NAMESPACE     STATUS      VERSION   PLATFORM   READY   NODES   CPU%   MEM%   MODE      AUTH
+canary-us-west-2    vela-system   Connected   v1.33.1   eks        3       3       20     30     connect   provider:aws
+partner-apac        vela-system   Connected   v1.33.1   gke        6       6       35     50     connect   kubeconfig
+prod-eu-west-1      vela-system   Connected   v1.33.1   eks        10      10      40     55     connect   provider:aws
+prod-us-east-1      vela-system   Connected   v1.33.1   eks        12      12      45     60     connect   provider:aws
+staging-us-east-1   vela-system   Connected   v1.33.1   eks        4       4       25     35     connect   provider:aws
 ```
 
 One line per cluster answers most questions. `READY` against `NODES` shows a node that is not ready. `CPU%` and `MEM%` are usage over allocatable, so `prod-us-east-1` at 60% memory is the cluster to watch before the holiday peak. `AUTH` shows how the hub reaches each spoke.
 
-`-o wide` adds the region, the API endpoint, the absolute CPU and memory figures, the probe latency, the cloud's own view of the control plane and the time of the last probe. `-A` lists every namespace, for teams that keep `SpokeCluster` objects outside `vela-system`.
+`-o wide` adds, in the same groups: the cloud's own view of the control plane, the probe latency and the time of the last probe (health); the region (what the cluster is); the allocatable CPU and memory and the time of the last inventory read (size and load); and the API endpoint (how the hub reaches it). The CPU and memory in use are not columns: `vela cluster spokes show` prints them with the total and the percent. `-A` lists every namespace, for teams that keep `SpokeCluster` objects outside `vela-system`.
 
 ### 2. Look into one cluster
 

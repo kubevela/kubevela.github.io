@@ -196,8 +196,8 @@ vela cluster spokes show partner-apac
 ```
 
 ```console
-NAME           MODE      VERSION   READY   NODES   CPU%   MEM%   PLATFORM   STATUS      AGE
-partner-apac   connect   v1.33.1   6       6       35     50     gke        Connected   1m
+NAME           STATUS      VERSION   PLATFORM   READY   NODES   CPU%   MEM%   MODE      AGE
+partner-apac   Connected   v1.33.1   gke        6       6       35     50     connect   1m
 ```
 
 ```console

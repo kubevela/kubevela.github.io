@@ -118,17 +118,29 @@ Only provider spokes have `status.cloud`. Cluster Gateway asks the provider to d
 
 `kubectl get spokeclusters` shows:
 
-| Column | Field |
-| --- | --- |
-| `MODE` | `spec.mode` |
-| `VERSION` | `status.clusterInfo.kubernetesVersion` |
-| `READY`, `NODES` | `status.clusterInfo.nodes.ready`, `.total` |
-| `CPU%`, `MEM%` | `status.clusterInfo.cpu.usagePercent`, `.memory.usagePercent` |
-| `PLATFORM` | `status.clusterInfo.platform` |
-| `STATUS` | `status.connection` |
-| `AGE` | `metadata.creationTimestamp` |
+The columns come in four groups, then `AGE`. Columns marked wide appear only with `-o wide`.
 
-`-o wide` adds `REGION`, `ENDPOINT`, `CPU USED`, `CPU` (allocatable), `MEM USED`, `MEMORY` (allocatable), `LATENCY`, `SYNCED` (`lastSyncedTime`), `AUTH` (`spec.credential.type`), `CLOUD` (`status.cloud.phase`) and `LAST PROBE`.
+| Group | Column | Field | Shown |
+| --- | --- | --- | --- |
+| Health | `STATUS` | `status.connection` | always |
+| | `CLOUD` | `status.cloud.phase` | wide |
+| | `LATENCY` | `status.clusterInfo.latencyMillis` | wide |
+| | `LAST PROBE` | `status.lastProbeTime` | wide |
+| What it is | `VERSION` | `status.clusterInfo.kubernetesVersion` | always |
+| | `PLATFORM` | `status.clusterInfo.platform` | always |
+| | `REGION` | `status.clusterInfo.region` | wide |
+| Size and load | `READY`, `NODES` | `status.clusterInfo.nodes.ready`, `.total` | always |
+| | `CPU%` | `status.clusterInfo.cpu.usagePercent` | always |
+| | `CPU` | `status.clusterInfo.cpu.allocatable` | wide |
+| | `MEM%` | `status.clusterInfo.memory.usagePercent` | always |
+| | `MEMORY` | `status.clusterInfo.memory.allocatable` | wide |
+| | `SYNCED` | `status.clusterInfo.lastSyncedTime` | wide |
+| How the hub reaches it | `MODE` | `spec.mode` | always |
+| | `AUTH` | `spec.credential.type` | wide |
+| | `ENDPOINT` | `status.clusterInfo.apiServerEndpoint` | wide |
+| Then | `AGE` | `metadata.creationTimestamp` | always |
+
+The CPU and memory in use are not columns. They stay in `status.clusterInfo.cpu.usage` and `.memory.usage`, and `vela cluster spokes show` prints used, total and percent.
 
 `vela cluster spokes list` shows the same data with a `NAMESPACE` column, and its `AUTH` column says `provider:<name>` for a provider spoke instead of the credential type. See [CLI reference](../reference/cli.md).
 

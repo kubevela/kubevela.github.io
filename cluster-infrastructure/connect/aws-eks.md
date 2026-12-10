@@ -380,9 +380,9 @@ kubectl get spokecluster prod-us-east-1 -n "$NAMESPACE" \
 ```
 
 ```console
-NAME             MODE      VERSION   READY   NODES   CPU%   MEM%   PLATFORM   STATUS      AGE
-prod-eu-west-1   connect   v1.33.1   10      10      40     55     eks        Connected   1m
-prod-us-east-1   connect   v1.33.1   12      12      45     60     eks        Connected   1m
+NAME             STATUS      VERSION   PLATFORM   READY   NODES   CPU%   MEM%   MODE      AGE
+prod-eu-west-1   Connected   v1.33.1   eks        10      10      40     55     connect   1m
+prod-us-east-1   Connected   v1.33.1   eks        12      12      45     60     connect   1m
 Registered=True SecretMaterialized
 CredentialValid=True ProviderResolved
 Connected=True ProbeSucceeded
@@ -437,9 +437,9 @@ kubectl get spokecluster prod-us-east-1 -n "$NAMESPACE" -o jsonpath='{.status.cl
 ```
 
 ```console
-NAME          	NAMESPACE  	MODE   	AUTH        	VERSION	READY	NODES	CPU%	MEM%	PLATFORM	STATUS   	REGION   	ENDPOINT                                                       	CPU USED	CPU   	MEM USED	MEMORY	LATENCY	CLOUD	LAST PROBE
-prod-eu-west-1	vela-system	connect	provider:aws	v1.33.1	10   	10   	40  	55  	eks     	Connected	eu-west-1	https://0F9E8D7C6B5A49382716F5E4D3C2B1A0.gr7.eu-west-1.eks.a...	32000m  	80000m	176Gi   	320Gi 	20ms   	Ready	2m
-prod-us-east-1	vela-system	connect	provider:aws	v1.33.1	12   	12   	45  	60  	eks     	Connected	us-east-1	https://A1B2C3D4E5F60718293A4B5C6D7E8F90.gr7.us-east-1.eks.a...	43200m  	96000m	230Gi   	384Gi 	10ms   	Ready	2m
+NAME          	NAMESPACE  	STATUS   	CLOUD	LATENCY	LAST PROBE	VERSION	PLATFORM	REGION   	READY	NODES	CPU%	CPU   	MEM%	MEMORY	SYNCED	MODE   	AUTH        	ENDPOINT
+prod-eu-west-1	vela-system	Connected	Ready	20ms   	2m        	v1.33.1	eks     	eu-west-1	10   	10   	40  	80000m	55  	320Gi 	4m    	connect	provider:aws	https://0F9E8D7C6B5A49382716F5E4D3C2B1A0.gr7.eu-west-1.eks.a...
+prod-us-east-1	vela-system	Connected	Ready	10ms   	2m        	v1.33.1	eks     	us-east-1	12   	12   	45  	96000m	60  	384Gi 	4m    	connect	provider:aws	https://A1B2C3D4E5F60718293A4B5C6D7E8F90.gr7.us-east-1.eks.a...
 {"observedAt":"2026-06-01T09:00:00Z","phase":"Ready","version":"1.33"}
 ```
 

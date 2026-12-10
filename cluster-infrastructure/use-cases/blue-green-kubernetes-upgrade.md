@@ -97,9 +97,9 @@ Application teams keep their workloads in Git as before. Their `Application` obj
 Throughout the rollout, `vela cluster spokes list` shows both clusters, side by side:
 
 ```console
-NAME                   NAMESPACE     MODE        AUTH           VERSION   READY   NODES   CPU%   MEM%   PLATFORM   STATUS
-prod-us-east-1         vela-system   connect     provider:aws   v1.33.1   12      12      45     60     eks        Connected
-prod-us-east-1-green   vela-system   provision   provider:aws   v1.34.0   12      12      10     15     eks        Connected
+NAME                   NAMESPACE     STATUS      VERSION   PLATFORM   READY   NODES   CPU%   MEM%   MODE        AUTH
+prod-us-east-1         vela-system   Connected   v1.33.1   eks        12      12      45     60     connect     provider:aws
+prod-us-east-1-green   vela-system   Connected   v1.34.0   eks        12      12      10     15     provision   provider:aws
 ```
 
 Before the switch, the green cluster carries test load only. After it, the green cluster's CPU and memory climb as traffic moves over, and the blue cluster's fall.

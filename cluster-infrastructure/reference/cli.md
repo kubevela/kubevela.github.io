@@ -28,15 +28,15 @@ vela cluster spokes list
 ```
 
 ```console
-NAME             	NAMESPACE  	MODE   	AUTH        	VERSION	READY	NODES	CPU%	MEM%	PLATFORM	STATUS
-canary-us-west-2 	vela-system	connect	provider:aws	v1.33.1	3    	3    	20  	30  	eks     	Connected
-partner-apac     	vela-system	connect	kubeconfig  	v1.33.1	6    	6    	35  	50  	gke     	Connected
-prod-eu-west-1   	vela-system	connect	provider:aws	v1.33.1	10   	10   	40  	55  	eks     	Connected
-prod-us-east-1   	vela-system	connect	provider:aws	v1.33.1	12   	12   	45  	60  	eks     	Connected
-staging-us-east-1	vela-system	connect	provider:aws	v1.33.1	4    	4    	25  	35  	eks     	Connected
+NAME             	NAMESPACE  	STATUS   	VERSION	PLATFORM	READY	NODES	CPU%	MEM%	MODE   	AUTH
+canary-us-west-2 	vela-system	Connected	v1.33.1	eks     	3    	3    	20  	30  	connect	provider:aws
+partner-apac     	vela-system	Connected	v1.33.1	gke     	6    	6    	35  	50  	connect	kubeconfig
+prod-eu-west-1   	vela-system	Connected	v1.33.1	eks     	10   	10   	40  	55  	connect	provider:aws
+prod-us-east-1   	vela-system	Connected	v1.33.1	eks     	12   	12   	45  	60  	connect	provider:aws
+staging-us-east-1	vela-system	Connected	v1.33.1	eks     	4    	4    	25  	35  	connect	provider:aws
 ```
 
-`AUTH` is `kubeconfig`, or `provider:<name>` for a provider spoke. `-o wide` adds `REGION`, `ENDPOINT`, `CPU USED`, `CPU`, `MEM USED`, `MEMORY`, `LATENCY`, `CLOUD` and `LAST PROBE`. A value that is not known yet shows as `-`.
+`AUTH` is `kubeconfig`, or `provider:<name>` for a provider spoke. After `NAME` and `NAMESPACE`, the columns come in four groups: health (`STATUS`), what the cluster is (`VERSION`, `PLATFORM`), size and load (`READY`, `NODES`, `CPU%`, `MEM%`), and how the hub reaches it (`MODE`, `AUTH`). `-o wide` adds `CLOUD`, `LATENCY` and `LAST PROBE` to health, `REGION` to what it is, `CPU` and `MEMORY` (allocatable) and `SYNCED` to size and load, and `ENDPOINT` to how the hub reaches it, so the wide order is `NAME`, `NAMESPACE`, `STATUS`, `CLOUD`, `LATENCY`, `LAST PROBE`, `VERSION`, `PLATFORM`, `REGION`, `READY`, `NODES`, `CPU%`, `CPU`, `MEM%`, `MEMORY`, `SYNCED`, `MODE`, `AUTH`, `ENDPOINT`. The CPU and memory in use are not columns; `vela cluster spokes show` prints used, total and percent. A value that is not known yet shows as `-`.
 
 ## vela cluster spokes show
 
