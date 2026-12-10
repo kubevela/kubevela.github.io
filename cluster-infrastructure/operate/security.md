@@ -90,7 +90,15 @@ A `SpokeCluster` must not turn the gateway into a way into the hub's own network
 
 `clusterCore.spokeEndpoint.denyPrivate=true` also refuses private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`), for the server and for a kubeconfig `proxy-url`. Turn it on when every spoke, and every proxy in front of one, has a public address.
 
-The gateway itself has no list of refused addresses when it dials, so after a revoke there is a short window before the gateway stops using the old Secret.
+These checks run when the controller registers the spoke and on every pass, not when the gateway connects. A name can resolve to an allowed address at the check and to a refused one a moment later (DNS rebinding). Cluster Gateway closes that window with `--spoke-dial-policy`: it checks the IP address it is about to connect to, each time it opens a connection, and refuses the request with `403 Forbidden` and the cause `DialDenied`.
+
+| Policy | Refuses |
+| --- | --- |
+| `none` (gateway default) | Nothing for kubeconfig spokes. Provider spokes always refuse what `metadata` refuses. |
+| `metadata` | Loopback, link-local (including `169.254.169.254`), unspecified and multicast addresses, `0.0.0.0/8`, and the cloud metadata addresses `fd00:ec2::/32` and `100.100.100.200`. |
+| `private` | Everything `metadata` refuses, plus `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10` and `fc00::/7`. |
+
+Set it with `multicluster.clusterGateway.spokeDialPolicy`. The flag needs a gateway build that has it, so the chart renders nothing by default. With `clusterCore.spokeEndpoint.denyPrivate=true`, the chart passes `private` by itself once `credentialProviders.enabled` or `manageServingCert` is on, because those already need such a build. With a `proxy-url`, the gateway checks the proxy's address; the proxy resolves the spoke's name itself. See [Chart Values](../reference/chart-values.md#cluster-gateway).
 
 ## Network policy
 

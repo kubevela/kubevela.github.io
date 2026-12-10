@@ -46,6 +46,7 @@ Today there is one provider, the AWS provider for Amazon EKS, [kubevela/aws-auth
 Cluster Gateway serves provider spokes only when its `ClusterCredentialProviders` feature gate is on. Turn it on through the vela-core chart, together with the Cluster Infrastructure gate:
 
 ```shell
+GATEWAY_TAG="<cluster-gateway tag>" # replace with a Cluster Gateway build that has the Provider credential type
 helm upgrade kubevela kubevela/vela-core -n vela-system --reuse-values \
   --set multicluster.enabled=true \
   --set featureGates.enableClusterInfrastructure=true \
@@ -185,7 +186,7 @@ kubectl annotate spokecluster prod-us-east-1 -n vela-system \
 * A token refresh interval longer than 80% of the credential's life has no effect: the gateway renews at 80% and logs `Using 80% of the credential's life instead of a longer token refresh interval`.
 * A kubeconfig spoke ignores them.
 
-The hub-wide defaults are the Cluster Gateway flags `--token-refresh-interval`, `--describe-interval` and `--ca-retention`. The vela-core chart does not set them, so the built-in defaults in the table apply.
+The hub-wide defaults are the Cluster Gateway flags `--token-refresh-interval`, `--describe-interval` and `--ca-retention`. The vela-core chart sets them from `multicluster.clusterGateway.credentialProviders.tokenRefreshInterval`, `.describeInterval` and `.caRetention` when `credentialProviders.enabled` is true. An empty value leaves the flag out, so the built-in default in the table applies. See [Chart Values](../reference/chart-values.md#cluster-gateway).
 
 ## The cloud status
 
@@ -224,7 +225,6 @@ If the provider is briefly away, for example during a leader change or a provide
 ## Current limits
 
 * The AWS provider for Amazon EKS is the only provider so far. The model is generic; clusters on other clouds connect with a [kubeconfig](./kubeconfig.md).
-* The hub-wide gateway defaults are not chart values. `--token-refresh-interval`, `--describe-interval` and `--ca-retention` can only be changed in the gateway Deployment's arguments. Use the per-spoke annotations instead.
 * A token refresh interval longer than 80% of the credential's life has no effect, so on EKS anything over about 11 minutes behaves like 11 minutes.
-* Cluster Gateway accepts a describe interval of 30 seconds and a token refresh interval of 5 seconds, but the `SpokeCluster` webhook refuses annotations under one minute. A gateway Secret edited by hand can go lower.
+* One minute is the shortest token refresh and describe interval. The `SpokeCluster` webhook refuses shorter annotations, the gateway flags refuse shorter values, and the gateway raises a shorter value in a gateway Secret edited by hand to one minute.
 * A spoke with nothing cached waits for the provider during a leader change or a provider upgrade.

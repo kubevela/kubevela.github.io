@@ -117,7 +117,7 @@ A shared plane, such as a VPC used by both `prod-ap-southeast-1` and `staging-ap
 - While any consumer exists, the shared plane cannot be deleted.
 - When the last consumer goes, a cleanup policy decides whether its resources are deleted or kept.
 
-There is no separate object to keep in sync: the plane's owner label says who may change it, and the consumer list records who uses it and keeps it alive. Which clusters may consume a shared plane at all is controlled by a label selector on the plane.
+There is no separate object to keep in sync: the plane's owner label names the owning team, the [RBAC](#rbac) roles decide who may change the plane, and the consumer list records who uses it and keeps it alive. Changing the label does not change who may edit the plane. Which clusters may consume a shared plane at all is controlled by a label selector on the plane.
 
 ## Next
 

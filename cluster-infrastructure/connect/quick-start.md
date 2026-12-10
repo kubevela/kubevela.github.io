@@ -46,7 +46,14 @@ helm install kubevela kubevela/vela-core \
   --wait
 ```
 
-If KubeVela is already installed from this chart, turn the gate on with an upgrade that keeps your current values:
+If KubeVela is already installed from this chart, first apply the chart's CRDs. `helm upgrade` installs a CRD only on the first install, so an upgrade from an older chart would leave out the `SpokeCluster` CRD:
+
+```shell
+helm repo update
+helm show crds kubevela/vela-core | kubectl apply --server-side --force-conflicts -f -
+```
+
+Then turn the gate on with an upgrade that keeps your current values:
 
 ```shell
 helm upgrade kubevela kubevela/vela-core \

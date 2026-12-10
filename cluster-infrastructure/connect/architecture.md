@@ -127,7 +127,7 @@ A provider credential is cached in two places. Cluster Gateway keeps one entry p
 | --- | --- | --- |
 | Renewal | At 80% of the credential's life, or at the spoke's token refresh interval if that is shorter | |
 | Shortest time between fetches | 5 seconds | |
-| Describe (endpoint, CA, cloud status) | Every 5 minutes by default, at least 30 seconds apart | |
+| Describe (endpoint, CA, cloud status) | Every 5 minutes by default, at least 1 minute apart | |
 | When a renewal fails | Keeps serving the cached credential until 30 seconds before it expires | |
 | Cache life | One entry per spoke | Each credential while at least half of its life is left |
 | CA retention | An old CA stays trusted for 168 hours by default after the provider stops returning it | |
