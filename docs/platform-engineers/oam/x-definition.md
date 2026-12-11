@@ -164,10 +164,10 @@ If this field is omitted, it means this trait is allowed to apply to any workloa
 KubeVela refuses an Application that attaches the trait to a component whose workload isn't listed:
 
 ```
-trait "hpa" cannot apply to component "db" of type "statefulset" (workload "statefulsets.apps"); appliesToWorkloads: ["deployments.apps"]
+trait "hpa" cannot apply to component "agent" of type "daemon" (workload "daemonsets.apps"); appliesToWorkloads: ["deployments.apps" "statefulsets.apps"]
 ```
 
-A component with no workload type, such as `k8s-objects`, isn't checked against this field. On update, a trait the Application already had is let through with a warning, so existing Applications stay editable. `vela` and VelaUX also use the field to filter which traits they offer for a component type. Enforced from v1.12.0; earlier releases accept the field but don't check it.
+A component with no workload type, such as `k8s-objects`, isn't checked against this field. On update, a trait the Application already had is let through with a warning, so existing Applications stay editable. VelaUX also reads the field when it lists the traits it offers for a component. Admission checks this field from v1.12, first in v1.12.0-alpha.4; earlier releases accept the field but don't check it.
 
 ### `.spec.appliesToComponents`
 
