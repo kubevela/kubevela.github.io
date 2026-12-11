@@ -181,7 +181,7 @@ spec:
 
 - Each item is a ComponentDefinition name, such as `webservice`, or a crate reference, `<crate>/<line>/<name>`. `kit/v1/bucket` and its installed name `kit-v1-bucket` name the same definition, so either spelling works.
 - An item can't name a revision; `webservice@v1` is refused. A component pinned to a revision counts as that definition.
-- A component counts when any of these is listed: its type as the Application writes it, the definition that type resolves to (such as a definition that declares it replaces that type), or a definition it [extends](../cue/definition-inheritance.md).
+- A component counts when any of these is listed: its type as the Application writes it, the definition that type resolves to, or a definition it [extends](../cue/definition-inheritance.md).
 
 If this field is omitted, the trait applies to any component. When a trait sets both this field and `appliesToWorkloads`, a component has to pass both, and the error names both fields.
 
