@@ -93,6 +93,7 @@ module.exports = {
         {type: 'link', label: 'Make Your Own Addon', href: '/docs/next/platform-engineers/addon/intro'},
         {type: 'link', label: 'Addon Application in CUE or YAML', href: '/docs/next/platform-engineers/addon/addon-cue'},
         {type: 'link', label: 'Addon Reference', href: '/docs/next/platform-engineers/addon/reference'},
+        {type: 'link', label: 'Conditional Addons', href: '/docs/next/platform-engineers/addon/conditional-addons'},
         'developer/test-locally',
         {type: 'link', label: 'Build your Own Registry', href: '/docs/next/platform-engineers/addon/addon-registry'},
         'developer/contribute',
