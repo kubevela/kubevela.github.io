@@ -8,6 +8,8 @@ For example, one addon can install Crossplane, and then the [aws-s3 crate](./cra
 
 If you do not know addons, read [Make Your Own Addon](../addon/intro.md) first.
 
+An addon can also ship crate-backed definitions on their own, with no crate behind them. See [Crate-backed definitions in definitions/](#crate-backed-definitions-in-definitions). That needs no feature gate.
+
 ## Before you start
 
 - Turn on `EnableCrateComponent` and `EnableAddonComponent`:
@@ -37,6 +39,8 @@ Only a `type: addon` component installs the crates of an addon. `vela addon enab
 | Imported crate | An entry in `crates/_imports.cue` | Yes, from a crate registry |
 
 An addon can use both ways at the same time.
+
+When the addon only needs the crate's definitions, and no auxiliary objects or tiers, it can skip the crate and write [crate-backed definitions](#crate-backed-definitions-in-definitions) in `definitions/`.
 
 ## Inline crates
 
@@ -175,6 +179,58 @@ The other crates of the second addon still install. After you remove the first o
 ```shell
 vela workflow restart addon-<second-addon> -n vela-system
 ```
+
+## Crate-backed definitions in definitions/
+
+An addon can ship definitions that look to users like they came from a crate, with no crate at all. Write them in `definitions/` like any other definition, and set `crate` and `apiVersion`. Users reference them as `<crate>/<apiVersion>/<name>`, and a new API line can sit beside the old one, the same as with a real crate.
+
+Use this when the addon installs an operator and its definitions, and you want the type rules and API lines of a crate. There are no tiers, no auxiliary objects and no owned Application: `vela addon enable` applies the definitions like the rest of `definitions/`. It needs KubeVela 1.12 or later and no feature gate, so it works for an addon from any registry.
+
+This is the `model` component of the KAITO addon, shortened:
+
+```cue
+// definitions/kaito-v1alpha1-model.cue
+"kaito-v1alpha1-model": {
+	type:        "component"
+	description: "A model served by KAITO behind an OpenAI-compatible API."
+	annotations: "definition.oam.dev/crate-full-name": "kaito-v1alpha1-model"
+	labels: {
+		"definition.oam.dev/crate":             "kaito"
+		"definition.oam.dev/crate-api-version": "v1alpha1"
+		"definition.oam.dev/name":              "model"
+	}
+	attributes: {
+		crate:      "kaito"
+		apiVersion: "v1alpha1"
+		workload: type: "autodetects.core.oam.dev"
+	}
+}
+template: {
+	// ...
+}
+```
+
+An Application uses it as `kaito/v1alpha1/model`:
+
+```yaml
+components:
+  - name: phi3-mini
+    type: kaito/v1alpha1/model
+    properties:
+      model: phi-3-mini-128k-instruct
+```
+
+| Field | Rule |
+| --- | --- |
+| The definition name | Must be `<crate>-<apiVersion>-<name>`. KubeVela derives it from the three parts of the type and looks for nothing else, so any other name is never found. |
+| `attributes.crate` and `attributes.apiVersion` | Set both or neither. Admission refuses one without the other. `crate` is a DNS-1123 label, and `apiVersion` is the [API line](./intro.md#terms): `vN` for a stable line, `vNalphaN` or `vNbetaN` for a preview one. Don't make a breaking change to a line once it's published; put it in a new line. |
+| `definition.oam.dev/name` label | The `<name>` part. With it, a user who writes the bare `model` gets an error that names the right type. Without it, they get a plain "not found". |
+| `definition.oam.dev/crate` and `definition.oam.dev/crate-api-version` labels | The crate and the API line, as a crate install sets them, so `kubectl get componentdefinitions -l definition.oam.dev/crate=kaito` lists them. |
+| `definition.oam.dev/crate-full-name` annotation | The full `<crate>-<apiVersion>-<name>`. KubeVela only needs it when that is longer than 253 characters and the name was shortened, but a crate install always sets it. |
+
+The same [type rules](./crate-install.md#type-rules) apply: `kaito/v1alpha1/model` works, and the bare `model` and the stored name `kaito-v1alpha1-model` are both refused. KubeVela 1.11 and earlier refuse the definition itself, with `unknown field "apiVersion"`, so set `system.vela` in `metadata.yaml` to `>=1.12.0-alpha.3`, the first release that reads them.
+
+To add an API line, add a second file, for example `kaito-v1beta1-model.cue`, and keep the first until no Application uses it. See [Move to a new API line](./crate-install.md#move-to-a-new-api-line).
 
 ## Install the addon
 

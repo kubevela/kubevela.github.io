@@ -18,6 +18,7 @@ my-addon/
 │   └── xxx.yaml
 ├── definitions/
 ├── schemas/
+├── docs/
 ├── godef/
 │   ├── module.yaml
 │   └── go.mod
@@ -37,6 +38,7 @@ my-addon/
 | `NOTES.cue` | no | A `notes` string printed after the addon is enabled. |
 | `resources/` | no | Components (CUE) or Kubernetes objects (YAML) added to the addon's Application. |
 | `definitions/` | no | Definitions in CUE or YAML, applied to the hub. See [Definitions](#definitions). |
+| `docs/` | no | The addon's pages on this site. See [Document Your Addon](/addons/developer/addon-docs). |
 | `schemas/` | no | UI schemas for the addon's definitions, read by VelaUX. See [UI schemas](#ui-schemas). |
 | `godef/` | no | Definitions written in Go with defkit. See [Go definitions](#go-definitions-godef). |
 | `crates/` | no | Crates the addon installs. See [Crates](#crates-crates). |
@@ -117,6 +119,8 @@ An [experimental addon](https://github.com/kubevela/catalog/tree/master/experime
 :::note
 Definitions are applied to the hub only, never to managed clusters.
 :::
+
+A definition in `definitions/` can be crate-backed: it sets `crate` and `apiVersion`, and users reference it as `<crate>/<apiVersion>/<name>`, as if it came from a crate. That needs no feature gate, but KubeVela 1.11 and earlier refuse such a definition, so set `system.vela` in `metadata.yaml` to `>=1.12.0-alpha.3`. See [Crate-backed definitions in definitions/](/docs/next/platform-engineers/crate/crate-addon#crate-backed-definitions-in-definitions).
 
 ## UI schemas
 
