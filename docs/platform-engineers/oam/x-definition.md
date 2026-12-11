@@ -120,6 +120,8 @@ spec:
   abstract: <true if the trait may only be extended, never used directly>
   appliesToWorkloads:
     - <workload types this trait can be attached to>
+  appliesToComponents:
+    - <ComponentDefinitions this trait can be attached to>
   conflictsWith:
     - <traits that can't sit on the same component as this one>
   podDisruptive: <true if adding or changing the trait restarts pods>
@@ -159,7 +161,37 @@ There are three approaches to denote one or a group of workload types.
 
 If this field is omitted, it means this trait is allowed to apply to any workload types.
 
-KubeVela does not check this field when an Application is applied; `vela` and VelaUX use it to filter which traits they offer for a component type.
+KubeVela refuses an Application that attaches the trait to a component whose workload isn't listed:
+
+```
+trait "hpa" cannot apply to component "db" of type "statefulset" (workload "statefulsets.apps"); appliesToWorkloads: ["deployments.apps"]
+```
+
+A component with no workload type, such as `k8s-objects`, isn't checked against this field. On update, a trait the Application already had is let through with a warning, so existing Applications stay editable. `vela` and VelaUX also use the field to filter which traits they offer for a component type. Enforced from v1.12.0; earlier releases accept the field but don't check it.
+
+### `.spec.appliesToComponents`
+
+This field limits a trait to the components it was written for, by ComponentDefinition. Use it when the workload kind can't tell them apart: `webservice` and `worker` both render a Deployment, so `appliesToWorkloads: ["deployments.apps"]` allows both, and `k8s-objects` has no workload type at all.
+
+```yaml
+spec:
+  appliesToComponents:
+    - webservice
+```
+
+- Each item is a ComponentDefinition name, such as `webservice`, or a crate reference, `<crate>/<line>/<name>`. `kit/v1/bucket` and its installed name `kit-v1-bucket` name the same definition, so either spelling works.
+- An item can't name a revision; `webservice@v1` is refused. A component pinned to a revision counts as that definition.
+- A component counts when any of these is listed: its type as the Application writes it, the definition that type resolves to (such as a definition that declares it replaces that type), or a definition it [extends](../cue/definition-inheritance.md).
+
+If this field is omitted, the trait applies to any component. When a trait sets both this field and `appliesToWorkloads`, a component has to pass both, and the error names both fields.
+
+KubeVela refuses an Application that attaches the trait to another component:
+
+```
+trait "myingress" cannot apply to component "frontend" of type "webservice"; appliesToComponents: ["myworker"]
+```
+
+As with `appliesToWorkloads`, an update that keeps a trait the Application already had only warns. A trait that extends another and sets no `appliesToComponents` inherits its parent's.
 
 
 ### `.spec.conflictsWith` 
