@@ -73,7 +73,7 @@ v2
 
 ### Scheduled Restarts
 
-An Application's workflow can schedule its own re-execution with the `restart-workflow` step. This enables periodic tasks, delayed execution, or time-based orchestration. See the [restart-workflow step documentation](./built-in-workflow-defs.md#restart-workflow) for examples.
+An Application's workflow can schedule its own re-execution with the `restart-workflow` step. This enables periodic tasks, delayed execution, or time-based orchestration. See the [restart-workflow step documentation](/docs/next/reference/definitions/workflowstep/restart-workflow/) for examples.
 
 You can also schedule restarts by adding the `app.oam.dev/restart-workflow` annotation to an Application:
 

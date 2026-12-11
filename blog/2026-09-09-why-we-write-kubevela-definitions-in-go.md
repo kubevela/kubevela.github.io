@@ -10,7 +10,7 @@ image: https://raw.githubusercontent.com/oam-dev/KubeVela.io/main/docs/resources
 hide_table_of_contents: false
 ---
 
-If you have written an X-Definition, you have written CUE. [Components](/docs/end-user/components/references), [traits](/docs/end-user/traits/references), [policies](/docs/end-user/policies/references), and [workflow steps](/docs/end-user/workflow/built-in-workflow-defs) all carry their logic as a CUE template, and that template is where your platform's real behaviour lives. It is what the KubeVela controller evaluates every time an `Application` renders. Change a definition and you change how every app on the platform gets delivered.
+If you have written an X-Definition, you have written CUE. [Components](/docs/reference/definitions/component/), [traits](/docs/reference/definitions/trait/), [policies](/docs/reference/definitions/policy/), and [workflow steps](/docs/reference/definitions/workflowstep/) all carry their logic as a CUE template, and that template is where your platform's real behaviour lives. It is what the KubeVela controller evaluates every time an `Application` renders. Change a definition and you change how every app on the platform gets delivered.
 
 Which makes the authoring experience matter more than it first appears. A definition is some of the most consequential code a platform team writes, and it is written in a language most platform teams touch nowhere else. We felt that every time we added one, and eventually went looking for a different way to write them.
 

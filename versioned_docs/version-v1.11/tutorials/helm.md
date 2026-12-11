@@ -26,7 +26,7 @@ spec:
           replicaCount: 2
 ```
 
-`chart.source` also takes an OCI reference (`oci://...`) or a direct `.tgz` URL. The release takes the component's name and the Application's namespace unless you set `release.name` and `release.namespace`, and `valuesFrom` merges values from ConfigMaps and Secrets under the inline `values`. See the [`helmchart` reference](../end-user/components/references.md#helmchart) for every parameter.
+`chart.source` also takes an OCI reference (`oci://...`) or a direct `.tgz` URL. The release takes the component's name and the Application's namespace unless you set `release.name` and `release.namespace`, and `valuesFrom` merges values from ConfigMaps and Secrets under the inline `values`. See the [`helmchart` reference](/docs/reference/definitions/component/helmchart/) for every parameter.
 
 The rest of this guide uses the fluxcd `helm` type.
 

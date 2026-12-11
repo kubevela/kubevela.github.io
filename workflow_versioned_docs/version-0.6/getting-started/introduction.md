@@ -8,9 +8,9 @@ These are the docs for KubeVela Workflow 0.6, the workflow engine in KubeVela 1.
 
 Without a workflow, KubeVela applies every component at once, apart from the order that dependencies set: `dependsOn` and `inputs` each hold a component back until what it waits on is ready. A workflow lets you choose the order, wait for approval, branch on conditions and pass data from one step to the next.
 
-A workflow consists of multiple steps, and typical workflow steps include step groups (containing a series of sub-steps), human review, multi-cluster publishing, notifications, etc. You can view all built-in workflow steps provided by default in KubeVela in [built-in workflow steps](../reference/built-in-steps.md). If the built-in workflow steps don't meet your needs, you can also [custom workflow steps](../guides/authoring/step-definition.md).
+A workflow consists of multiple steps, and typical workflow steps include step groups (containing a series of sub-steps), human review, multi-cluster publishing, notifications, etc. You can view all built-in workflow steps provided by default in KubeVela in [built-in workflow steps](/docs/v1.10/reference/definitions/workflowstep/). If the built-in workflow steps don't meet your needs, you can also [custom workflow steps](../guides/authoring/step-definition.md).
 
-`Workflow` consists of steps, you can either use KubeVela's [built-in workflow steps](../reference/built-in-steps.md) like `suspend`, `notification`, `deploy`, `step-group` etc, or [customize your own `WorkflowStepDefinition`](../guides/authoring/step-definition.md).
+`Workflow` consists of steps, you can either use KubeVela's [built-in workflow steps](/docs/v1.10/reference/definitions/workflowstep/) like `suspend`, `notification`, `deploy`, `step-group` etc, or [customize your own `WorkflowStepDefinition`](../guides/authoring/step-definition.md).
 
 In fact, if you only use components in the Application and do not declare a workflow, KubeVela will automatically create a default workflow for deploying the components when running the Application.
 

@@ -5,7 +5,7 @@ title: Update Reference Docs
 This guide is an introduction of how to generate docs automatically from Golang scripts.
 
 :::tip
-Regenerate the CLI and definition reference docs from the release branch for every `minor` release, before the docs version is cut; see the [Release SOP](./release-process.md#release-sop). The generator overwrites the whole page, so put longer examples for a definition in its `.eg.md` file in the KubeVela repository rather than editing the generated page. Generating the workflow step docs also needs a checkout of [kubevela/catalog](https://github.com/kubevela/catalog) next to `kubevela`.
+Regenerate the CLI reference docs from the release branch for every `minor` release, before the docs version is cut; see the [Release SOP](./release-process.md#release-sop). The definition and provider reference is generated and published from the KubeVela repository instead (see [below](#built-in-definition-reference)).
 :::
 
 ## CLI Reference
@@ -56,155 +56,37 @@ go run ./hack/docgen/mcp
 
 ## Built-in Definition Reference
 
-This section shows how to regenerate the definition reference pages:
+The [definition](/docs/next/reference/definitions/) and [provider](/docs/next/reference/providers/) reference pages are generated from the KubeVela repository by `hack/docgen/defref`, and published to its `docs-site` branch. The site copies them into each version's docs when it builds, so nothing in this repository needs regenerating. A change in KubeVela reaches the site in two steps. First kubevela publishes the pages, on each merge to master, each release tag and once a day. Then the site picks them up on its next rebuild, which runs every three hours.
 
-- [component definition reference doc](../end-user/components/references.md).
-- [trait definition reference doc](../end-user/traits/references.md).
-- [policy definition reference doc](../end-user/policies/references.md).
-- [workflow step definition reference doc](../end-user/workflow/built-in-workflow-defs.md).
+Each released minor gets its own pages, read from that line's tags: a definition that changed within a line has a page per run of patches, chosen from the dropdown at the top of the page. The next docs are generated from the default branch.
 
-The generator handles these four types only. Source definitions, new in 1.12, have no generated reference page yet.
-
-Most of the steps are done by script automatically. You need to follow this guide to build your environment.
-
-By default, the following steps will update for all definition reference at a time.
-Just follow these steps.
-
-1. Check out the three repositories side by side:
-
-   ```shell
-   $ tree -L 1
-   .
-   ├── catalog
-   ├── kubevela
-   └── kubevela.github.io
-   ```
-
-2. Run generate command in kubevela root dir.
-
-   ```shell
-   cd kubevela/
-   go run hack/docgen/def/gen.go
-   ```
-
-3. Then you can check the difference in kubevela.github.io.
-
-   ```shell
-   cd ../kubevela.github.io
-   git status
-   ```
-
-4. Check in the changes and send pull request.
-
-That's finished for the general update.
-
-### Update for Specific
-
-You can specify some args for more flexible usage.
-
-* Generate only for specified type
+To preview the pages locally, check out `kubevela`, `workflow` and `pkg` beside this repository and run the generator from `kubevela`. `-next HEAD` generates the next docs from your checkout's current commit, so commit a change before previewing it:
 
 ```shell
-go run hack/docgen/def/gen.go --type component
-go run hack/docgen/def/gen.go --type trait
-go run hack/docgen/def/gen.go --type policy
-go run hack/docgen/def/gen.go --type workflowstep
+cd kubevela/
+go run ./hack/docgen/defref -next HEAD -out /tmp/defref
 ```
 
-* Specify a path for output
-
-> You must choose one of the type generated if path specified.
+Then build the site from those pages instead of the published branch:
 
 ```shell
-go run hack/docgen/def/gen.go --type component --path ../kubevela.github.io/docs/end-user/components/references.md
+cd ../kubevela.github.io
+DEFINITION_REFERENCE_DIR=/tmp/defref yarn start
 ```
 
-* Read definitions from a directory instead of the built-in ones (needs `--type`)
+`DEFINITION_REFERENCE=skip yarn start` builds without the reference, for working offline.
 
-```shell
-go run hack/docgen/def/gen.go --type component --def-dir ./vela-templates/definitions/internal/component
-```
+### Where the content comes from
 
-* Write to a docs checkout somewhere other than `../kubevela.github.io`
+| On the page | Source |
+| --- | --- |
+| Description and parameters | The definition's CUE: its `description` and the `parameter` fields with their `// +usage=` comments. |
+| Provider functions a definition calls | The imports and `#Function` references in the definition's template. |
+| Provider parameters and results | The provider package's CUE in the version that line pins. |
+| Provider examples | `hack/docgen/defref` in kubevela, checked against every patch they are shown for. |
+| Known issues | `hack/docgen/defref/known-issues/`, one folder per issue, each with a reproduction the generator checks against the affected patches. |
 
-```shell
-go run hack/docgen/def/gen.go --base-dir ~/src/kubevela.github.io
-```
-
-* Fail when a definition has no example (`.eg.md`, see below)
-
-```shell
-go run hack/docgen/def/gen.go --force-example-doc
-```
-
-* Specify the i18n location with a translation script data for the output
-
-```shell
-go run hack/docgen/def/gen.go --location zh --i18n ../kubevela.github.io/static/reference-i18n.json
-
-go run hack/docgen/def/gen.go --location zh --i18n https://kubevela.io/reference-i18n.json
-
-go run hack/docgen/def/gen.go --type component --path ../kubevela.github.io/docs/end-user/components/references.md --location zh --i18n ../kubevela.github.io/static/reference-i18n.json
-```
-
-### How the generator works
-
-The generator reads the definitions from the CUE files in `vela-templates/definitions/internal` and, for workflow steps, `../catalog/addons/vela-workflow/definitions`. A kubeconfig file must exist. A reachable cluster is only needed for the "Underlying Kubernetes Resources" block of component definitions.
-
-The Addon, Module and Helmchart sections of the component reference are maintained by hand, because the generator prints "This capability has no arguments." for them. Restore them after regenerating the component page (`cd ../kubevela.github.io && git checkout -p -- docs/end-user/components/references.md`).
-
-```console
-$ tree ./vela-templates/definitions/internal
-vela-templates/definitions/internal
-├── component
-│   ├── config-image-registry.cue
-│   ├── ...
-│   └── worker.cue
-├── policy
-│   ├── health.cue
-│   ├── override.cue
-│   └── topology.cue
-├── trait
-│   ├── affinity.cue
-│   ├── ...
-│   └── storage.cue
-└── workflowstep
-    ├── apply-application-in-parallel.cue
-    ├── ...
-    └── webhook.cue
-
-4 directories, 53 files
-```
-
-#### Examples
-
-By default a definition has no examples. Maintainers can add one for a built-in definition.
-
-The docs folder is embedded into the CLI binary, so write the files into this hierarchy:
-
-```console
-$ tree references/docgen/def-doc
-references/docgen/def-doc
-├── component
-│   ├── webservice.eg.md
-│   ├── webservice.param.md
-│   ├── webservice.desc.md
-│   ├── ...
-│   └── worker.eg.md
-└── trait
-    ├── annotations.eg.md
-    ├── ...
-    └── sidecar.eg.md
-
-2 directories, 21 files
-```
-
-The file name **MUST** has the same name with the definition, along with the suffix:
-
-* The example of definition **MUST** has suffix `.eg.md` and write in markdown format.
-* The parameter(specification) of definition **MUST** has suffix `.param.md`, if exists, it will override the one auto-generated from definition parameters.
-* The description of definition **MUST** has suffix `.desc.md`, if exists, it will override the one auto-generated from definition annotation.
-
+To change a description or a parameter's text, change the definition. To add an example or a known issue, open a pull request against kubevela.
 
 ## Terraform Based Cloud Resource Reference
 

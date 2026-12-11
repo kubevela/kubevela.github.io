@@ -117,7 +117,7 @@ spec:
         version: "1.0.0"
 ```
 
-`crate` is the crate name. If you do not set it, KubeVela uses the component name. The fields are in the [crate component reference](../../end-user/components/references.md#crate).
+`crate` is the crate name. If you do not set it, KubeVela uses the component name. The fields are in the [crate component reference](/docs/next/reference/definitions/component/crate/).
 
 Set `version` in production. See [Pin the version](#pin-the-version).
 

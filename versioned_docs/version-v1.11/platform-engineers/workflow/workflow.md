@@ -51,7 +51,7 @@ template: {
 
 CUE provides a series of [basic builtin packages](https://cuelang.org/docs/concepts/packages/#builtin-packages), such as: `regexp`, `json`, `strings`, `math`, etc.
 
-At the same time, KubeVela also provides the `vela/op` package by default, which contains a series of built-in workflow [CUE actions](./cue-actions.md), such as: sending HTTP requests, operating K8s resources, printing logs, etc.
+At the same time, KubeVela also provides the `vela/op` package by default, which contains a series of built-in workflow [CUE actions](/docs/reference/providers/), such as: sending HTTP requests, operating K8s resources, printing logs, etc.
 
 Now we can import KubeVela's built-in `vela/op` package and CUE's official `encoding/json`, use `op.#HTTPDo` to send HTTP requests according to the user's parameters, and use `json.Marshal()` to marshal the data.
 
