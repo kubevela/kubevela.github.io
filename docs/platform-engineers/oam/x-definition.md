@@ -191,7 +191,7 @@ KubeVela refuses an Application that attaches the trait to another component:
 trait "myingress" cannot apply to component "frontend" of type "webservice"; appliesToComponents: ["myworker"]
 ```
 
-As with `appliesToWorkloads`, an update that keeps a trait the Application already had only warns. A trait that extends another and sets no `appliesToComponents` inherits its parent's.
+As with `appliesToWorkloads`, an update that keeps a trait the Application already had only warns. A trait that extends another and sets no `appliesToComponents` inherits its parent's. Admission checks this field from v1.12.0; earlier releases don't have the field and don't check it.
 
 
 ### `.spec.conflictsWith` 
