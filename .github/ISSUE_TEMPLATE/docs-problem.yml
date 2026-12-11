@@ -20,7 +20,7 @@ body:
     id: section
     attributes:
       label: Docs section
-      description: 'Which set of docs the page is in: `default` for the KubeVela docs, or `workflow`, `velaux`, `addons`, `terraform`, `cluster-gateway`, `prism` or `videos`.'
+      description: 'Which set of docs the page is in: `default` for the KubeVela docs, or `workflow`, `velaux`, `addons`, `terraform`, `cluster-gateway`, `cluster-infrastructure`, `prism` or `videos`.'
       placeholder: default
   - type: input
     id: version

@@ -1,0 +1,407 @@
+// The page-level pieces: the status pill, the hero, cards and the roadmap.
+// They use the docs tokens from custom.scss, so they follow the theme.
+
+.badge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 12px;
+  padding: 2px 10px 2px 8px;
+  font: 600 12px/20px var(--ifm-font-family-base);
+  letter-spacing: 0.01em;
+  vertical-align: middle;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  &::before {
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+    border-radius: 50%;
+    content: '';
+  }
+}
+
+.available {
+  color: #15803d;
+  background: color-mix(in srgb, #22c55e 13%, transparent);
+  border-color: color-mix(in srgb, #22c55e 35%, transparent);
+  :global(html[data-theme='dark']) & {
+    color: #4ade80;
+  }
+}
+
+.planned {
+  color: var(--kv-muted);
+  background: color-mix(in srgb, var(--kv-ink) 5%, transparent);
+  border-color: var(--kv-line);
+  &::before {
+    background: none;
+    border: 1.5px solid currentColor;
+  }
+}
+
+// Inside a card or the roadmap the pill sits inline.
+.inline {
+  margin: 0;
+  padding: 0 8px 0 7px;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+// Hero
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 32px;
+  padding: 44px 32px 40px;
+  background: var(--kv-surface);
+  border: 1px solid var(--kv-line);
+  border-radius: 16px;
+  &::before {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(50% 70% at 85% 0%, color-mix(in srgb, var(--ifm-color-primary) 16%, transparent), transparent 70%),
+      radial-gradient(40% 60% at 0% 100%, color-mix(in srgb, #14b8a6 10%, transparent), transparent 70%);
+    content: '';
+    pointer-events: none;
+  }
+  @media (max-width: 600px) {
+    padding: 28px 20px 24px;
+  }
+}
+
+.heroInner {
+  position: relative;
+  max-width: 680px;
+  animation: ciRise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--ifm-color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.heroTitle {
+  margin: 0 0 14px;
+  color: var(--kv-ink);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.heroLead {
+  margin: 0 0 24px;
+  color: var(--kv-muted);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  :global(.button) {
+    border-radius: 10px;
+  }
+}
+
+@keyframes ciRise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+// Feature cards
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+  margin: 16px 0 32px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 18px 16px;
+  color: inherit;
+  background: var(--kv-surface);
+  border: 1px solid var(--kv-line);
+  border-radius: 12px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+  &:hover {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+a.card:hover {
+  border-color: color-mix(in srgb, var(--ifm-color-primary) 55%, transparent);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  transform: translateY(-2px);
+}
+
+.cardHead {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--kv-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cardText {
+  margin: 0;
+  color: var(--kv-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.cardArrow {
+  margin-top: auto;
+  color: var(--ifm-color-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  a.card:hover &,
+  a.card:focus-visible & {
+    opacity: 1;
+  }
+}
+
+// Roadmap
+
+.roadmap {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0 32px;
+  padding: 0;
+  list-style: none;
+  @media (max-width: 760px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  background: var(--kv-surface);
+  border: 1px dashed color-mix(in srgb, var(--kv-ink) 22%, transparent);
+  border-radius: 12px;
+}
+
+.stageOn {
+  background: color-mix(in srgb, var(--ifm-color-primary) 6%, var(--kv-surface));
+  border: 1.5px solid color-mix(in srgb, var(--ifm-color-primary) 60%, transparent);
+}
+
+.stageTop {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stageNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: var(--kv-muted);
+  font-size: 12px;
+  font-weight: 700;
+  border: 1.5px solid color-mix(in srgb, var(--kv-ink) 25%, transparent);
+  border-radius: 50%;
+  .stageOn & {
+    color: #fff;
+    background: var(--ifm-color-primary);
+    border-color: var(--ifm-color-primary);
+  }
+}
+
+.stageTitle {
+  margin: 0;
+  color: var(--kv-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.stageText {
+  margin: 0;
+  color: var(--kv-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+// The compact roadmap is one strip.
+.strip {
+  display: flex;
+  margin: 16px 0 28px;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--kv-line);
+  border-radius: 999px;
+}
+
+.seg {
+  display: flex;
+  flex: 1 1 0;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--kv-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  background: var(--kv-surface);
+  & + & {
+    border-left: 1px dashed var(--kv-line);
+  }
+  &::before {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    content: '';
+  }
+}
+
+.segOn {
+  color: #fff;
+  background: var(--ifm-color-primary);
+  &::before {
+    background: #fff;
+    border-color: #fff;
+  }
+}
+
+// Terminal
+
+.term {
+  overflow: hidden;
+  color: #cbd5e1;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+}
+
+.termBar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 9px 12px;
+  background: #111c33;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  span {
+    width: 10px;
+    height: 10px;
+    background: #334155;
+    border-radius: 50%;
+  }
+  em {
+    margin-left: 8px;
+    color: #64748b;
+    font: 600 11.5px var(--ifm-font-family-base);
+    font-style: normal;
+  }
+}
+
+.termBody {
+  min-height: 190px;
+  margin: 0;
+  padding: 14px 16px 16px;
+  overflow-x: auto;
+  color: inherit;
+  font: 12.5px/1.65 var(--ifm-font-family-monospace);
+  white-space: pre;
+  background: none;
+  border-radius: 0;
+}
+
+.prompt {
+  color: #22c55e;
+}
+
+.cmd {
+  color: #f1f5f9;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: #e2e8f0;
+  animation: ciBlink 1s step-end infinite;
+}
+
+.head {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.row {
+  animation: ciRowIn 0.3s ease both;
+}
+
+.ok {
+  color: #4ade80;
+}
+
+@keyframes ciBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes ciRowIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroInner,
+  .row,
+  .caret {
+    animation: none;
+  }
+  .card {
+    transition: none;
+  }
+}
