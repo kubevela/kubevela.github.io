@@ -578,9 +578,11 @@ themselves, so each managed cluster's RBAC applies to them. v1.11 sent their req
 cluster's own stored credential. With authentication on, nothing changes: requests already went as
 the caller.
 
-- Grant these users what they need on each managed cluster with
-  `vela auth grant-privileges --user <name> --for-cluster <cluster>`. Without a grant, their
-  requests there get a 403.
+- Grant these users what they need on each managed cluster, for example read and write in one
+  namespace with
+  `vela auth grant-privileges --user <name> --for-namespace <namespace> --for-cluster <cluster>`.
+  Without `--for-namespace` the grant covers the whole cluster. Without a grant, their requests
+  there get a 403.
 - VelaUX grants a project's group on each target's namespace, so a project user's requests outside
   a target namespace on a managed cluster now get a 403.
 - Each managed cluster must be joined with a credential that may impersonate (`impersonate` on

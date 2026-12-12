@@ -20,7 +20,9 @@ cluster. To set the server up, start with [AI agents with vela mcp](./vela-mcp.m
 - **Managed clusters go through cluster-gateway.** Reads in other clusters carry your
   identity when cluster-gateway's `ClientIdentityPenetration` feature gate is on
   (`authentication.enabled`), or, with authentication off, when your kubeconfig is in the group
-  `kubevela:client` and `multicluster.clusterGateway.clientGroupIdentityPenetration` is on (the default).
+  `kubevela:client` and `multicluster.clusterGateway.clientGroupIdentityPenetration` is on (the default),
+  unless an identity exchange rule in cluster-gateway's proxy configuration maps you to another
+  identity (the chart's maps only `kubevela:ux`).
   Otherwise they run as the credential stored for that cluster, as `vela status` and
   `vela logs` do, and every such result says so in its `meta.warnings`.
 
