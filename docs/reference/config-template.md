@@ -174,9 +174,10 @@ template: {
 ```
 
 - `context.name` and `context.namespace` are the Config's name and namespace.
-- `outputs` objects are always created in the Config's namespace, whatever namespace the template
-  gives them. They must be namespaced kinds the cluster serves, and only a system template in
-  `vela-system` may output RBAC objects or KubeVela kinds; see [What outputs may be](#what-outputs-may-be).
+- Namespaced `outputs` objects are always created in the Config's namespace, whatever namespace the
+  template gives them. Outputs must be kinds the cluster serves; only a system template in
+  `vela-system` may output RBAC objects, KubeVela kinds or service account tokens, and cluster-scoped
+  kinds only for a Config in `vela-system`; see [What outputs may be](#what-outputs-may-be).
 - A Nacos block without `group` publishes to `DEFAULT_GROUP`.
 - The Nacos endpoint config is looked up in `vela-system` unless `endpoint.namespace` says
   otherwise. When set, `endpoint.namespace` must be written as a fixed string, not computed from
@@ -315,19 +316,24 @@ For each Config, the controller:
 - writes the Secret from `output`. It is labelled
   `config.oam.dev/catalog: velacore-config` and `config.oam.dev/type: <template name>`, and its
   type defaults to `/<template name>`, as in v1.11;
-- writes each `outputs` object into the Config's namespace;
+- writes each namespaced `outputs` object into the Config's namespace, and a cluster-scoped one
+  (from a system template, for a Config in `vela-system`) marked with `config.oam.dev/output-of`;
 - publishes to Nacos when the template has a `nacos` block. It reads Nacos first and publishes only
   when the content differs. Every Nacos address it connects to (the servers, the address server and
   what they resolve to) is checked against the workflow HTTP deny lists, and private addresses are
   refused with `featureGates.blockPrivateHTTPAddresses` on. `NacosSynced` shows what was attempted;
   the controller log has the server's error.
 
-The Secret and the `outputs` objects are owned by the Config. If a Secret or object of the same
-name already exists and the Config does not own it, the Config goes to `Error` with `already
-exists and is not owned by this Config`; the controller never takes over an object it did not
-create, except the v1.11 Secret that a Config created by `vela config-template migrate` stands for,
-along with the `outputs` objects that Secret recorded. Deleting the Config deletes its Secret, its namespaced `outputs` objects and its distribution through
-garbage collection; see [What outputs may be](#what-outputs-may-be) for cluster-scoped ones. It does not delete anything from Nacos.
+The Secret and the namespaced `outputs` objects are owned by the Config. A cluster-scoped output is
+not owned, since a namespaced Config cannot own one: it carries the `config.oam.dev/output-of`
+mark instead, and survives the Config's deletion (see [What outputs may be](#what-outputs-may-be)).
+If a Secret or object of the same name already exists and the Config does not own it (or, for a
+cluster-scoped one, it lacks the Config's mark), the Config goes to `Error` with `already exists
+and is not owned by this Config`; the controller never takes over an object it did not create,
+except the v1.11 Secret that a Config created by `vela config-template migrate` stands for, along
+with the `outputs` objects that Secret recorded. Deleting the Config deletes its Secret, its
+namespaced `outputs` objects and its distribution through garbage collection. It does not delete
+anything from Nacos.
 
 ### What outputs may be {#what-outputs-may-be}
 

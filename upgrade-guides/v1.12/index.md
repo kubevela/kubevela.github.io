@@ -240,8 +240,10 @@ Check these changes before you upgrade:
   `AuthenticateApplication` feature gate on, the users Applications run as) permissions on
   `configtemplates.config.oam.dev` and `configs.config.oam.dev`. In v1.11 they only needed
   permissions on Secrets and ConfigMaps.
-- **`outputs` objects are created in the Config's namespace.** A Config writes its template's
-  `outputs` objects into its own namespace, whatever namespace the template gives them. This
+- **Namespaced `outputs` objects are created in the Config's namespace.** A Config writes its
+  template's namespaced `outputs` objects into its own namespace, whatever namespace the template
+  gives them; cluster-scoped ones are only for a Config in `vela-system` (see
+  [What a template's outputs may create](#config-outputs)). This
   applies to new Configs, including ones made from a v1.11 template that wrote objects into another
   namespace. Existing v1.11 configs are not changed, and migration reports one whose `outputs` are
   in another namespace as `conflict`. Some kinds can no longer be outputs at all; see
