@@ -325,15 +325,35 @@ Check these changes before you upgrade:
 The Config controller writes a template's `outputs` with its own rights, so v1.12 limits what they
 may be:
 
-- **No cluster-scoped kinds, and no kinds the cluster does not serve**, from any template in any
-  namespace, `vela-system` included. The Config goes to `Error` and nothing is written:
-  `output object <Kind> <name> is cluster-scoped: a config's outputs live in its namespace`.
+- **No kinds the cluster does not serve**, from any template. The Config goes to `Error` and
+  nothing is written.
+- **Cluster-scoped kinds only from a system template in `vela-system`, and only for a Config in
+  `vela-system`.** Any namespace may use a system template, but a cluster-scoped object sits outside
+  every namespace and outlives its Config. A namespace-scoped template gets `only a system template
+  in vela-system may emit cluster-scoped objects`, and a Config in another namespace gets `only a
+  Config in vela-system may have cluster-scoped outputs`. `vela config create` puts a Config in
+  `vela-system` unless you name another namespace.
 - **RBAC objects and KubeVela kinds only from a system template in `vela-system`.** A
   namespace-scoped template, including a v1.11 `config-template-*` ConfigMap outside
   `vela-system`, may not output `rbac.authorization.k8s.io` objects or kinds in `oam.dev` or any
   `*.oam.dev` group: `only a system template in vela-system may emit <group> objects`.
-- **Outputs do not carry identity marks.** The `app.oam.dev/username` and `app.oam.dev/group`
-  annotations and the `app.oam.dev/namespace` label are removed from every output.
+- **Service account tokens only from a system template in `vela-system`.** A namespace-scoped
+  template may not emit a Secret of type `kubernetes.io/service-account-token`, as its `output` or
+  among its `outputs`, which would mint a token for any ServiceAccount in its namespace.
+- **No `config-template-*` ConfigMaps**, from any template: one would be read as a v1.11 config
+  template, and in `vela-system` as a system one.
+- **Outputs do not carry identity marks.** The `app.oam.dev/username`, `app.oam.dev/group` and
+  `app.oam.dev/service-account-name` annotations and the `app.oam.dev/namespace` label are removed
+  from every output.
+
+A namespaced Config cannot own a cluster-scoped object, so the controller marks one with
+`config.oam.dev/output-of: <namespace>/<name>` instead. A Config of that namespace and name may
+update it, so a Config deleted and created again takes its object back, and an existing object
+without the mark is refused. **Deleting the Config leaves its cluster-scoped outputs in place:
+delete them by hand**, as you already do after the `delete-config` workflow step. Migration takes a
+v1.11 config in `vela-system` that lists a cluster-scoped output, vets it as it vets a namespaced
+one and marks it for the Config; a v1.11 config in another namespace with a cluster-scoped output
+stays a legacy config.
 
 A v1.11 config keeps working as long as it stays unmigrated. The rules apply to every new Config,
 every `create-config` workflow step (which fails when its Config goes to `Error`) and every config
@@ -341,18 +361,16 @@ you migrate, since the controller then renders it again. So a template these rul
 the next time it is used, not at the upgrade.
 
 The pre-upgrade check reports, as `configs`, the templates whose outputs v1.12 refuses, the configs
-made from them and the `create-config` steps that use them. To fix one, have the template output a
-namespaced kind. For RBAC or KubeVela kinds, apply the template in `vela-system` as a system
-template. The rules are in
+made from them, the `create-config` steps that use them, and the configs and steps that would put a
+cluster-scoped output in a Config outside `vela-system`. To fix one, have the template output a
+namespaced kind. For RBAC objects, KubeVela kinds, service account tokens or cluster-scoped kinds,
+apply the template in `vela-system` as a system template, and keep Configs with cluster-scoped
+outputs in `vela-system`. The rules are in
 [What outputs may be](/docs/next/reference/config-template/#what-outputs-may-be).
 
-:::caution Known issue: the `grafana` config template
-The catalog's `grafana` config template (o11y-definitions addon) outputs prism's cluster-scoped
-`Grafana`, so every `grafana` Config goes to `Error` and the grafana addon's `Register Grafana
-Config` step fails ([kubevela/catalog#883](https://github.com/kubevela/catalog/issues/883)). Until
-the catalog fix ships, leave existing `grafana` configs unmigrated and do not re-enable the grafana
-addon. Grafana registrations already made keep working.
-:::
+The catalog's `grafana` config template (o11y-definitions addon) is a system template that outputs
+prism's cluster-scoped `Grafana`, so `grafana` Configs work in `vela-system`, where the grafana addon
+and `vela config create` put them.
 
 ### Configs bound to a template in another namespace {#config-migration-evidence}
 
@@ -514,7 +532,9 @@ in [Bind Identity to Application](/docs/next/platform-engineers/auth/advance/#bi
   its first reconcile on v1.12. Its next change to the spec, a label or an annotation records its
   groups again. The pattern still matches anywhere in a group, not the whole group: `kubevela:*` also
   admits `oidc:kubevela:devs`. To keep those rights, widen `authentication.groupPattern`, or have a
-  member of an admitted group apply the Application again.
+  member of an admitted group apply the Application again. The webhook also records only groups that
+  read back as themselves: a group with a comma in it, or spaces around it, is left out, as one
+  outside the pattern is.
 - **Every shard needs the same group pattern.** With sharding, each worker shard applies its own
   `--authentication-group-pattern` when it reads groups, so give every shard the master's value. A
   pattern that does not compile stops vela-core at start-up.
@@ -863,7 +883,7 @@ If something still depends on the old behaviour after you upgrade, set its flag 
 | `--legacy-namespaced-packages` | `legacy.namespacedPackages` | CueX Packages loaded from every namespace |
 | `--legacy-package-provider-insecure-tls` | `legacy.packageProviderInsecureTLS` | Package providers called without verifying TLS |
 | `--legacy-ref-objects-cluster-scoped` | `legacy.refObjectsClusterScoped` | ref-objects naming cluster-scoped kinds under `--ref-objects-available-scope=namespace` |
-| `--legacy-revision-writes` | `legacy.revisionWrites` | ApplicationRevisions written by users other than vela-core and `revisionWriters`, except revisions an Application controls |
+| `--legacy-revision-writes` | `legacy.revisionWrites` | ApplicationRevisions written by users other than vela-core and `revisionWriters`, except revisions with a controller owner reference |
 | `--legacy-pinned-revision-owner` | `legacy.pinnedRevisionOwner` | A pinned Application rendering from a revision the controller did not make for it |
 | `--legacy-service-account-role-verbs` | `legacy.serviceAccountRoleVerbs` | The `service-account` trait granting `escalate`, `bind`, `impersonate`, or `*` on roles or identities, for Applications outside `vela-system` |
 | `--legacy-flux-tree-labels` | `legacy.fluxTreeLabels` | Every Flux-labelled object counted as a Flux release's child in the resource tree |
@@ -975,17 +995,18 @@ See [Applications outside vela-system](/docs/next/platform-engineers/auth/tenant
 ### Pinned revisions and revision writes {#pinned-revisions}
 
 - An Application pinned with `app.oam.dev/publishVersion` renders only from a revision the controller
-  made for it (controlled by the Application, with its name label), and otherwise fails instead of
+  made for it (its controller owner reference names the Application's UID as a `core.oam.dev`
+  `Application`, and it carries the Application's name label), and otherwise fails instead of
   rendering it. That includes a latest revision that a v1.11 CLI rollback (`vela up --revision`)
   copied and the controller never reconciled. Set `app.oam.dev/publishVersion` to a new value to
   recover one, or `legacy.pinnedRevisionOwner: audit` while you do. The check lists these as
   `pinned-revision-owner`.
 - Only vela-core and the chart's `revisionWriters` may create ApplicationRevisions or change their
-  spec, owner references or `app.oam.dev/*` labels (`legacy.revisionWrites`). For a revision an
-  Application controls (its controller owner reference), this holds whatever `legacy.revisionWrites`
-  says; the flag keeps the v1.11 behaviour only for other revisions. An update is held to this when the
-  revision has an Application as its controller before or after it, so removing the owner in the same
-  update does not lift it. Add a backup tool that
+  spec, owner references or `app.oam.dev/*` labels (`legacy.revisionWrites`). For a revision with a
+  controller owner reference, of any kind, this holds whatever `legacy.revisionWrites` says; the flag
+  keeps the v1.11 behaviour only for revisions without one. An update is held to this when the
+  revision has a controller before or after it, so removing the owner in the same update does not
+  lift it. Add a backup tool that
   restores revisions to `revisionWriters`. Upgrade the `vela` CLI with the server: a v1.11
   `vela up --revision` prints the webhook's refusal, though its rollback still applies.
 
@@ -999,7 +1020,8 @@ revision you delete, set a new `app.oam.dev/publishVersion` on it, so the contro
 one. The check lists, as `application-revisions`
 warnings, each revision named or labelled for an Application that:
 
-- is not owned by that Application (by its UID), has no `app.oam.dev/name` label, or is not named
+- is not controlled by that Application (its UID, as a `core.oam.dev` `Application`), has no
+  `app.oam.dev/name` label, or is not named
   `<app>-v<N>`;
 - is numbered past the latest revision, `status.latestRevision.revision` (the controller also leaves
   one there when an apply has not yet succeeded);

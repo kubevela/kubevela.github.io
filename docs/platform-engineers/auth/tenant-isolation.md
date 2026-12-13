@@ -106,7 +106,7 @@ A `vela/kube` get or list that names a managed cluster reads that cluster throug
 ## Other rules {#other-rules}
 
 - [CueX Packages](../cue/external-packages.md) load only from `vela-system`, and their provider calls go through the outbound HTTP guard with verified TLS.
-- Only vela-core, and the users or groups in the chart's `revisionWriters` (`--revision-writers`), may create ApplicationRevisions or change their spec, owner references or `app.oam.dev/*` labels. For a revision an Application controls, `--legacy-revision-writes` does not lift this.
+- Only vela-core, and the users or groups in the chart's `revisionWriters` (`--revision-writers`), may create ApplicationRevisions or change their spec, owner references or `app.oam.dev/*` labels. For a revision with a controller owner reference, of any kind, `--legacy-revision-writes` does not lift this.
 - An Application pinned with `app.oam.dev/publishVersion` renders only from a revision the controller made for it; see [Version control](../../end-user/version-control.md).
 - With `--ref-objects-available-scope=namespace`, [ref-objects](../../end-user/components/ref-objects.md) cannot refer to cluster-scoped kinds, and in every scope a Secret in another namespace needs its own `definition.oam.dev/readable-from`.
 - For an Application outside `vela-system`, judged by the Application's own namespace and not where its components are placed, the `service-account` trait refuses the `escalate`, `bind` and `impersonate` verbs, and `*` on roles, clusterroles, users, groups, serviceaccounts, uids, userextras or every resource.
@@ -134,7 +134,7 @@ The flags are temporary and will be removed in a later release. `vela dry-run`, 
 | `--legacy-namespaced-packages` | `legacy.namespacedPackages` | CueX Packages loaded from every namespace |
 | `--legacy-package-provider-insecure-tls` | `legacy.packageProviderInsecureTLS` | Package providers called without verifying their certificate |
 | `--legacy-ref-objects-cluster-scoped` | `legacy.refObjectsClusterScoped` | ref-objects referring to cluster-scoped kinds under `--ref-objects-available-scope=namespace` |
-| `--legacy-revision-writes` | `legacy.revisionWrites` | ApplicationRevisions written by users other than vela-core and `revisionWriters`, except revisions an Application controls, which no mode opens |
+| `--legacy-revision-writes` | `legacy.revisionWrites` | ApplicationRevisions written by users other than vela-core and `revisionWriters`, except revisions with a controller owner reference, which no mode opens |
 | `--legacy-pinned-revision-owner` | `legacy.pinnedRevisionOwner` | A pinned Application rendering from a revision the controller did not create for it |
 | `--legacy-service-account-role-verbs` | `legacy.serviceAccountRoleVerbs` | The `service-account` trait granting `escalate`, `bind` or `impersonate`, or `*` on roles or identities, for Applications outside `vela-system` |
 | `--legacy-flux-tree-labels` | `legacy.fluxTreeLabels` | Every object carrying a Flux release's labels counted as its child in the resource tree |

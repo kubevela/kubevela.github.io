@@ -17,7 +17,7 @@ With the annotation set, you can:
 | Roll back to the last version that succeeded | `vela workflow rollback <app>` |
 | Re-publish an older revision under a new version | `vela up <app> --revision <revision> --publish-version <version>` |
 
-A pinned Application renders only from a revision the controller made for it. Only vela-core, and the users or groups the chart's `revisionWriters` lists, may create ApplicationRevisions or change their spec, owner references or `app.oam.dev/*` labels, so use a `vela` CLI of the same version as vela-core. For the revisions an Application controls, `--legacy-revision-writes` does not lift this. The rule applies to writes from the upgrade on, so review the revisions that exist before it. Upgrading from v1.11: see [Pinned revisions and revision writes](../upgrade-guides/v1.12/index.md#pinned-revisions) and [Revisions that exist at the upgrade](../upgrade-guides/v1.12/index.md#application-revisions).
+A pinned Application renders only from a revision the controller made for it. Only vela-core, and the users or groups the chart's `revisionWriters` lists, may create ApplicationRevisions or change their spec, owner references or `app.oam.dev/*` labels, so use a `vela` CLI of the same version as vela-core. For a revision with a controller owner reference, `--legacy-revision-writes` does not lift this. The rule applies to writes from the upgrade on, so review the revisions that exist before it. Upgrading from v1.11: see [Pinned revisions and revision writes](../upgrade-guides/v1.12/index.md#pinned-revisions) and [Revisions that exist at the upgrade](../upgrade-guides/v1.12/index.md#application-revisions).
 
 <ApplicationRevisionArch />
 

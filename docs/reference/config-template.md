@@ -326,8 +326,8 @@ The Secret and the `outputs` objects are owned by the Config. If a Secret or obj
 name already exists and the Config does not own it, the Config goes to `Error` with `already
 exists and is not owned by this Config`; the controller never takes over an object it did not
 create, except the v1.11 Secret that a Config created by `vela config-template migrate` stands for,
-along with the `outputs` objects that Secret recorded. Deleting the Config deletes its Secret, its `outputs` objects and its distribution through
-garbage collection. It does not delete anything from Nacos.
+along with the `outputs` objects that Secret recorded. Deleting the Config deletes its Secret, its namespaced `outputs` objects and its distribution through
+garbage collection; see [What outputs may be](#what-outputs-may-be) for cluster-scoped ones. It does not delete anything from Nacos.
 
 ### What outputs may be {#what-outputs-may-be}
 
@@ -339,10 +339,18 @@ reason in its status, and nothing is written:
 | --- | --- |
 | A namespaced kind the cluster serves | Any template |
 | RBAC objects (`rbac.authorization.k8s.io`), and kinds in `oam.dev` or any `*.oam.dev` group | A system template in `vela-system` only. A namespace-scoped template, including a v1.11 `config-template-*` ConfigMap outside `vela-system`, gets `only a system template in vela-system may emit <group> objects` |
-| A cluster-scoped kind, or a kind the cluster does not serve | No template: `output object <Kind> <name> is cluster-scoped: a config's outputs live in its namespace` |
+| A Secret of type `kubernetes.io/service-account-token`, as `output` or among `outputs` | A system template in `vela-system` only |
+| A cluster-scoped kind | A system template in `vela-system` only, and only for a Config in `vela-system`: `only a system template in vela-system may emit cluster-scoped objects`, or `only a Config in vela-system may have cluster-scoped outputs` |
+| A ConfigMap named `config-template-*`, or a kind the cluster does not serve | No template |
 
-The controller also removes the `app.oam.dev/username` and `app.oam.dev/group` annotations and the
-`app.oam.dev/namespace` label from every output.
+The controller also removes the `app.oam.dev/username`, `app.oam.dev/group` and
+`app.oam.dev/service-account-name` annotations and the `app.oam.dev/namespace` label from every
+output.
+
+A Config cannot own a cluster-scoped output, so the controller marks it with
+`config.oam.dev/output-of: <namespace>/<name>`. A Config of that namespace and name may update it,
+and one created again after a delete takes it back; an existing object without the mark is refused.
+Deleting the Config leaves its cluster-scoped outputs in place, to delete by hand.
 
 Upgrading from v1.11: see [What a template's outputs may create](../upgrade-guides/v1.12/index.md#config-outputs).
 
