@@ -64,12 +64,14 @@ not resolved.
 | warn | v1.11 [configs and templates](#config-templates-and-configs) that need RBAC, a new home or a Nacos mark, templates whose [outputs](#config-outputs) v1.12 refuses, and configs bound to another namespace's template that migration [will not record](#config-migration-evidence) |
 | warn | [Addon registries](#addon-registries) that name a credential Secret other than their own, and [Helm repositories](#helm-repositories) the controller may not reach or whose certificate it may not trust |
 | warn | Applications that [pin a numbered revision](#definition-version-pins) of a definition that now sets `spec.version` |
-| warn | [ApplicationRevisions](#application-revisions) KubeVela may not have written, to review before the upgrade |
+| error | ref-objects naming a cluster-scoped kind under `--ref-objects-available-scope=namespace`, and `service-account` traits outside `vela-system` that grant `escalate`, `bind`, `impersonate` or `*` on roles or identities ([other tenant isolation changes](#tenant-isolation-other)) |
+| warn | [ApplicationRevisions](#application-revisions) KubeVela may not have written, to review before the upgrade, and the tools that [wrote revisions](#pinned-revisions) besides vela-core |
+| warn | [Package](#packages) providers called over HTTPS, whose certificate v1.12 verifies; remote Terraform definitions that may have used a same-named definition's clone; Applications whose workflow context reference is not their own ([other tenant isolation changes](#tenant-isolation-other)) |
 | warn | `resource` traits that set only `cpu` or only `memory`, which v1.11 ignored and v1.12 applies |
 | warn | Applications using a definition whose `definition.oam.dev/restrict-namespaces` annotation or `definitionRestrictions` entry leaves out their namespace, and definitions whose annotation is not a valid pattern |
 | warn | Anything above that your v1.11 release already refuses, because the change was backported to it (v1.11.1 or v1.11.2) |
 | info | The CRDs to apply, `--reuse-values`, cert-manager, Argo CD, the images to mirror, and the custom step definitions to [vet](#2-check-applications-and-step-definitions-against-the-new-admission-rules) |
-| info | With authentication on, the Applications to write again before you turn on [identity signatures](#authentication); `app.oam.dev/restart-workflow` intervals [below 10 seconds](#restart-workflow-interval) |
+| info | With authentication on, the Applications to write again before you turn on [identity signatures](#authentication); `app.oam.dev/restart-workflow` intervals [below 10 seconds](#restart-workflow-interval); objects carrying a Flux release's labels that it does not manage, which the [resource tree](#tenant-isolation-other) leaves out |
 
 An error is something that breaks on v1.12: an update it refuses, a step that fails, a policy that
 stops applying. A warning keeps working but behaves differently, or is already broken on the version
@@ -955,7 +957,9 @@ See [What templates may call](/docs/next/platform-engineers/auth/tenant-isolatio
 - A Package whose path is under `vela/`, whose name is a built-in provider's, or whose name or path
   another Package already uses, is never loaded. Rename it and update the definitions that use it.
 - Provider calls go through the outbound HTTP guard, with a timeout and a response bound, and verify
-  TLS (`legacy.packageProviderInsecureTLS` keeps unverified calls).
+  TLS (`legacy.packageProviderInsecureTLS` keeps unverified calls). The check lists each Package
+  with an HTTPS provider as `package-provider-tls`: make sure its certificate is valid for the host
+  and signed by a CA vela-core trusts.
 - An Application-scoped PolicyDefinition outside `vela-system` cannot import Packages.
 
 The check lists these as `packages` and `tenant-policy-packages`. See
@@ -1006,8 +1010,10 @@ See [Applications outside vela-system](/docs/next/platform-engineers/auth/tenant
   controller owner reference, of any kind, this holds whatever `legacy.revisionWrites` says; the flag
   keeps the v1.11 behaviour only for revisions without one. An update is held to this when the
   revision has a controller before or after it, so removing the owner in the same update does not
-  lift it. Add a backup tool that
-  restores revisions to `revisionWriters`. Upgrade the `vela` CLI with the server: a v1.11
+  lift it. Add a backup tool that restores revisions to `revisionWriters`. The check lists, as
+  `revision-writes`, each field manager other than vela-core's (`kubevela`) that wrote a revision's
+  spec, owner references or `app.oam.dev/*` labels; a field manager names the tool, so find the
+  account it runs as. Upgrade the `vela` CLI with the server: a v1.11
   `vela up --revision` prints the webhook's refusal, though its rollback still applies.
 
 #### Revisions that exist at the upgrade {#application-revisions}
@@ -1037,16 +1043,28 @@ See [Version control](/docs/next/end-user/version-control/).
 ### Other tenant isolation changes {#tenant-isolation-other}
 
 - With `--ref-objects-available-scope=namespace`, ref-objects cannot refer to cluster-scoped kinds
-  (`legacy.refObjectsClusterScoped`). In every scope, an Application outside `vela-system` refers to
+  (`legacy.refObjectsClusterScoped`); the check lists these as `ref-objects-cluster-scoped`. In every scope, an Application outside `vela-system` refers to
   a Secret in another namespace only when the Secret's `definition.oam.dev/readable-from` lists the
   Application's namespace (`legacy.crossNamespaceReads`).
 - For an Application outside `vela-system`, the `service-account` trait refuses the `escalate`, `bind`
-  and `impersonate` verbs, and `*` on roles or identities (`legacy.serviceAccountRoleVerbs`). It judges
+  and `impersonate` verbs, and `*` on roles or identities (`legacy.serviceAccountRoleVerbs`; the
+  check lists these as `service-account-role-verbs`). It judges
   the Application's own namespace, not where its components are placed: a tenant Application whose
   components are placed into `vela-system` is refused, and a `vela-system` Application whose
   components are placed elsewhere is not.
 - The resource tree, status and endpoints drop Flux-labelled objects the HelmRelease or Kustomization
-  does not manage (`legacy.fluxTreeLabels`).
+  does not manage (`legacy.fluxTreeLabels`): those outside its inventory, or for a HelmRelease
+  outside its namespace, `spec.targetNamespace` and the namespaces of its release history. The check
+  lists them as `flux-tree-labels`.
+- Each remote Terraform definition clones its module for itself, with its own credentials. In
+  v1.11 same-named definitions shared one clone, so a definition without credentials could read a
+  private repository through another's; in v1.12 it fails (`legacy.terraformSharedCache`). The check
+  lists these as `terraform-shared-cache`: give the definition its own
+  `gitCredentialsSecretReference`.
+- An ApplicationRevision records only the Application's own workflow context: the ConfigMap the
+  workflow engine made for it in its namespace, controlled by it. One that
+  `status.workflow.contextBackend` names elsewhere is ignored (`legacy.workflowContextReference`).
+  The check lists these as `workflow-context-reference`.
 - A source binding with `onStaleFailure: useStale` fails when a read check refuses its refresh.
 - The `configmap-local`, `vela-env`, `vela-app` and `vela-component` sources read the Application's
   namespace (v1.12 alpha only).
