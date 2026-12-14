@@ -39,8 +39,12 @@ for (const [name, list, want] of cases) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${got}${ok ? '' : ` (want ${want})`}`);
 }
 const both = bar(pick(stableAndPre, now));
-console.log(both.content.includes('KubeVela v1.12 is out') && both.content.includes('Try the upcoming v1.13.0-alpha.2') ? 'ok   both parts present' : 'FAIL both parts');
-console.log(compare(version('v1.13.0-rc.1'), version('v1.13.0')) < 0 ? 'ok   rc before release' : 'FAIL rc order');
+const bothParts = both.content.includes('KubeVela v1.12 is out') && both.content.includes('Try the upcoming v1.13.0-alpha.2');
+if (!bothParts) fail++;
+console.log(bothParts ? 'ok   both parts present' : 'FAIL both parts');
+const rcFirst = compare(version('v1.13.0-rc.1'), version('v1.13.0')) < 0;
+if (!rcFirst) fail++;
+console.log(rcFirst ? 'ok   rc before release' : 'FAIL rc order');
 
 // Community calls, from agenda issue bodies as kubevela/community writes them.
 const zoom = 'https://zoom.us/j/5706981108?pwd=N0lOVit3Titwb3B2VitZbHhKU3k1Zz09';

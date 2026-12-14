@@ -73,7 +73,7 @@ template: {
 }
 ```
 
-The ConfigMap is in `kube-system`, so on the hub this source reads it only for Applications whose namespace `kube-system` grants a read (see [Tenant Isolation](../auth/tenant-isolation.md#grants)):
+The ConfigMap is in `kube-system`, so on the hub this source reads it only for Applications in `kube-system` itself, or in a namespace `kube-system` grants a read (see [Tenant Isolation](../auth/tenant-isolation.md#grants)):
 
 ```shell
 kubectl annotate namespace kube-system definition.oam.dev/readable-from=team-a

@@ -382,7 +382,7 @@ spec:
 
 ## Send each component to its own clusters
 
-A `deploy` step sends one set of components (all of them, unless an override policy's `selector` narrows it) to every cluster its policies select. When components belong in different places, such as a frontend in each region and its API only on the hub, the `deploy-components` step (v1.11+) names the topology policies for each component:
+A `deploy` step sends one set of components (all of them, unless an override policy's `selector` narrows it) to every cluster its policies select. When components belong in different places, such as a frontend on the regional clusters and the hub, and its API only on the hub, the `deploy-components` step (v1.11+) names the topology policies for each component:
 
 ```yaml
 apiVersion: core.oam.dev/v1beta1

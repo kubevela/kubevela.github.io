@@ -14,7 +14,7 @@ Click the `Edit` button, in addition to modifying the name and description of th
 
 ![edit-workflow](../../../resources/edit-workflow.png)
 
-For more information of workflow steps, please refer to the [built-in workflow steps](/docs/reference/definitions/workflowstep/) page.
+For more information of workflow steps, please refer to the [built-in workflow steps](../../../../reference/definitions/workflowstep/) page.
 
 ## Create Workflow
 

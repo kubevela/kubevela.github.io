@@ -21,7 +21,7 @@ Create the config in **Admin Dashboard > Global Configs** to share it with every
 
 You can set the URL of your private repository in the `URL` field. If your repository has set up the HTTP basic authentication, you can set the `Username` and `Password` for it.
 
-KubeVela checks the repository when the config is saved, and verifies its TLS certificate. For a repository whose certificate is self-signed, or signed by a private CA, paste the CA bundle into **CaFile**, or the config goes to `Error`. The check:
+KubeVela checks the repository when a `Config` is created, migrated or written again, and verifies its TLS certificate. A config VelaUX 1.9.5 creates stays a Secret until it is migrated (see below), and is not checked until then. For a repository whose certificate is self-signed, or signed by a private CA, paste the CA bundle into **CaFile**, or the config goes to `Error`. The check:
 
 - fetches the repository's `index.yaml` over `http` or `https` only, from an address the [workflow HTTP deny lists](../../../platform-engineers/system-operation/workflow-http-protection.md) allow (never loopback or a metadata address), and not through `HTTP_PROXY` or `HTTPS_PROXY`;
 - refuses an index larger than 64 MiB;
