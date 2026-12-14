@@ -4,7 +4,7 @@ sidebar_label: Overview
 description: Status, releases and pre-releases of KubeVela v1.10.
 ---
 
-**Status:** End of life. **GA:** 2025-02-05. KubeVela maintains the last two minor releases, so v1.10 left support with v1.12.0. Upgrade to a supported version.
+**Status:** Supported. **GA:** 2025-02-05. KubeVela maintains the current minor release and the two before it, so v1.10 is supported until v1.13.0.
 
 **Upgrade guide:** [Upgrade from v1.9 to v1.10](../../upgrade-guides/v1.10/index.md)
 
