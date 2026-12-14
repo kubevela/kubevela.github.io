@@ -64,7 +64,7 @@ The `admissionWebhookTimeout` chart value sets the timeout, in seconds, of KubeV
 vela install --set admissionWebhookTimeout=20
 ```
 
-Admission evaluates definition and ConfigTemplate CUE, and Applications whose parameters pass 64 KiB, in a child process of vela-core, so one that runs away is refused with a message instead of stalling the controller. Its limits are chart values:
+Admission evaluates definition and ConfigTemplate CUE, and Applications whose parameters pass 64 KiB, in a child process of vela-core, as the controller does the CUE of a `helmchart` post-render (`options.postRender.cue`), so one that runs away is refused with a message instead of stalling the controller. Its limits are chart values:
 
 | Value | Default | What it does |
 | --- | --- | --- |

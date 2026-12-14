@@ -420,12 +420,12 @@ From KubeVela v1.12, `context` carries more than `metadata`. `template.cue`, `re
 
 A version is `{semver, major, minor, patch}`, with `semver` written without a leading `v`, so `v1.20.3` reads as `{semver: "1.20.3", major: 1, minor: 20, patch: 3}`. A version that is not semantic has `semver` alone, as written, which is why `vela addon package` warns about a `metadata.yaml` version that is not semantic (see [Checking an addon before you publish it](conditional-addons.md#checking-an-addon-before-you-publish-it)).
 
-The "previous" fields let an upgrade do something once, such as moving data the old version left behind. They track the most recent change, so they survive a later render with nothing new: enabling the addon again with the same parameters still sees the version and parameters it last changed from.
+The "previous" fields let an upgrade react to what changed, such as moving data the old version left behind. They track the most recent change, so they survive a later render with nothing new: enabling the addon again with the same parameters still sees the version and parameters it last changed from, and a condition on them holds again. Make what it does idempotent, or record that it is done and check for that.
 
 Any of these can be absent, so guard a field before reading inside it. CUE's `&&` does not short-circuit, so put the guards in nested `if`s:
 
 ```cue
-if context.addon.previousVersion != _|_ {
+if context.addon.previousVersion.major != _|_ {
 	if context.addon.previousVersion.major < 2 {
 		// runs only on an upgrade from 1.x
 	}

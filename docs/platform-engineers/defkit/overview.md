@@ -69,7 +69,7 @@ CUE definitions can be tested too, with [`vela def test`](../../cli/vela_def_tes
 vela def apply-module github.com/myorg/platform-defs@v1.2.0
 ```
 
-The CLI asks before it runs a remote module's code, unless you trust the module with `--trust-module` or `VELA_TRUSTED_MODULES`, and keeps your kubeconfig and credential variables out of its environment; its script hooks still run with your kubeconfig. See [Share a module](./share-a-module.md).
+The CLI asks before it runs a remote module's code, unless you trust the module with `--trust-module` or `VELA_TRUSTED_MODULES`, and keeps your kubeconfig, the in-cluster service variables and the cloud, version-control and registry credential variables out of its environment. It still runs as you, with your files, git settings and SSH agent, and its script hooks run with your kubeconfig. See [Share a module](./share-a-module.md).
 
 ## What it costs
 

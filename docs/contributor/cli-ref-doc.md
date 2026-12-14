@@ -58,7 +58,7 @@ go run ./hack/docgen/mcp
 
 The [definition](/docs/next/reference/definitions/) and [provider](/docs/next/reference/providers/) reference pages are generated from the KubeVela repository by `hack/docgen/defref`, and published to its `docs-site` branch. The site copies them into each version's docs when it builds, so nothing in this repository needs regenerating. A change in KubeVela reaches the site in two steps. First kubevela publishes the pages, on each merge to master, each release tag and once a day. Then the site picks them up on its next rebuild, which runs every three hours.
 
-Each released minor gets its own pages, read from that line's tags: a definition that changed within a line has a page per run of patches, chosen from the dropdown at the top of the page. The next docs are generated from the default branch.
+Each released minor from v1.9 on gets its own pages, read from that line's tags (v1.8 and older keep their hand-written reference): a definition that changed within a line has a page per run of patches, chosen from the dropdown at the top of the page. The next docs are generated from the default branch.
 
 To preview the pages locally, check out `kubevela`, `workflow` and `pkg` beside this repository and run the generator from `kubevela`. `-next HEAD` generates the next docs from your checkout's current commit, so commit a change before previewing it:
 

@@ -39,7 +39,7 @@ vela show webservice --revision 1
 
 ## Choosing a revision in an Application
 
-The `type` of a component, trait, policy or workflow step picks the revision. On a definition that sets `spec.version`, `@v...` names a version (unless `--legacy-definition-revision-pins` is set, see [Controller settings](#controller-settings)); on one that does not, `@vN` names revision N:
+The `type` of a component, trait, policy, workflow step or source picks the revision. On a definition that sets `spec.version`, `@v...` names a version (unless `--legacy-definition-revision-pins` is set, see [Controller settings](#controller-settings)); on one that does not, `@vN` names revision N:
 
 | `type` | What the Application uses |
 | --- | --- |
@@ -53,8 +53,8 @@ A range resolves to the highest version it covers when the Application is render
 
 | `app.oam.dev/autoUpdate` | When a new matching version is applied |
 | --- | --- |
-| `"true"`, or unset while `--application-default-auto-update` is on | The Application moves to it on its next resync (every 5 minutes by default) or its next change, and gets a new ApplicationRevision. |
-| `"false"`, or unset while `--application-default-auto-update` is off | The Application stays on the version its current ApplicationRevision rendered, until its spec or `app.oam.dev/publishVersion` changes. |
+| `"true"`, or unset while `--application-default-auto-update` is on and `app.oam.dev/publishVersion` is not set | The Application moves to it on its next resync (every 5 minutes by default) or its next change, and gets a new ApplicationRevision. |
+| `"false"`, or unset while `--application-default-auto-update` is off or `app.oam.dev/publishVersion` is set | The Application stays on the version its current ApplicationRevision rendered, until its spec or `app.oam.dev/publishVersion` changes. |
 
 A pin to a version no release matches, such as `configmap-component@v3` with no `3.x.x`, is refused. Without `--legacy-definition-revision-pins`, revisions named by number never match a version: `configmap-component@v2` is refused when there is no `2.x.x` release, even if a revision `configmap-component-v2` exists from before the definition set `spec.version`. An Application already running on such a pin keeps running from its current ApplicationRevision, with a `DefinitionPinRefused` Warning event, and its next spec change is refused; one that auto-updates stops rendering. Pin a release instead.
 

@@ -18,7 +18,7 @@ export default function PendingDefinitions() {
           className={styles.dg}
           viewBox="0 0 760 310"
           role="img"
-          aria-label="Enabling an addon applies its workflow step definitions ahead of the addon Application, and every definition it adds is labelled pending. While the addon's workflow runs, only the addon's own Application may use them; another team's Application is refused. When the workflow succeeds, the label is cleared and anyone may use them.">
+          aria-label="Enabling an addon applies its workflow step definitions ahead of the addon Application, and every definition it adds is labelled pending. While the addon's workflow runs, only the addon's own Application may use them; another team's Application is refused. When the workflow succeeds, the label is cleared and anyone may use them, except a ComponentDefinition whose workload kind the cluster does not serve, which stays pending with its reason in addons.oam.dev/pending-reason.">
           <Head id="pd-head" />
           {['Enable', 'Addon workflow runs', 'Workflow succeeds'].map((t, i) => (
             <text key={t} className={styles.label} x={COL[i] - W / 2} y={26}>

@@ -112,7 +112,7 @@ When `vela addon enable` or `vela addon upgrade` installs a dependency that is n
   ```
 
 - Otherwise the highest matching version among the other registries is installed from the registry that has it, and the CLI prints a line naming that registry.
-- The CLI asks `Install <dependency> from registry <other>? (y/n)` when more than one registry has the dependency, or when the addon's own registry could not be asked. No answer is a no, so in a script pass `-y` to `vela addon enable` (where it also skips the addon's system version check) or `vela addon upgrade`. VelaUX does not ask: where the CLI would, it stops with an error.
+- The CLI asks `Install <dependency> from registry <other>? (y/n)` when more than one registry has the dependency, or when the addon's own registry could not be asked. No answer is a no, so in a script pass `-y` to `vela addon enable` (where it also skips the addon's system version check, though not its `metadata.cue` requirements, which only `-s` skips) or `vela addon upgrade`. VelaUX does not ask: where the CLI would, it stops with an error.
 - A dependency already enabled, enabled again to reach more clusters, comes from the registry it was installed from.
 
 Upgrading from v1.11: see [Definitions, crates and addons](../../upgrade-guides/v1.12/index.md#definitions-crates-and-addons).

@@ -89,7 +89,7 @@ vela logs vela-app-with-sidecar --container count-log
 </details>
 ## Give the sidecar its own ports
 
-From v1.11.1, `ports` declares the ports the sidecar listens on, as `containerPort` (with an optional `name`, `protocol`, which defaults to `TCP`, and `hostPort`). This example runs a metrics exporter beside the main container, declares its port, and puts both ports behind one Service with the `expose` trait:
+From v1.11.1, `ports` declares the ports the sidecar listens on, as `containerPort` (with an optional `name`, `protocol`, which defaults to `TCP`, and `hostPort`). This example runs a metrics exporter beside nginx, declares its port, and puts both ports behind one Service with the `expose` trait. The stock nginx image does not serve `stub_status`, which the exporter reads, so a ConfigMap replaces its default site with one that does:
 
 ```yaml
 apiVersion: core.oam.dev/v1beta1
@@ -98,12 +98,39 @@ metadata:
   name: web-with-exporter
 spec:
   components:
+    - name: nginx-status
+      type: k8s-objects
+      properties:
+        objects:
+          - apiVersion: v1
+            kind: ConfigMap
+            metadata:
+              name: nginx-status
+            data:
+              default.conf: |
+                server {
+                  listen 80;
+                  location / {
+                    root /usr/share/nginx/html;
+                  }
+                  location /stub_status {
+                    stub_status;
+                    allow 127.0.0.1;
+                    deny all;
+                  }
+                }
     - name: web
       type: webservice
+      dependsOn: [nginx-status]
       properties:
         image: nginx
         ports:
           - port: 80
+        volumeMounts:
+          configMap:
+            - name: nginx-status
+              cmName: nginx-status
+              mountPath: /etc/nginx/conf.d
       traits:
         - type: sidecar
           properties:

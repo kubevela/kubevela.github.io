@@ -128,7 +128,7 @@ You can use KubeVela [built-in steps](/workflow/0.6/reference/definitions/workfl
 You can refer to the [custom steps documentation](authoring/step-definition.md) to customize your steps.
 
 :::caution
-You cannot use [application operations](/workflow/0.6/reference/providers/).
+You cannot use [application operations](../reference/providers/step/op.md).
 :::
 
 ## Core Features

@@ -98,7 +98,7 @@ Error: fail to package /home/me/catalog/addons/cert-manager: addon cert-manager 
 
 ### What the file refuses
 
-`metadata.cue` is parsed, not run. Only a scenario's `when` and the values under `crates.<name>.parameters` may be expressions; everything else must be plain data, so the CLI, VelaUX and the docs generator can list every entry without any parameters. The addon is refused at load, before any parameter is read, when the file:
+`metadata.cue` is parsed, not run. Only a scenario's `when` and the values under `crates.<name>.parameters` may be expressions, and `upgrades.version` a `parameter.<field>` path; everything else must be plain data, so the CLI, VelaUX and the docs generator can list every entry without any parameters. The addon is refused at load, before any parameter is read, when the file:
 
 | Has | Message |
 | --- | --- |
