@@ -15,6 +15,8 @@ An addon registry is where `vela` discovers addons and installs them from. You c
 
 "Latest only" means `vela` installs whatever the registry holds now; you can't pick an older version. OCI and Helm registries store versioned addon packages, and `vela addon enable <addon> --version <version>` installs a specific one. A Helm repository stores addons as charts, but Helm itself can't install them, since addons contain CUE that only `vela` renders.
 
+From KubeVela v1.12, addon registries and crate registries are one list of names: a crate can come from an addon registry with no extra setup, and an addon from a crate registry of a kind addons read. See [One list with the addon registries](/docs/next/platform-engineers/crate/crate-registry#one-list-with-the-addon-registries).
+
 ## Build an addon registry with an OCI registry
 
 An OCI registry stores each addon as a Helm chart at `<endpoint>/<addon name>`, tagged with the addon's version. When you don't ask for a version, `vela` installs the highest one.

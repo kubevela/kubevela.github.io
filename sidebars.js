@@ -171,6 +171,7 @@ const sidebars = {
           'Day-2 Operations': [
             'end-user/version-control',
             'end-user/definition-version-control',
+            'end-user/crates',
             'tutorials/access-application',
             'tutorials/auto-scaler',
             'tutorials/debug-app',
@@ -298,6 +299,7 @@ const sidebars = {
             'platform-engineers/addon/intro',
             'platform-engineers/addon/reference',
             'platform-engineers/addon/addon-cue',
+            'platform-engineers/addon/conditional-addons',
             'reference/topology-rule',
             'platform-engineers/addon/addon-registry',
           ],
@@ -414,6 +416,7 @@ const sidebars = {
             'platform-engineers/traits/customize-trait',
             'platform-engineers/traits/postdispatch-traits',
             'platform-engineers/cue/definition-inheritance',
+            'platform-engineers/cue/definition-lifecycle',
             'platform-engineers/policy/custom-policy',
             'platform-engineers/policy/application-scoped-policy',
             'platform-engineers/policy/policy-rollout',
@@ -423,7 +426,8 @@ const sidebars = {
             'platform-engineers/system-operation/velaql',
             'platform-engineers/cue/external-packages',
             'platform-engineers/cue/builtin-utils',
-            'platform-engineers/status/definition_health_status'
+            'platform-engineers/status/definition_health_status',
+            'platform-engineers/status/kstatus-health',
           ],
         },
         {

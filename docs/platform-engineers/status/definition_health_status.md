@@ -277,6 +277,10 @@ status:
 
 > **Purpose**: Provide a boolean indicator of your component's overall operational health
 
+:::tip
+From v1.12, a `healthPolicy` can hand the check to kstatus instead of an `isHealth` expression, which covers the built-in kinds and custom resources that follow the usual conventions. See [Health with kstatus](./kstatus-health.md).
+:::
+
 ### Quick Reference
 
 | Property             | Value                                                         |

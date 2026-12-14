@@ -9,6 +9,7 @@ This part of the docs is for writing addons: your own, for your platform, or one
 | Scaffold an addon and enable it | [Make Your Own Addon](/docs/next/platform-engineers/addon/intro) |
 | Write its Application, in CUE or YAML | [Addon Application in CUE or YAML](/docs/next/platform-engineers/addon/addon-cue) |
 | Look up a file or a `metadata.yaml` field | [Addon Reference](/docs/next/platform-engineers/addon/reference) |
+| Install definitions, dependencies or crate lines only for some parameters (v1.12) | [Conditional Addons](/docs/next/platform-engineers/addon/conditional-addons) |
 | Run it on a local cluster, and run the catalog's own checks | [Test an Addon Locally](./test-locally.md) |
 | Publish it to your own registry | [Build your Own Registry](/docs/next/platform-engineers/addon/addon-registry) |
 | Contribute it to the catalog | [Contribute to the Catalog](./contribute.md) |

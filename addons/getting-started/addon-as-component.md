@@ -206,6 +206,24 @@ Set a new `version` and apply the Application. KubeVela renders the new version 
 
 If the addon has upgrade rules and the move crosses a breaking boundary that the rules name, the render fails until you list that boundary in `acknowledge`.
 
+## Addons that install by parameter
+
+From KubeVela v1.12, an addon can declare in its `metadata.cue` which definitions, dependencies and crate lines it installs for which parameters, and which upgrades it allows. See [Conditional Addons](/docs/next/platform-engineers/addon/conditional-addons). Through the component, `properties` are those parameters, so changing them can change what installs as well as how it renders.
+
+To see what a set of `properties` installs before you apply it, plan the addon with the same version and values:
+
+```shell
+vela addon plan crossplane --version 1.0.0 version=2.0.1 installWith=flux
+```
+
+The component applies the same rules as `vela addon enable`:
+
+- A dependency the plan needs must already be enabled; the component does not enable it for you. See [Dependencies](#dependencies).
+- A move the addon's [upgrade rules](/docs/next/platform-engineers/addon/conditional-addons#upgrade-rules) refuse fails the render, and a breaking boundary needs `acknowledge`. See [Upgrade](#upgrade).
+- A definition the new plan no longer installs is kept while Applications use it, marked deprecated. See [What an upgrade does to definitions](/docs/next/platform-engineers/addon/conditional-addons#what-an-upgrade-does-to-definitions).
+
+The component renders only when its Application's workflow runs, so an addon that reads the cluster's versions or feature gates is not re-rendered when the hub changes. [Render drift](/docs/next/platform-engineers/addon/conditional-addons#render-drift) covers how `vela addon status` shows it, and what starts the next render.
+
 ## System requirements
 
 The `metadata.yaml` of an addon can declare the `vela` and `kubernetes` versions, and the vela-core feature gates (`system.featureGates`), that it needs. The controller checks them against the cluster when it renders the addon. A mismatch fails the workflow step of the component, and the error is in the Application status:

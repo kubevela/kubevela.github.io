@@ -187,6 +187,13 @@ with your own definition, or with `extends`.
   keeps its hub copy until its next run; to move it now, run
   `vela workflow restart <app> -n <namespace>`. With authentication enabled, the uninstall runs as
   the Application's user, who needs the rights to remove the chart's objects on the hub.
+- **Every Application has a `Ready` condition.** v1.12 sets `Ready=True` when the Application is
+  running and every component is healthy, and `Ready=False` otherwise, with the phase as the
+  reason and the first unhealthy component in the message, for example
+  `Ready=False RunningWorkflow -- unhealthy-web: Ready:0/1`. Anything that waits on `Ready`, such
+  as Flux `dependsOn`, an Argo CD health check or `kubectl wait --for=condition=Ready`, now waits
+  on an Application that is still running its workflow or has an unhealthy component, where v1.11
+  showed it no `Ready` condition at all.
 - **ApplicationRevisions** snapshot trait and step definitions only when the Application's spec
   changes, so each Application's latest revision renders with the **current** definitions,
   including on a rollback to it.
