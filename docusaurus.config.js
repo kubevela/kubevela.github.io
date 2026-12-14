@@ -9,7 +9,7 @@ const {
 // Copy release-notes/ and upgrade-guides/ into every docs version before any plugin
 // loads. See scripts/sync-release-pages.js.
 const {syncReleasePages, releasePagesPlugin} = require('./scripts/sync-release-pages.js');
-const { loadDefinitionReference, MOVED: REFERENCE_MOVED } = require('./scripts/definition-reference');
+const { loadDefinitionReference, referenceGuides, MOVED: REFERENCE_MOVED } = require('./scripts/definition-reference');
 const {SECTIONS} = require('./sidebars-releases.js');
 const {sectionItem} = require('./section-icons.js');
 syncReleasePages();
@@ -580,6 +580,8 @@ module.exports = async function createConfig() {
   }
   config.customFields = { ...config.customFields, nextCall };
   loadDefinitionReference();
+  // Where an old reference anchor that became a guide section goes (src/clientModules/referenceAnchors.js).
+  config.customFields = { ...config.customFields, referenceGuides: referenceGuides() };
   const addons = loadAddonCatalog();
   // The catalog the phone menu lists under KubeVela Addons (src/theme/NavbarItem/ProductNavbarItem.jsx).
   config.customFields = {...config.customFields, addonMenu: menuGroups(addons)};

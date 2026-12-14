@@ -77,6 +77,7 @@ function docsDir(base, root = ROOT) {
 function rewriteMovedLinks(dir, root = ROOT) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
+    if (e.isSymbolicLink()) continue;
     if (e.isDirectory()) {
       rewriteMovedLinks(p, root);
       continue;
@@ -159,4 +160,17 @@ function loadDefinitionReference() {
   });
 }
 
-module.exports = { loadDefinitionReference, rewriteMovedLinks, MOVED, SKIP };
+// referenceGuides is GUIDES for the browser: for each replaced page, the generated index it redirects to, the guide its
+// guidance sections moved to, and the docs URL bases whose version has that guide.
+function referenceGuides(root = ROOT) {
+  const versions = JSON.parse(fs.readFileSync(path.join(root, 'versions.json'), 'utf8'));
+  const bases = ['/docs/next', '/docs', ...versions.slice(1).map((v) => `/docs/${v}`)];
+  return Object.entries(GUIDES).map(([page, guide]) => ({
+    index: MOVED.docs[page],
+    page: guide.page,
+    anchors: guide.anchors,
+    bases: bases.filter((b) => fs.existsSync(path.join(docsDir(b, root), `${guide.page}.md`))).map((b) => `${b}/`),
+  }));
+}
+
+module.exports = { loadDefinitionReference, rewriteMovedLinks, referenceGuides, MOVED, SKIP };

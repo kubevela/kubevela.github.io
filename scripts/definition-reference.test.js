@@ -3,7 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { rewriteMovedLinks } = require('./definition-reference');
+const { rewriteMovedLinks, referenceGuides } = require('./definition-reference');
 
 const cases = [
   ['next, an anchor naming a definition', '[a](/docs/next/end-user/components/references#addon)', '[a](/docs/next/reference/definitions/component/addon/)'],
@@ -54,9 +54,25 @@ try {
       console.error(`FAIL ${name}: got ${got}, want ${want}`);
     }
   }
+  // A Markdown symlink in the copied pages is left alone, and so is the file it points at.
+  const outside = path.join(root, 'outside.md');
+  const link = '[a](/docs/next/end-user/components/references#addon)';
+  fs.writeFileSync(outside, link);
+  fs.symlinkSync(outside, path.join(dir, 'addon', 'linked.md'));
+  rewriteMovedLinks(dir, root);
+  if (fs.readFileSync(outside, 'utf8') !== link) {
+    failed++;
+    console.error('FAIL a symlink: the file it points at was rewritten');
+  }
+  // Only the versions that have the guide send its anchors there.
+  const bases = referenceGuides(root)[0].bases.join(',');
+  if (bases !== '/docs/next/') {
+    failed++;
+    console.error(`FAIL guide bases: got ${bases}, want /docs/next/`);
+  }
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.rmSync(root, { recursive: true, force: true });
 }
-console.log(`${cases.length - failed}/${cases.length} passed`);
+console.log(`${cases.length + 2 - failed}/${cases.length + 2} passed`);
 process.exit(failed ? 1 : 0);
