@@ -9,7 +9,7 @@ The `type: crate` component is alpha in KubeVela 1.12, behind the `EnableCrateCo
 
 ```shell
 helm upgrade --install vela-core kubevela/vela-core \
-  -n vela-system --create-namespace \
+  -n vela-system --create-namespace --reuse-values \
   --set featureGates.enableCrateComponent=true
 ```
 :::

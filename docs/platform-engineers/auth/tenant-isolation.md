@@ -2,7 +2,7 @@
 title: Tenant Isolation
 ---
 
-vela-core renders and applies every Application with its own identity, so what a definition can read and write is decided by the controller, not by the RBAC of whoever wrote the Application. This page describes the rules it applies: what definitions may read, where they may write, what an Application outside `vela-system` may create, and the namespace annotations an administrator uses to open a namespace to another.
+vela-core renders every Application itself, and applies it with its own permissions unless the `AuthenticateApplication` feature gate is on, so what a definition can read and write is decided by the controller, not only by the RBAC of whoever wrote the Application. With the gate on, the Application's identity must also be allowed each write (see [Underlying Mechanism](./advance.md)). This page describes the rules it applies: what definitions may read, where they may write, what an Application outside `vela-system` may create, and the namespace annotations an administrator uses to open a namespace to another.
 
 The rules are on by default. Each has a temporary `--legacy-*` flag that keeps the v1.11 behaviour while you move over; see [Legacy flags](#legacy-flags). Upgrading from v1.11: see [Definition confinement](../../upgrade-guides/v1.12/index.md#definition-confinement).
 
@@ -10,7 +10,7 @@ The rules are on by default. Each has a temporary `--legacy-*` flag that keeps t
 
 | Where the definition is installed | Tier | What it may do |
 | --- | --- | --- |
-| The system definition namespace, `vela-system` | Platform | Write anywhere the Application's own rules allow (see [Applications outside vela-system](#applications-outside-vela-system)) |
+| The system definition namespace (`--system-definition-namespace`, `vela-system` by default) | Platform | Write anywhere the Application's own rules allow (see [Applications outside vela-system](#applications-outside-vela-system)) |
 | Any other namespace | Tenant | Write only into the Application's namespace, the namespaces its topology places it in, and namespaces that grant it |
 
 Reads follow the same rule for every tier, except for Application-scoped and global policies installed in `vela-system` (see [What templates may call](#template-providers)). A workflow step whose definition cannot be identified is treated as tenant tier.
@@ -74,7 +74,7 @@ Component, trait and default-scope policy templates are rendered on every reconc
 - `kube.#Apply` and `#Patch`, `vela/http`, `vela/config` and `vela/registry` are refused at admission, wherever the call sits in the template. Move writes into a WorkflowStepDefinition and fetch remote data with a [SourceDefinition](../source/intro.md).
 - `vela/kube` reads and `vela/velaconfig` `#Read` are refused unless `--legacy-workload-read-providers` keeps them.
 
-Application-scoped and global policies installed in `vela-system` keep unconfined `vela/kube` and `vela/velaconfig` reads, guarded `vela/http`, and the CueX Packages in `vela-system`. The same policies in any other namespace get confined reads, no network and no Packages. No Application-scoped or global policy may import `vela/helm`, which installs a release on every render that nothing tracks: deploy the chart with a `helmchart` component. No policy may write.
+Application-scoped policies run only with the `EnableApplicationScopedPolicies` feature gate on, and global policies also need `EnableGlobalPolicies`. Those installed in `vela-system` keep unconfined `vela/kube` and `vela/velaconfig` reads, guarded `vela/http`, and the CueX Packages in `vela-system`. The same policies in any other namespace get confined reads, no network and no Packages. No Application-scoped or global policy may import `vela/helm`, which installs a release on every render that nothing tracks: deploy the chart with a `helmchart` component. No policy may write.
 
 SourceDefinitions may use HTTP `GET`, `HEAD` and `POST`, and their cache is kept per Application namespace.
 

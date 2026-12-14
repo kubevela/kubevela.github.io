@@ -54,7 +54,6 @@ template: {
 	// The fetch logic. It runs only on a cache miss or when the entry has expired.
 	_clusterInfo: kube.#Get & {
 		$params: {
-			cluster: context.cluster
 			resource: {
 				apiVersion: "v1"
 				kind:       "ConfigMap"
@@ -82,7 +81,9 @@ kubectl annotate namespace kube-system definition.oam.dev/readable-from=team-a
 
 That grant covers every namespaced type in `kube-system` except Secrets. `definition.oam.dev/readable-except` lists the types it leaves out, so a ConfigMap-only grant has to list every other type; keeping such facts in a namespace of their own is simpler.
 
-On a managed cluster (`context.cluster` other than `local`), grants do not apply: the read is allowed only in a namespace the Application's topology places it into there, and `kube-system` counts only for an Application in `kube-system` on the hub. To read a fact per managed cluster, keep it in the namespace the Application is placed into; to read it from the hub, leave `cluster` out of `$params`.
+:::caution
+In KubeVela 1.12 a source's `kube.#Get` reads the hub whatever `cluster` its `$params` names ([kubevela#7970](https://github.com/kubevela/kubevela/issues/7970)), so a source cannot read a fact per managed cluster yet. Keep such facts on the hub, or read them in a workflow step, whose `kube.#Get` does go to the cluster it names.
+:::
 
 Apply it with `vela def apply`, not `kubectl apply`, because the file uses the `vela def` CUE format:
 
@@ -195,7 +196,7 @@ SourceDefinition "per-component" reads context.componentName, which is unavailab
 
 To limit a definition on purpose, add a top-level `consumableFrom` list next to `schema`, for example `consumableFrom: ["component"]`. Leave it out to allow every surface that can resolve sources. An entry that is not such a surface is rejected, and the error lists the valid ones. The SourceDefinition admission webhook makes this check; `vela def vet` does not.
 
-Where the fetch goes is set by the provider. `kube.#Get` takes a `cluster` field. Set it to `context.cluster` to read from the cluster being rendered for, or omit it to read the hub.
+Where the fetch goes is set by the provider. `kube.#Get` takes a `cluster` field, but in KubeVela 1.12 a source reads the hub whatever it names ([kubevela#7970](https://github.com/kubevela/kubevela/issues/7970)).
 
 ## The cache key is generated
 
