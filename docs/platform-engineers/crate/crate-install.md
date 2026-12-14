@@ -128,7 +128,7 @@ spec:
         version: "1.0.0"
 ```
 
-`crate` is the crate's name, and defaults to the component name. Every property is in the [crate component reference](../../end-user/components/references.md#crate).
+`crate` is the crate's name, and defaults to the component name. Every property is in the [crate component reference](/docs/next/reference/definitions/component/crate/).
 
 ### Parameters
 

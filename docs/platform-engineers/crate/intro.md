@@ -188,4 +188,4 @@ vela status crate-aws-s3-deploy -n team-a
 - [Using Crates in Applications](../../end-user/crates.md): the same from an application team's side.
 - [Deprecating and Retiring Definitions](../cue/definition-lifecycle.md): what happens to a line a later version leaves out.
 - [Health with kstatus](../status/kstatus-health.md#crates): how each tier decides it is ready.
-- The `crate` component fields: [built-in components](../../end-user/components/references.md#crate).
+- The `crate` component fields: [built-in components](/docs/next/reference/definitions/component/crate/).
