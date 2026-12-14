@@ -3,7 +3,7 @@ title: Call an HTTP API and Use the Answer
 description: "A WorkflowRun that calls the GitHub API with the request step, turns the reply into an output, hands it to the next step, and runs a fallback step when the call fails."
 ---
 
-This WorkflowRun asks the GitHub API about the `kubevela/workflow` repository, builds a sentence from the reply, and hands it to the next step. If the call fails, a different step runs instead. The same pattern sends the result on to Slack or a webhook: swap the last step for a [`notification`](../reference/built-in-steps.md#notification) step.
+This WorkflowRun asks the GitHub API about the `kubevela/workflow` repository, builds a sentence from the reply, and hands it to the next step. If the call fails, a different step runs instead. The same pattern sends the result on to Slack or a webhook: swap the last step for a [`notification`](/workflow/0.6/reference/definitions/workflowstep/notification/) step.
 
 **Needs:** the `vela-workflow` controller ([Install](../getting-started/install.md)), and a cluster that can reach `api.github.com`.
 

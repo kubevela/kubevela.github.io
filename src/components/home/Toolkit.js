@@ -167,7 +167,7 @@ export default function Toolkit() {
           one spec.
         </Translate>
       ),
-      to: 'docs/case-studies/multi-cluster',
+      to: 'docs/end-user/policies/multi-cluster',
       Diagram: DeliverDiagram,
     },
     {

@@ -1,0 +1,133 @@
+---
+title: Custom Installation
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+## Upgrade
+
+The upgrade steps have moved to [Upgrade Guides](../upgrade-guides/overview.mdx), which also links the guide for each version.
+
+## Uninstall
+
+Before uninstalling kubevela, you must delete all applications and disable all addons.
+
+1. Uninstall VelaUX
+
+```
+vela addon disable velaux
+```
+
+2. Uninstall KubeVela Core
+
+```
+vela uninstall
+```
+
+3. Uninstall CRD
+
+Before deleting, you must delete all CR resources.
+
+```
+kubectl get crd |grep oam | awk '{print $1}' | xargs kubectl delete crd
+```
+
+## Install KubeVela with cert-manager
+
+By default, vela-core generates a self-signed certificate for admissionWebhooks at startup and renews it. See [Runtime certificates](../upgrade-guides/v1.12/index.md#runtime-certificates) in the v1.11 to v1.12 upgrade guide.
+You can also use cert-manager if it's available. Note that you need to install cert-manager **before** the KubeVela chart.
+
+```shell script
+helm repo add jetstack https://charts.jetstack.io
+helm repo update
+helm install cert-manager jetstack/cert-manager --namespace cert-manager --create-namespace --set crds.enabled=true
+```
+
+This installs the latest cert-manager. On an older cluster, add `--version <x.y.z>` with a cert-manager release that supports your Kubernetes version; see the [cert-manager supported releases](https://cert-manager.io/docs/releases/). The `crds.enabled` value needs cert-manager v1.15 or later; older releases use `installCRDs=true`.
+
+Install kubevela with enabled certmanager:
+
+```shell script
+vela install --set admissionWebhooks.certManager.enabled=true
+```
+
+With cert-manager, the chart renders the webhooks with `admissionWebhooks.failurePolicy` (default `Fail`) from the start. Writes to Applications and definitions are refused until cert-manager has injected the CA bundle, and whenever no vela-core pod is ready. Run two or more replicas (`--set replicaCount=2`) to keep the webhook available during restarts.
+
+With `authentication.enabled`, the Application mutating webhook is always rendered with `Fail`, whatever `admissionWebhooks.failurePolicy` says, and the chart refuses `admissionWebhooks.failurePolicy=Ignore` while vela-core manages the certificate; see [Bind Identity to Application](./auth/advance.md#bind-identity-to-application).
+
+## Admission webhook timeout
+
+The `admissionWebhookTimeout` chart value sets the timeout, in seconds, of KubeVela's admission webhooks. The default is `10`. Raise it if validation of large Applications times out, for example:
+
+```shell script
+vela install --set admissionWebhookTimeout=20
+```
+
+Admission evaluates definition and ConfigTemplate CUE, and Applications whose parameters pass 64 KiB, in a child process of vela-core, as the controller does the CUE of a `helmchart` post-render (`options.postRender.cue`), so one that runs away is refused with a message instead of stalling the controller. Its limits are chart values:
+
+| Value | Default | What it does |
+| --- | --- | --- |
+| `admissionWebhooks.evalIsolation.enabled` | `true` | Evaluate in the child process. |
+| `admissionWebhooks.evalIsolation.memory` | `256Mi` | The child's memory budget, counted against vela-core's own limit. |
+| `admissionWebhooks.evalIsolation.timeout` | `5s` | The child's time budget, shortened to fit the request's deadline. |
+| `admissionWebhooks.evalIsolation.applicationThreshold` | `64Ki` | The render cost, roughly bytes of parameters, above which an Application is evaluated in the child. |
+
+A 40-component Application of about 270 KB took 2 to 3.5 seconds on a busy machine. If your largest Applications are refused for time or memory, raise `timeout` or `memory`. Admission also refuses a component with more than 1,000 traits, and override policy keys nested more than 1,000 deep.
+
+`admissionWebhooks.clientAuth.*` (mutual TLS) and `admissionWebhooks.networkPolicy.*` keep callers of the webhook to the API server; both are off by default. Their settings are described in the chart's `values.yaml`. Upgrading from v1.11: see [Workflow restart interval and size limits](../upgrade-guides/v1.12/index.md#restart-workflow-interval).
+
+## Feature gates ConfigMap
+
+When the controller starts, it writes its feature gates to the `kubevela-feature-gates` ConfigMap in its namespace. It has one key per gate, with the value `true` or `false`. Tools that run beside the controller, such as VelaUX, read it to behave as the controller does.
+
+## Install Pre-release
+
+```
+# List all releases
+vela version list -a
+
+# Install the specified version.
+vela install --version 1.12.0-alpha.2
+```
+
+## Install Kubectl Vela Plugin
+
+`kubectl-vela` provides the same features with `vela` CLI, it helps you to integrate with kubectl better.
+
+<Tabs
+className="unique-tabs"
+defaultValue="krew"
+values={[
+{label: 'Krew', value: 'krew'},
+{label: 'Script', value: 'script'},
+]}>
+<TabItem value="krew">
+
+1. [Install and set up](https://krew.sigs.k8s.io/docs/user-guide/setup/install/) Krew on your machine.
+2. Discover plugins available on Krew:
+
+```shell
+kubectl krew update
+```
+
+3. install kubectl vela:
+
+```shell script
+kubectl krew install vela
+```
+
+</TabItem>
+<TabItem value="script">
+
+**macOS/Linux**
+
+```shell script
+curl -fsSl https://kubevela.io/script/install-kubectl-vela.sh | bash
+```
+
+You can also download the binary from [release pages ( >= v1.0.3)](https://github.com/kubevela/kubevela/releases) manually.
+Kubectl will discover it from your system path automatically.
+
+</TabItem>
+</Tabs>

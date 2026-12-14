@@ -148,7 +148,7 @@ The Helm value names differ between the two charts:
 vela install --set featureGates.blockPrivateHTTPAddresses=true
 
 # standalone vela-workflow
-helm upgrade vela-workflow kubevela/vela-workflow -n vela-system --version 0.8.0-alpha.3 --reuse-values \
+helm upgrade vela-workflow kubevela/vela-workflow -n vela-system --version 0.8.0 --reuse-values \
   --set workflow.blockPrivateHTTPAddresses=true
 ```
 

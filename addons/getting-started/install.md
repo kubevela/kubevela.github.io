@@ -94,7 +94,7 @@ vela addon enable experimental/<name>
 vela addon upgrade fluxcd
 ```
 
-`vela addon disable` deletes the addon's Application, and with it the controllers and definitions the addon installed. Namespaces it created, such as `flux-system`, are left behind. It refuses while an Application still uses one of the addon's definitions; `--force` skips that check. It doesn't check other addons, so disable the ones that depend on it first:
+`vela addon disable` deletes the addon's Application, and with it the controllers and definitions the addon installed. Namespaces it created, such as `flux-system`, are left behind. It refuses while an Application still uses one of the addon's definitions, or while another addon whose plan (from its `metadata.cue`) depends on it is enabled; `--force` skips both checks. An addon without `metadata.cue` records no dependencies, so disable the addons that depend on it first:
 
 ```shell
 vela addon disable fluxcd

@@ -69,7 +69,7 @@ Finally, go to *Dashboard > Manage Jenkins > Configure System > GitHub* in Jenki
 
 ### KubeVela
 
-You need to install KubeVela in your Kubernetes cluster and enable the apiserver function. Refer to [official doc](/docs/installation/kubernetes#4-install-velaux) for details.
+You need to install KubeVela in your Kubernetes cluster and enable the apiserver function. Refer to [official doc](/velaux/getting-started/install) for details.
 
 ## Composing Applications
 

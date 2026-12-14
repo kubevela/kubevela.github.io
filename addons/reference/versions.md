@@ -9,11 +9,11 @@ KubeVela releases don't ship addons. Each addon has its own version in the catal
 
 | KubeVela | Verified addons it can enable |
 | --- | --- |
-| Next (v1.12) | All but `model-serving` (needs Kubernetes earlier than 1.22). `velaux` is v1.9.5; for the unreleased VelaUX 1.12 line see [VelaUX Versions](/velaux/next/reference/versions#velaux-112-on-older-kubevela-unreleased). |
+| Next (v1.12) | All but `model-serving` (needs Kubernetes earlier than 1.22). `velaux` is v1.9.5; for VelaUX 1.12, which runs on KubeVela 1.10 to 1.12, see [VelaUX Versions](/velaux/next/reference/versions#velaux-112-on-each-kubevela). |
 | v1.11 | All but `model-serving`. |
 | v1.10, v1.9 | All but `model-serving` and `cloudshell` (needs v1.11 or later). |
 
-Since v1.11, the built-in [`helmchart`](/docs/end-user/components/references#helmchart) component deploys Helm charts without Flux, but the addons that depend on `fluxcd` still enable it. `rollout` and `traefik` can't be enabled on any release; see [Upgrade notes](#upgrade-notes).
+Since v1.11, the built-in [`helmchart`](/docs/next/reference/definitions/component/helmchart/) component deploys Helm charts without Flux, but the addons that depend on `fluxcd` still enable it. `rollout` and `traefik` can't be enabled on any release; see [Upgrade notes](#upgrade-notes).
 
 Older KubeVela releases can still enable older versions of most addons: `vela addon status <name> -v` lists the versions the registry holds, and every version the catalog has published stays available.
 

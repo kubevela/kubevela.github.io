@@ -31,12 +31,17 @@ non-empty new arg
   Upgrade addon scheduling:
 	vela addon upgrade <addon-name> --nodeSelector disktype=ssd
 	vela addon upgrade <addon-name> --scheduling-file scheduling.yaml
+  Upgrade addon across a breaking boundary it names:
+	vela addon upgrade <addon-name> --version <addon-version> --acknowledge <boundary>
+  Upgrade addon without being asked which registry a new dependency comes from:
+	vela addon upgrade <addon-name> --yes
 
 ```
 
 ### Options
 
 ```
+      --acknowledge stringArray       accept crossing a breaking upgrade boundary the addon names; repeat for more than one
   -c, --clusters string               specify the runtime-clusters to upgrade
   -h, --help                          help for upgrade
       --nodeSelector stringToString   pod nodeSelector key=value pairs (affinity trait (overlays chart values)) (default [])
@@ -44,13 +49,13 @@ non-empty new arg
       --scheduling-file string        YAML file with Kubernetes pod scheduling fields (nodeSelector, affinity, tolerations, ...)
   -s, --skip-version-validating       skip validating system version requirement
   -v, --version string                specify the addon version to upgrade
+  -y, --yes                           answer yes to the prompt that asks before a dependency is installed from a registry other than the addon's own
 ```
 
 ### Options inherited from parent commands
 
 ```
   -V, --verbosity Level   number for the log level verbosity
-  -y, --yes               Assume yes for all user prompts
 ```
 
 ### SEE ALSO

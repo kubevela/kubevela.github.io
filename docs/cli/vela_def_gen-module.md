@@ -51,7 +51,8 @@ vela def gen-module [flags]
 ```
   -h, --help             help for gen-module
   -o, --output string    Output directory for generated CUE files (default "cue-generated")
-  -t, --types string     Comma-separated list of definition types to generate (component,trait,policy,workflow-step)
+      --trust-module     Build and run code from this remote module without asking (see VELA_TRUSTED_MODULES to trust module paths permanently)
+  -t, --types string     Comma-separated list of definition types to generate (component,trait,policy,workflow-step,source)
   -v, --version string   Version of the module (for remote modules)
 ```
 

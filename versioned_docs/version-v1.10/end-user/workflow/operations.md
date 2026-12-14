@@ -58,7 +58,7 @@ vela workflow restart my-app
 You can use `vela workflow logs` to check the logs of the workflow.
 
 :::tip
-Note that only the steps with [op.#Log](../../platform-engineers/workflow/cue-actions.md#log) in its definition will output logs.
+Note that only the steps with [op.#Log](/docs/v1.10/reference/providers/step/util/#log) in its definition will output logs.
 :::
 
 ```bash

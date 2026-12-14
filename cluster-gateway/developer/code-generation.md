@@ -13,7 +13,7 @@ Most of the generated code has a Makefile target. Change the types, then regener
 | `pkg/generated/clientset/` | The `cluster.core.oam.dev/v1alpha1` types | `make client-gen` (`client-gen` v0.37.1) |
 | `pkg/apis/cluster/v1alpha1/zz_generated.deepcopy.go` | The `ClusterGateway` and `VirtualCluster` types | none: see below |
 
-`make test` runs `generate`, `generate-openapi` and `manifests` before it builds anything, so the first three stay up to date whenever you run the tests; plain `make` runs only `generate` and `generate-openapi`, so run `make manifests` after changing an API type. `client-gen` isn't part of either: run it when you add a type or change what the client needs. At `v1.10.0-alpha.1`, each of these targets reproduces the committed files exactly.
+`make test` runs `generate`, `generate-openapi` and `manifests` before it builds anything, so the first three stay up to date whenever you run the tests; plain `make` runs only `generate` and `generate-openapi`, so run `make manifests` after changing an API type. `client-gen` isn't part of either: run it when you add a type or change what the client needs. At `v1.10.0`, `make generate` and `make manifests` reproduce the committed files exactly.
 
 `openapi-gen` prints a list of `API rule violation: names_match` lines for the apimachinery types on every run. They're expected, and don't fail the build.
 
@@ -40,7 +40,7 @@ controller-gen object:headerFile=hack/boilerplate.go.txt paths=./pkg/apis/cluste
 git diff pkg/apis/cluster/v1alpha1/zz_generated.deepcopy.go
 ```
 
-At `v1.10.0-alpha.1` that diff already shows one missing field: `ClusterEndpointConst.ProxyURL` isn't deep-copied.
+At `v1.10.0` that diff already shows one missing field: `ClusterEndpointConst.ProxyURL` isn't deep-copied.
 
 ## A tool on your PATH wins
 

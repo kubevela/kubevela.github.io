@@ -84,6 +84,7 @@ vela adopt [flags]
 ```
       --adopt-template string           The CUE template for adoption. If not provided, the default template will be used when --auto is switched on.
       --all                             Adopt all resources in the namespace
+      --allow-cross-namespace           Only for --type=helm. Also adopt release objects that live outside the release's namespace. They must still carry Helm's ownership annotations for the release.
       --app-name string                 The name of application for adoption. If empty for helm type adoption, it will inherit the helm chart's name.
       --apply                           If true, the application for adoption will be applied. Otherwise, it will only be printed.
   -d, --driver string                   The storage backend of helm adoption. Only take effect when --type=helm.

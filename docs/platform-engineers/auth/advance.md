@@ -60,7 +60,7 @@ $ vela auth gen-kubeconfig --serviceaccount default -n demo
 
 For the X.509 based KubeConfig, the command will generate a pair of RSA Public Key and Private Key first, and create a CSR (CertificateSigningRequest) in the Kubernetes. The CSR carries a subject that uses the Kubernetes User as the Common Name and the Kubernetes Groups as the Organizations. After the CSR is created, the Vela CLI command will approve it automatically and the signed certificate in the CSR will then be extracted into the newly generated KubeConfig. Finally, you will get a new KubeConfig that will be properly recognized by your Kubernetes.
 
-For the ServiceAccount based KubeConfig, the command will find the secret of the target ServiceAccount and embed its token into the newly generated KubeConfig. This process is much lighter but requires the ServiceAccount to exist first.
+For the ServiceAccount based KubeConfig, the command embeds a token of that ServiceAccount, which must exist first. It goes through the Secrets the ServiceAccount lists in `secrets`, in order, and uses the first that is its own token Secret: type `kubernetes.io/service-account-token`, in the ServiceAccount's namespace, annotated with its name (and its UID, when the annotation is there). It skips, with a note, a Secret that does not exist, is not a token Secret (an image-pull Secret, or an `Opaque` Secret with a `token` key) or holds no token yet. It stops with an error on a token Secret in another namespace, without the ServiceAccount name annotation, or naming another ServiceAccount or UID, telling you to remove it from the ServiceAccount's `secrets` or use `kubectl create token` instead. When no listed Secret is usable, it requests a token from the TokenRequest API, which needs `create` on `serviceaccounts/token` and `get` on the `kube-root-ca.crt` ConfigMap.
 
 KubeVela recommends you to use the User/Groups based KubeConfig, since this method will not bother you creating or recycling ServiceAccount objects.
 
@@ -118,6 +118,8 @@ $ vela auth grant-privileges --group org:dev-team
 
 The `grant-privileges` command will first check the existence of the target namespace. The namespace will be created if not exists and `--create-namespace` flag is used. Then it will create a ClusterRole that allows user to do Read/Write actions to any resources in that namespace. The target identity will be bound to that ClusterRole through a RoleBinding or ClusterRoleBinding, depending on which scope would like to be granted. Finally, the whole process will be repeated in all the specified clusters.
 
+Privileges granted with `--for-cluster` apply to the requests cluster-gateway sends to a managed cluster as the caller, so grant them to the identity actually sent: for an Application with authentication on, that is the Application's user only with `authentication.withUser` true, and otherwise `authentication.defaultUser`, with the admitted groups. The requests sent as the caller are those of users in the group `kubevela:client` (the kubeconfigs `vela auth gen-kubeconfig` generates for a user, and VelaUX CloudShell), and all requests when authentication is on, except VelaUX's own requests in the group `kubevela:ux`, which use the cluster's stored credential. With `multicluster.clusterGateway.clientGroupIdentityPenetration=false` and authentication off, `kubevela:client` users reach managed clusters with each cluster's stored credential instead, and these grants do not limit them. Join each managed cluster with a credential that may impersonate `users`, `groups` and `userextras/*`, as the admin kubeconfig usually given to `vela cluster join` can. Upgrading from v1.11: see [User kubeconfigs on managed clusters](../../upgrade-guides/v1.12/index.md#cluster-gateway-client-identity).
+
 Sometimes, you might want to grant readonly access to user. In this case, you need to use the `--readonly` flag.
 
 ```bash
@@ -132,7 +134,7 @@ Notice that Vela CLI only provides coarse-grained privileges management. If you 
 
 ## Diving into the Application
 
-When Application Authentication is enabled in KubeVela, applications will not use KubeVela Controller's privileges to dispatch resources anymore. Instead, it will use the privileges of the identity who lastly created or modified it. It will prevent users to escalate their privileges through creating applications that manage resources outside their own privileges.
+When Application Authentication is enabled in KubeVela, applications will not use KubeVela Controller's privileges to dispatch resources anymore. Instead, it will use the privileges of the identity who created it, or who last changed its spec, a label or an annotation (see [Bind Identity to Application](#bind-identity-to-application)). It will prevent users to escalate their privileges through creating applications that manage resources outside their own privileges.
 
 <ImpersonationArch />
 
@@ -140,7 +142,13 @@ The whole implementation process is based on the Kubernetes [impersonation mecha
 
 ### Bind Identity to Application
 
-When users create requests for applications (such as creating a new application or modifying existing applications), the mutating request will be firstly handled by Application MutatingAdmissionWebhook in KubeVela. The webhook will extract the UserInfo from the request and record it in the Application annotations. The webhook will prevent the user from disguising other users.
+When users create requests for applications (such as creating a new application or modifying existing applications), the mutating request will be firstly handled by Application MutatingAdmissionWebhook in KubeVela. The webhook will extract the UserInfo from the request and record it in the Application annotations `app.oam.dev/username`, `app.oam.dev/group` and `app.oam.dev/service-account-name`. Identity annotations an author writes by hand are discarded.
+
+- **Which writes record an identity.** A create records the requester. An update records the requester when it changes the spec, a label or an annotation. An update that changes only other metadata (finalizers, owner references, managed fields), such as a controller adding a finalizer, keeps the identity already recorded.
+- **The webhook is required.** Authentication works only through this webhook, so vela-core does not start with the `AuthenticateApplication` feature gate on and `--use-webhook` off, or with `--webhook-failure-policy=Ignore`, and the chart refuses to render `authentication.enabled: true` with `admissionWebhooks.enabled: false`, or with `admissionWebhooks.failurePolicy: Ignore` while vela-core manages the webhook certificate. Worker shards, which serve no webhook, are exempt. With authentication on, the chart renders the Application mutating webhook with `failurePolicy: Fail` whatever `admissionWebhooks.failurePolicy` says, so no Application is admitted unrecorded while vela-core is down: run two or more replicas.
+- **Groups are filtered twice.** The webhook records only the groups that match the [group pattern](#partial-identity-impersonation), and the controller applies the pattern again when it reads them, so a group recorded under an older, wider pattern is not used. Each group is trimmed of surrounding spaces.
+- **Policies cannot change the identity.** Where they run (Application-scoped policies need the `EnableApplicationScopedPolicies` feature gate, and global ones also `EnableGlobalPolicies`), the output of an Application-scoped or global policy may not set or remove the three identity annotations. The controller drops those keys, applies the rest of the policy's output, and records a `PolicyOutputIgnored` Warning event naming them. See [Application-scoped policies](../policy/application-scoped-policy.md).
+- **Optionally, the identity is signed.** See [Application identity signatures](#application-identity-signatures).
 
 > Theoretically, if the user has the privileges to impersonate as other users, it could create applications through `kubectl apply --as=other-user`. The identity will first be handled by the kube-apiserver, where impersonation will be handled. Then the application webhook will receive the impersonated request from the kube-apiserver as the user `other-user`. At this time, the application will be bound to `other-user` instead of the original one. This can be useful when admin users want to debug/test as other users.
 
@@ -177,6 +185,22 @@ sequenceDiagram
     mkas->>mkas: 10. act as alice <br><br> and handle apply <br><br> resources request
 ```
 
+## Application identity signatures {#application-identity-signatures}
+
+The controller acts as the identity an Application records. With authentication on, the webhook also signs that identity, so the controller can tell an identity the webhook recorded from one written another way (an Application restored from a backup, written while the webhook was not called, or changed by a client that bypasses it).
+
+- **What is signed.** Each vela-core process makes an Ed25519 key pair when it starts. The webhook writes the annotation `app.oam.dev/identity-signature`, covering the Application's namespace and name, the identity annotations and a digest of its spec, and on an update its UID. A create has no UID yet, so its signature covers the time of signing, which must be within two minutes of the creation time; the leader then signs it again bound to the UID. Other labels and annotations are not covered, since vela-core writes them with its own account.
+- **Where the keys are.** vela-core publishes the public keys in the ConfigMap `vela-core-identity-keys` in its namespace, and every replica verifies against all of them. A restart makes a new key; the leader signs Applications again with it and drops keys nothing uses. vela-core creates the ConfigMap at start-up, so `helm uninstall` leaves it behind: delete it by hand after an uninstall.
+- **Who may write the keys.** With `authentication.protectIdentityKeys` (default `true`), the chart adds a ValidatingAdmissionPolicy that lets only vela-core's ServiceAccount write that ConfigMap. The policy needs Kubernetes 1.30 or later; on an older cluster, set it to `false` and make sure only vela-core can write ConfigMaps in its namespace.
+- **Verification is off by default.** `authentication.verifyIdentity` (the `VerifyApplicationIdentity` feature gate, Alpha) makes the controller act as an Application's identity only when its signature verifies. An Application without a valid signature runs as `authentication.defaultUser`, and the controller removes the signature from it.
+- **Turning it on.** An Application nobody has written since signing began has no signature. Before you turn verification on, write each such Application again (any change to its spec, a label or an annotation), and watch the metric `kubevela_application_identity_unverified`, which counts the Applications whose identity the controller would not act as. Only the leader sets it, so read `max(kubevela_application_identity_unverified)` across the vela-core pods. Turn verification on when it reads 0.
+- **GitOps.** With `authentication.verifyIdentity=true`, rendering the chart without a cluster needs `--api-versions admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy`, or `authentication.protectIdentityKeys=false`.
+- **What it does not cover.** A new Application with the same name, spec and identity as one created less than two minutes before; labels and annotations other than the identity ones; and a write by anyone who holds vela-core's own credentials.
+
+The chart also gives the Application mutating webhook `reinvocationPolicy: IfNeeded`, so it signs again when a later webhook changes the spec.
+
+Upgrading from v1.11: see [Authentication](../../upgrade-guides/v1.12/index.md#authentication) in the upgrade guide.
+
 ## Discussion
 
 ### Limited Controller Access
@@ -189,6 +213,7 @@ In detail, for different operations of KubeVela application controller, some are
 
 - Reading X-Definitions for Rendering: Not Impersonated 
 - Reading Kubernetes Objects for Reference: Impersonated
+- Reading the live workload that traits receive as `context.output`, and the health and status reads around PostDispatch traits: Impersonated, and only for an object the Application's ResourceTracker records for that component and its read-only, take-over and shared-resource policies accept. A user who may not `get` the workload gets no `context.output`, and the Application reports why.
 - Dispatching and Managing Resources (Create/Update/Delete): Impersonated
 - StateKeeping and Recycling Resources: Impersonated
 - Collecting Resources Health Status: Impersonated
@@ -202,7 +227,7 @@ So a user who may create Applications can't use them to reach objects their own 
 
 ### Identity Penetration
 
-The multi-cluster application impersonation in KubeVela relies on the ClientIdentityPeneration in ClusterGateway. With this feature, ClusterGateway will always extract the identity from the incoming request and put it in the impersonation header on the request that is redirected to the managed cluster.
+The multi-cluster application impersonation in KubeVela relies on the ClientIdentityPeneration in ClusterGateway. With this feature, ClusterGateway will always extract the identity from the incoming request and put it in the impersonation header on the request that is redirected to the managed cluster. With authentication off, cluster-gateway does the same for callers in the group `kubevela:client` only, while `multicluster.clusterGateway.clientGroupIdentityPenetration` is on (the default).
 
 This can not only help KubeVela application to reuse the same identity across clusters, but also prevents any unauthorizationed access to managed clusters through ClusterGateway and secures the managed cluster access on the control plane.
 
@@ -216,7 +241,7 @@ KubeVela can hold back part of the identity from the impersonation header. You c
 |------------------------------|------------------------------|---------|--------------------|--------------------|-------------|
 | authentication-with-user     | .authentication.withUser     | boolean | false              | true               | If this flag is set to false, the User field in the identity will not be passed in the impersonation. Only selected groups will be passed. In the cases that managed clusters and the control plane are operated by different people, the control plane operator might not want to let the managed cluster knows the projection relationship between its Users and Groups. |
 | authentication-default-user  | .authentication.defaultUser  | string  | kubevela:vela-core | kubevela:vela-core | If User field in the identity is not used for the impersonation, this field will be used for impersonated user as alternative. |
-| authentication-group-pattern | .authentication.groupPattern | string  | kubevela:*         | kubevela:*         | This field defines the pattern of groups that will be passed in the impersonation header from the identity. This will help the control plane operator to limit which groups should be passed into the request to the managed cluster. |
+| authentication-group-pattern | .authentication.groupPattern | string  | kubevela:*         | kubevela:*         | This field defines the pattern of groups that will be passed in the impersonation header from the identity. This will help the control plane operator to limit which groups should be passed into the request to the managed cluster. `*` matches any text, and the pattern matches anywhere in a group, not the whole group: `kubevela:*` also admits `oidc:kubevela:devs`. The webhook applies it when it records the groups and the controller again when it reads them, so with sharding every shard needs the master's value. The webhook also leaves out a group with a comma in it, or spaces around it, since it would read back as other groups. A pattern that does not compile stops vela-core at start-up. |
 
 In brief, if you have the lowest requirements to the transparency of your identity information (for example the hub cluster and managed clusters are operated by the same team), you can set `--authentication-with-user=true` and `--authentication-group-pattern=*`. The flag defaults are the most opaque options: no User, and only groups matching `kubevela:*`. The Helm chart sets `withUser: true`, so a chart install passes the User through unless you set `authentication.withUser=false`. The chart passes these three flags only when `authentication.enabled` is true.
 

@@ -92,7 +92,7 @@ The image build compiles everything inside Docker from scratch, so a rebuild tak
 
 ## Running it on your machine
 
-The Makefile's `local-run` target, and `docs/local-run.md`, run the gateway on your workstation with `--standalone-debug-mode`. At `v1.10.0-alpha.1` that mode starts and serves, but it isn't usable: it needs `--kubeconfig` pointing at the hub (it doesn't read `KUBECONFIG`, and stops with `unable to load in-cluster configuration` without it), and even then every `list` of `clustergateways` panics with a nil pointer in `ClusterGateway.List`, and every proxy request fails with `no such cluster`. Run your build in a cluster as above instead.
+The Makefile's `local-run` target, and `docs/local-run.md`, run the gateway on your workstation with `--standalone-debug-mode`. At `v1.10.0` that mode starts and serves, but it isn't usable: it needs `--kubeconfig` pointing at the hub (it doesn't read `KUBECONFIG`, and stops with `unable to load in-cluster configuration` without it), and even then every `list` of `clustergateways` panics with a nil pointer in `ClusterGateway.List`, and every proxy request fails with `no such cluster`. Run your build in a cluster as above instead.
 
 ## Clean up
 

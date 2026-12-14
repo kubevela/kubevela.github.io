@@ -7,6 +7,7 @@
     "start": "docusaurus start",
     "build": "NODE_OPTIONS=\"--max-old-space-size=8192\" docusaurus build",
     "postbuild": "node scripts/llms-postprocess.js",
+    "test": "node scripts/announcement.test.js && node scripts/definition-reference.test.js",
     "swizzle": "docusaurus swizzle",
     "deploy": "NODE_OPTIONS=\"--max-old-space-size=8192\" docusaurus deploy",
     "clear": "docusaurus clear",

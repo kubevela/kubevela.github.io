@@ -16,6 +16,17 @@ CRs where the legacy objects come from: for a GitOps source, commit them to its 
 the legacy objects; for a Helm chart or release, add them to the chart. Otherwise the tool's next
 sync or upgrade reapplies the legacy objects.
 
+A template outside vela-system is namespace-scoped: a config in another namespace may use it only
+if its author can get the ConfigTemplate. Bindings from other namespaces that exist when the
+template is adopted are recorded on it and keep working without that grant, but only those an
+Application dispatched (the create-config step), since the template namespace a legacy config
+claims is written by whoever may write its Secret. The report names the bindings it did not
+record, and a binding counts only as the 1.12 controller recorded it when it first started (the
+upgrade record, ConfigMap vela-system/config-upgrade-record): one written or rebound since then,
+or in a Secret created after the Config CRD, is not recorded. If you have checked them
+(configs the CLI wrote, say), --grandfather-unverified records them too; it has to be given when
+the template is adopted, since the list cannot grow afterwards.
+
 ```
 vela config-template migrate [flags]
 ```
@@ -26,15 +37,17 @@ vela config-template migrate [flags]
   vela config-template migrate my-template -n vela-system
   vela config-template migrate my-template -n vela-system --dry-run
   vela config-template migrate --all -n vela-system
+  vela config-template migrate team-template -n team-b --grandfather-unverified
 ```
 
 ### Options
 
 ```
-      --all                migrate every legacy template in the namespace
-      --dry-run            print the CRs that would be created and the objects that would be adopted, and change nothing
-  -h, --help               help for migrate
-  -n, --namespace string   specify the namespace of the template (default "vela-system")
+      --all                      migrate every legacy template in the namespace
+      --dry-run                  print the CRs that would be created and the objects that would be adopted, and change nothing
+      --grandfather-unverified   take legacy configs at their word where migration has no evidence: record every binding from another namespace a legacy config claims, not only those an Application dispatched before the upgrade, and adopt output objects listed or created after the upgrade; use only after checking them
+  -h, --help                     help for migrate
+  -n, --namespace string         specify the namespace of the template (default "vela-system")
 ```
 
 ### Options inherited from parent commands

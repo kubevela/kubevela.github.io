@@ -39,7 +39,7 @@ export default function Showcase() {
               VelaUX, the KubeVela console, shows every application, where it runs and what it is made of, down to each
               Kubernetes resource and its health.
             </Translate>{' '}
-            <Link to={useBaseUrl('docs/reference/addons/velaux')}>
+            <Link to={useBaseUrl('velaux/getting-started/install')}>
               <Translate id="home.showcase.link">Install VelaUX</Translate>
             </Link>
           </p>

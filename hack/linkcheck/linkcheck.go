@@ -59,7 +59,7 @@ func main() {
 					continue
 				}
 				fmt.Println("file:", path, "refer to a non-existent doc:", subStr, "search path:", targetFilePath)
-				if strings.Contains(targetFilePath, "reference/addons/") {
+				if strings.Contains(targetFilePath, "reference/addons/") || isGeneratedReference(targetFilePath) {
 					continue
 				}
 				os.Exit(1)
@@ -91,4 +91,13 @@ func isSectionLink(s string) bool {
 		}
 	}
 	return false
+}
+
+// isGeneratedReference says whether a path is under the definition or provider reference that
+// scripts/definition-reference.js writes at build time (gitignored), so it is not in a checkout;
+// the Docusaurus build checks those links.
+func isGeneratedReference(path string) bool {
+	p := filepath.ToSlash(path)
+	return strings.Contains(p, "/reference/definitions/") || strings.HasSuffix(p, "/reference/definitions") ||
+		strings.Contains(p, "/reference/providers/") || strings.HasSuffix(p, "/reference/providers")
 }

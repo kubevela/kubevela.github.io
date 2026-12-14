@@ -6,10 +6,16 @@ Add a crate registry.
 
 ### Synopsis
 
-Add a named OCI registry that crates are published to and fetched from.
+Add a named crate registry: an OCI registry or a Helm chart repository that crates are published to and fetched from, or a git repository they are fetched from.
+
+A crate names a crate registry or an addon registry, which are one list of names: a name in use in either cannot be added in the other. Where both hold a name, the crate registry is the one a crate reads.
+
+In a Helm chart repository, a crate or a definition module is a chart in the repository's index at its version.
+
+In a git registry, a crate or a definition module is the directory &lt;path&gt;/&lt;name&gt; at a tag. With the default tag format, \{name\}-\{version\}, one repository holds many packages, each tagged on its own (s3-1.2.0). With v\{version\}, every package in the repository is released together (v1.2.0), and a one-crate repository may keep its crate at &lt;path&gt; itself, the root when --path is unset: &lt;path&gt;/&lt;name&gt; is read when it exists, and &lt;path&gt; only when it does not. The fetch is shallow, at most 50 MiB, over https with the token if one is given, and reads no submodules or Git LFS content.
 
 ```
-vela crate registry add NAME OCI_URL [flags]
+vela crate registry add NAME [URL | --git URL] [flags]
 ```
 
 ### Examples
@@ -21,6 +27,15 @@ vela crate registry add NAME OCI_URL [flags]
   Add an OCI registry, reading the password from stdin:
 	printf '%s' "$PASSWORD" | vela crate registry add ghcr oci://ghcr.io/org/crates --username robot --password-stdin
 
+  Add a Helm chart repository, such as ChartMuseum:
+	vela crate registry add museum https://charts.example.com/crates --type helm
+
+  Add a git repository whose crates live under crates/ and are tagged <name>-<version>:
+	vela crate registry add team --git https://github.com/org/platform.git --path crates
+
+  Add a private one-crate repository tagged v<version>, reading the token from stdin:
+	printf '%s' "$TOKEN" | vela crate registry add kit --git https://github.com/org/kit.git --tag-format 'v{version}' --token-stdin
+
   Re-adding an existing name overwrites it in place, same as vela addon registry add:
 	vela crate registry add catalog oci://ghcr.io/org/fork
 ```
@@ -28,11 +43,16 @@ vela crate registry add NAME OCI_URL [flags]
 ### Options
 
 ```
-  -h, --help              help for add
-      --password string   password for an OCI registry
-      --password-stdin    read the OCI registry password from stdin
-      --type string       registry type; only "oci" is supported, and it is inferred from the URL when omitted
-      --username string   username for an OCI registry
+      --git string          https URL of a git repository to fetch crates and modules from
+  -h, --help                help for add
+      --password string     password for an OCI registry or a Helm chart repository
+      --password-stdin      read the OCI registry or Helm chart repository password from stdin
+      --path string         directory of a git registry holding a directory per package, or with --tag-format v{version} the crate itself; empty is the repository root
+      --tag-format string   how a git registry tags a package version: "{name}-{version}", or "v{version}" when the repository's packages are released together (default "{name}-{version}")
+      --token string        token for a git registry, sent over https
+      --token-stdin         read the git registry token from stdin
+      --type string         registry type, "oci", "helm" or "git"; oci inferred from oci:// and http:// when omitted
+      --username string     username for an OCI registry or a Helm chart repository
 ```
 
 ### Options inherited from parent commands

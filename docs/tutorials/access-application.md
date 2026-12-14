@@ -149,7 +149,7 @@ spec:
 curl -H "Host: testsvc.example.com" http://<address>/
 ```
 
-The response is the same "Hello World" page. See the [gateway trait](../end-user/traits/references.md#gateway) for TLS, path types and more than one gateway on a component.
+The response is the same "Hello World" page. See the [gateway trait](/docs/next/reference/definitions/trait/gateway/) for TLS, path types and more than one gateway on a component.
 
 ## Traefik routes
 

@@ -6,10 +6,10 @@ Update a crate registry.
 
 ### Synopsis
 
-Update an existing OCI crate registry. Unlike "add", this fails if the registry does not already exist.
+Update an existing crate registry. Unlike "add", this fails if the registry does not already exist.
 
 ```
-vela crate registry update NAME OCI_URL [flags]
+vela crate registry update NAME [URL | --git URL] [flags]
 ```
 
 ### Examples
@@ -25,11 +25,16 @@ vela crate registry update NAME OCI_URL [flags]
 ### Options
 
 ```
-  -h, --help              help for update
-      --password string   password for an OCI registry
-      --password-stdin    read the OCI registry password from stdin
-      --type string       registry type; only "oci" is supported, and it is inferred from the URL when omitted
-      --username string   username for an OCI registry
+      --git string          https URL of a git repository to fetch crates and modules from
+  -h, --help                help for update
+      --password string     password for an OCI registry or a Helm chart repository
+      --password-stdin      read the OCI registry or Helm chart repository password from stdin
+      --path string         directory of a git registry holding a directory per package, or with --tag-format v{version} the crate itself; empty is the repository root
+      --tag-format string   how a git registry tags a package version: "{name}-{version}", or "v{version}" when the repository's packages are released together (default "{name}-{version}")
+      --token string        token for a git registry, sent over https
+      --token-stdin         read the git registry token from stdin
+      --type string         registry type, "oci", "helm" or "git"; oci inferred from oci:// and http:// when omitted
+      --username string     username for an OCI registry or a Helm chart repository
 ```
 
 ### Options inherited from parent commands

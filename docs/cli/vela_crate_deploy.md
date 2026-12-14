@@ -6,10 +6,10 @@ Deploy a crate.
 
 ### Synopsis
 
-Build and apply an Application that installs a crate's enabled API lines, then report the install tiers as they become healthy.
+Build and apply an Application that installs a crate's enabled API lines, then report the install tiers as they become healthy. Given a crate directory, render the crate on this machine instead of fetching it from a registry.
 
 ```
-vela crate deploy <crate> [flags]
+vela crate deploy <crate | dir> [flags]
 ```
 
 ### Examples
@@ -17,6 +17,15 @@ vela crate deploy <crate> [flags]
 ```
   Deploy a crate from the default registry:
 	vela crate deploy s3
+
+  Deploy a crate from its directory, to try it before publishing it:
+	vela crate deploy ./crates/s3
+
+  Set the parameters the crate's enabled conditions read:
+	vela crate deploy s3 --set major=2
+
+  Deploy only the v1 line, without the crate's auxiliary resources:
+	vela crate deploy s3 --line v1 --no-auxiliary
 
   Deploy from a named registry, into a namespace:
 	vela crate deploy s3 --registry catalog -n platform
@@ -40,10 +49,13 @@ vela crate deploy <crate> [flags]
       --dry-run                           Print the Application without applying it.
   -e, --env string                        specify environment name for application
   -h, --help                              help for deploy
+      --line string                       Install only this API line, such as v1. The crate can still leave it out.
   -n, --namespace string                  specify the Kubernetes namespace to use
-      --registry string                   The crate registry to deploy from. Empty means the configured default.
+      --no-auxiliary                      Install the crate's definitions without its auxiliary resources. Refused while the crate has auxiliary resources installed.
+      --registry string                   The crate registry to deploy from. Empty means the configured default. For a crate directory, the registry its lines' modules are fetched from.
+      --set stringArray                   Set a crate parameter, as key=value. The crate's enabled conditions read them. Repeat for more than one.
       --timeout duration                  How long to wait for the crate to become healthy. (default 5m0s)
-      --version string                    The crate package version (OCI/ECR tag) to install. Empty installs the latest published version.
+      --version string                    The crate version to install: an exact version, or a semver range (~1.2.0) that resolves to the highest matching published version. Empty resolves to the highest published version when the installer runs; a newer version does not upgrade the install, so set it on each install and upgrade. Not used with a crate directory.
 ```
 
 ### Options inherited from parent commands

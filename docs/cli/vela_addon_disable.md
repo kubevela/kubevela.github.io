@@ -21,7 +21,7 @@ vela addon disable <addon-name>
 ### Options
 
 ```
-  -f, --force   skip checking if applications are still using this addon
+  -f, --force   skip checking if applications are still using this addon, or other addons depend on it
   -h, --help    help for disable
 ```
 

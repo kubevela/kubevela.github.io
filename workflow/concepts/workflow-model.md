@@ -45,7 +45,7 @@ A step type is a `WorkflowStepDefinition`: a CUE template with a `parameter` blo
 
 | Where the types come from | What you get |
 | :--- | :--- |
-| The `vela-workflow` chart or addon | The [built-in step types](../reference/built-in-steps.md) a WorkflowRun can use: `apply-deployment`, `apply-job`, `apply-object`, `read-object`, `request`, `notification`, `suspend`, `step-group` and the rest. |
+| The `vela-workflow` chart or addon | The [built-in step types](/workflow/next/reference/definitions/workflowstep/) a WorkflowRun can use: `apply-deployment`, `apply-job`, `apply-object`, `read-object`, `request`, `notification`, `suspend`, `step-group` and the rest. |
 | vela-core | The Application step types, such as `deploy` and `apply-component`, and most of the rest. `apply-app`, `read-app`, `addon-operation`, `chat-gpt` and `apply-job` come only with the chart or addon. |
 | Your platform team | Types of their own, written in CUE: see [Workflow Step Definition](../guides/authoring/step-definition.md). |
 

@@ -20,13 +20,18 @@ vela crate init <name> [flags]
 
   Scaffold under a chosen directory:
 	vela crate init s3 --path ./crates
+
+  Scaffold a DefKit crate, whose lines are defkit Go packages:
+	vela crate init s3 --type defkit --go-module github.com/myorg/s3-crate
 ```
 
 ### Options
 
 ```
-  -h, --help          help for init
-      --path string   Directory to create the <name>/ crate directory under. (default ".")
+      --go-module string   A DefKit crate's Go module path. Empty is example.com/<name>.
+  -h, --help               help for init
+      --path string        Directory to create the <name>/ crate directory under. (default ".")
+      --type string        The crate type: cue (definitions as CUE files) or defkit (each line a defkit Go package, compiled to CUE by vela crate publish). (default "cue")
 ```
 
 ### Options inherited from parent commands

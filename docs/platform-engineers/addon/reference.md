@@ -9,6 +9,7 @@ This page lists every file and directory an addon can carry, and every field of 
 ```shell
 my-addon/
 ├── metadata.yaml          # required
+├── metadata.cue           # v1.12 and later
 ├── README.md              # required
 ├── template.cue           # or template.yaml
 ├── parameter.cue
@@ -31,6 +32,7 @@ my-addon/
 | Path | Required | What it holds |
 | --- | --- | --- |
 | `metadata.yaml` | yes | The addon's name, version, dependencies and requirements. See [metadata.yaml](#metadatayaml). |
+| `metadata.cue` | no | Scenarios, and the dependencies, requirements, definitions and crate lines that apply in each, plus upgrade rules. KubeVela v1.12 and later. See [Conditional Addons](conditional-addons.md). |
 | `README.md` | yes | What the addon does, shown to users in VelaUX and the CLI. See [README.md](#readmemd). |
 | `template.cue` or `template.yaml` | no | The Application that installs the addon's operator. See [Application files](#application-files). |
 | `parameter.cue` | no | The parameters a user sets with `vela addon enable <name> key=value`. |
@@ -89,7 +91,7 @@ invisible: false
 | `tags` | no | []string | Tags to organise and display the addon. |
 | `dependencies[]` | no | array of objects | Addons this one depends on. KubeVela enables them before this addon. |
 | `dependencies[].name` | yes | string | The name of the addon dependency. |
-| `dependencies[].version` | no | string | A version constraint for the dependency, such as `">= 1.0.0, < 2.0.0"`. KubeVela picks the latest version that matches, or the latest version if no constraint is given. |
+| `dependencies[].version` | no | string | A version constraint for the dependency, such as `">= 1.0.0, < 2.0.0"`. KubeVela picks the latest version that matches, or the latest version if no constraint is given, from one registry: see [Where a dependency comes from](#where-a-dependency-comes-from). |
 | `system.vela` | no | string | The vela-core versions the addon works with. Enabling it on any other version is refused, unless you pass `--skip-version-validating`. |
 | `system.kubernetes` | no | string | The Kubernetes versions the addon works with. Enabling it on any other version is refused. |
 | `deployTo.runtimeCluster` | no | bool | By default the addon is installed on the hub only. Set it to `true` to deliver it to every managed cluster too. Only read when the Application file is `template.yaml`. |
@@ -98,6 +100,22 @@ invisible: false
 | `uxPlugins` | no | map[string]string | [VelaUX plugins](/velaux/getting-started/install) that come with the addon, as plugin name to download URL. |
 | `annotations` | no | map[string]string | Free-form annotations for addon maintainers' own tooling. KubeVela doesn't read them. |
 | `invisible` | no | bool | Set to `true` to hide the addon from VelaUX's addon list. It can still be enabled by name. |
+
+### Where a dependency comes from {#where-a-dependency-comes-from}
+
+When `vela addon enable` or `vela addon upgrade` installs a dependency that is not enabled yet, it takes the dependency's version and source from one registry:
+
+- If the registry the addon came from has the dependency, the version comes from there, even when another registry offers a higher one. If that registry has no version that matches, enable stops, naming the registry that has one and the command to install it from there:
+
+  ```console
+  addon parent has unresolvable dependency dep: ...; registry own, which addon parent comes from, has no matching version of dep; registry other has dep 1.5.0. To install it from there, run "vela addon enable other/dep --version 1.5.0" first
+  ```
+
+- Otherwise the highest matching version among the other registries is installed from the registry that has it, and the CLI prints a line naming that registry.
+- The CLI asks `Install <dependency> from registry <other>? (y/n)` when more than one registry has the dependency, or when the addon's own registry could not be asked. No answer is a no, so in a script pass `-y` to `vela addon enable` (where it also skips the addon's system version check, though not its `metadata.cue` requirements, which only `-s` skips) or `vela addon upgrade`. VelaUX does not ask: where the CLI would, it stops with an error.
+- A dependency already enabled, enabled again to reach more clusters, comes from the registry it was installed from.
+
+Upgrading from v1.11: see [Definitions, crates and addons](../../upgrade-guides/v1.12/index.md#definitions-crates-and-addons).
 
 ## README.md
 
@@ -144,12 +162,12 @@ vela addon init my-addon --godef --components api --traits scaler
 
 ## Crates (`crates/`)
 
-`crates/` lists the [crates](../crate/intro.md) the addon installs, through its own Application. Crates need the `EnableCrateComponent` feature gate on vela-core; with it off, enabling an addon that carries them fails.
+`crates/` holds the [crates](../crate/intro.md) the addon installs, through its own Application. `vela addon enable` installs them with the rest of the addon.
 
-- `crates/_imports.cue` names crates to fetch from a crate registry, each with an optional `registry` and an exact `version` (no ranges).
-- Every directory directly under `crates/` is an inline crate bundled with the addon, and must have a `_crate.cue`. A directory without one is refused.
+- Every directory directly under `crates/` is an inline crate bundled with the addon, and must have a `_crate.cue`. A directory without one is refused. Inline crates need no feature gate.
+- `crates/_imports.cue` names crates to fetch from a crate registry, each with an optional `registry`, a `version` (exact, or a semver range), `runtimeClusters` and `modules`. An imported crate installs as a `type: crate` component, so the addon must declare `EnableCrateComponent` under `system.featureGates` in `metadata.yaml`.
 
-A crate name can be declared once per addon, either as an import or inline.
+A crate name can be declared once per addon, either as an import or inline. Which lines install, and the parameters passed to each crate, are set in `metadata.cue`. The fields and examples are in [Crates in Addons](/docs/next/platform-engineers/crate/crate-addon).
 
 ## Application files
 

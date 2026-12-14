@@ -15,18 +15,25 @@ The generic Kubernetes logging flags (`-v`, `--vmodule`, `--log_dir` and the oth
 
 | Flag | Type | Default | Description |
 | ---- | ---- | ------- | ----------- |
-| `--allow-cross-namespace-resource` | bool | `true` | If set to false, application can only apply resources within its namespace. Default to be true. |
+| `--admission-eval-application-threshold` | quantity | `64Ki` | The render cost of an Application, roughly the bytes of its parameters, above which admission evaluates it in the child process `--admission-eval-isolation` starts. Chart: `admissionWebhooks.evalIsolation.*`. |
+| `--admission-eval-isolation` | bool | `true` | Evaluate definition and ConfigTemplate CUE, Applications over `--admission-eval-application-threshold` and Helm post-render CUE templates in a child process under `--admission-eval-memory` and `--admission-eval-timeout`, so one that runs away is refused instead of stalling vela-core. |
+| `--admission-eval-memory` | quantity | `256Mi` | The child process's memory budget. It counts against vela-core's own memory limit. |
+| `--admission-eval-timeout` | duration | `5s` | The child process's time budget, shortened to fit the admission request's deadline. |
+| `--admission-render-budget` | quantity | `0` | How many bytes of Application parameters admission renders in-process at once; a request waits up to 3s for room and is then refused with a retry message. `0` derives it from the container's limits. |
+| `--allow-crate-revision-pins` | bool | `false` | Whether a crate type, `<crate>/<line>/<name>`, may pin a revision with `@v<n>`. When false, such a type is refused, including in an Application that already uses one: the line pins the API, and the Application that installs the crate sets its version. Chart: `controllerArgs.allowCrateRevisionPins`. |
+| `--allow-cross-namespace-resource` | bool | `true` | If set to false, application can only apply resources within its namespace. Default to be true. This holds for `helmchart` releases too: `release.namespace` must be the Application's, and a chart with cluster-scoped objects, objects in another namespace, or a `crds/` directory (unless `options.includeCRDs: false`) fails before Helm creates anything, hooks included. Helm never creates the namespace, and a chart's `lookup` reaches only the Application's namespace while vela-core acts as itself. See [Helm repositories and releases](../../upgrade-guides/v1.12/index.md#helm-repositories). |
 | `--allow-namespace-global-policies` | bool | `false` | Whether global Application-scoped PolicyDefinitions outside vela-system apply to the applications in their namespace. When false, global policies are platform-wide only: they must be in vela-system, the webhook rejects them elsewhere, and any that exist are ignored. |
-| `--allow-resource-types` | string |  | If not empty, the value starts with `whitelist:` or `blacklist:`, followed by entries of the form `Kind.version[.group]`. With a whitelist, such as `whitelist:Deployment.v1.apps,Job.v1.batch`, applications can only apply the listed types, each in that exact version. With a blacklist, such as `blacklist:HorizontalPodAutoscaler.v2.autoscaling`, applications can apply any type except the listed kinds, each refused in its group in every version. A value that does not start with `whitelist:` or `blacklist:`, or a blacklist entry that is not `Kind.version[.group]`, stops the controller at start-up. |
+| `--allow-resource-types` | string |  | If not empty, the value starts with `whitelist:` or `blacklist:`, followed by entries of the form `Kind.version[.group]`. With a whitelist, such as `whitelist:Deployment.v1.apps,Job.v1.batch`, applications can only apply the listed types, each in that exact version. With a blacklist, such as `blacklist:HorizontalPodAutoscaler.v2.autoscaling`, applications can apply any type except the listed kinds, each refused in its group in every version. A value that does not start with `whitelist:` or `blacklist:`, or a blacklist entry that is not `Kind.version[.group]`, stops the controller at start-up. Every object of a `helmchart` release, hooks and `crds/` included, is checked too, and the release namespace is created only if `Namespace.v1` is allowed. The chart has no value for this flag, so carry it through `helm upgrade`. |
 | `--allow-skip-global-policies` | bool | `false` | Whether an application may opt out of global policies with the policy.oam.dev/skip-global annotation. When false, global policies are mandatory: the webhook rejects the annotation and the controller ignores it. |
 | `--application-default-apply-data-changes` | bool | `false` | Default for a policy's applyDataChanges setting, used when the application has no valid policy.oam.dev/apply-data-changes annotation and the policy template sets no config.applyDataChanges. When true, applications take changed output from an unchanged Application-scoped policy version. |
 | `--application-default-apply-policy-updates` | bool | `false` | Default for a policy's applyPolicyUpdates setting, used when the application has no valid policy.oam.dev/apply-policy-updates annotation and the policy template sets no config.applyPolicyUpdates. When true, applications adopt new versions of the Application-scoped policies they run. |
 | `--application-default-auto-revision` | bool | `false` | Default for a policy's autoRevision setting, used when the application has no valid policy.oam.dev/auto-revision annotation and the policy template sets no config.autoRevision. When true, Application-scoped policy changes to an application's spec cut a new ApplicationRevision; an application can opt out with the annotation set to "false". |
+| `--application-default-auto-update` | bool | `false` | Default for the `app.oam.dev/autoUpdate` annotation, for an Application that sets neither it nor `app.oam.dev/publishVersion`. When true, such Applications follow new definition versions. Turning it on cuts a new revision, and redeploys, each such Application whose definitions changed since its last revision. Chart: `controllerArgs.defaultAutoUpdate`. See [Definition Version Control](../../end-user/definition-version-control.md). |
 | `--application-re-sync-period` | duration | `5m0s` | Re-sync period for application to re-sync, also known as the state-keep interval. |
 | `--application-revision-definition-storage-prune-duration` | duration | `1h0m0s` | the duration for running application revision storage pruning |
 | `--application-revision-limit` | int | `10` | application-revision-limit is the maximum number of application useless revisions that will be maintained, if the useless revisions exceed this number, older ones will be GCed first.The default value is 10. |
 | `--authentication-default-user` | string | `"kubevela:vela-core"` | The User to impersonate when the User of application is not set. |
-| `--authentication-group-pattern` | string | `"kubevela:*"` | During authentication, only groups with specified pattern will be carried on application. Resource requests will be impersonated as these selected groups. |
+| `--authentication-group-pattern` | string | `"kubevela:*"` | During authentication, only groups with specified pattern will be carried on application. Resource requests will be impersonated as these selected groups. The controller applies the pattern again when it reads the groups of an Application, so every shard needs the same value as the master shard. A pattern that does not compile stops the controller at start-up. See [Partial Identity Impersonation](../auth/advance.md#partial-identity-impersonation). |
 | `--authentication-with-user` | bool | `false` | If set to true, User will be carried on application. Resource requests will be impersonated as the User. |
 | `--autogen-workload-definition` | bool | `true` | Automatic generated workloadDefinition which componentDefinition refers to. |
 | `--cluster-gateway-ca-file` | string |  | Specify the CA file path for cluster-gateway. |
@@ -35,6 +42,7 @@ The generic Kubernetes logging flags (`-v`, `--vmodule`, `--log_dir` and the oth
 | `--cluster-gateway-url` | string |  | Specify the redirect cluster-gateway url for multi-cluster requests. If empty, it uses the Kubernetes aggregated api to access. |
 | `--cluster-metrics-interval` | duration | `15s` | The interval that ClusterMetricsMgr will collect metrics from clusters, default value is 15 seconds. |
 | `--concurrent-reconciles` | int | `4` | concurrent-reconciles is the concurrent reconcile number of the controller. The default value is 4 |
+| `--config-migration-grandfather-unverified` | bool | `false` | With the `AutoMigrateLegacyConfigs` gate, let the startup sweep keep the cross-namespace template bindings of v1.11 configs that no Application's ResourceTracker records (configs the v1.11 CLI wrote), as `vela config-template migrate --grandfather-unverified` does. Set it only after checking those bindings. Chart: `configMigration.grandfatherUnverified`. See [Configs in other namespaces](../../upgrade-guides/v1.12/config-migration.md#configs-in-other-namespaces). |
 | `--controller-client-long-running-request-timeout` | duration | `30s` | The timeout value for controller client long-running (list) requests. |
 | `--controller-client-mutating-request-timeout` | duration | `15s` | The timeout value for controller client mutating (update, patch, delete) requests. |
 | `--controller-client-request-timeout` | duration | `10s` | The timeout value for controller client requests. |
@@ -51,6 +59,7 @@ The generic Kubernetes logging flags (`-v`, `--vmodule`, `--log_dir` and the oth
 | `--enable-cluster-gateway` | bool | `false` | Enable cluster-gateway to use multicluster, disabled by default. |
 | `--enable-cluster-metrics` | bool | `false` | Enable cluster-metrics-management to collect metrics from clusters with cluster-gateway, disabled by default. When this param is enabled, enable-cluster-gateway should be enabled |
 | `--enable-cue-version-compatibility` | bool | `true` | Automatically rewrite legacy CUE syntax in stored definitions at render time. |
+| `--enable-definition-cluster-scoped-types` | bool | `false` | If set to true, a ComponentDefinition or TraitDefinition in the system definition namespace may list in its `definition.oam.dev/allowed-cluster-scoped-types` annotation the cluster-scoped kinds it renders for Applications in any namespace. |
 | `--enable-external-package-for-default-compiler` | bool | `true` | Enable loading third-party CUE packages into the default CUE compiler. When enabled, external CUE packages can be imported and used in CUE templates. |
 | `--enable-external-package-watch-for-default-compiler` | bool | `false` | Enable watching for changes in external CUE packages and automatically reload them when modified. Requires enable-external-package-for-default-compiler to be enabled. |
 | `--enable-leader-election` | bool | `false` | Enable leader election for controller manager. Enabling this will ensure there is only one active controller manager. |
@@ -60,6 +69,7 @@ The generic Kubernetes logging flags (`-v`, `--vmodule`, `--log_dir` and the oth
 | `--helm-cache-max-bytes` | int | `268435456` | Maximum number of bytes to keep in the Helm chart cache. Set to 0 to use the default. |
 | `--helm-cache-mutable-ttl` | duration | `5m0s` | Default cache TTL for mutable chart tags, used when a component does not set options.cache.mutableTTL. Set to 0 to use the default. |
 | `--helm-cache-sweep-interval` | duration | `1m0s` | How often the Helm chart cache sweeps expired entries. Set to 0 to use the default. |
+| `--helm-chart-max-bytes` | int | `33554432` | The largest chart archive or repository `index.yaml`, in bytes, the controller downloads or pulls for a `helmchart` component, at most 1 GiB; a larger one fails the render. Chart: `helmChart.maxBytes`. |
 | `--ignore-app-without-controller-version` | bool | `false` | If true, application controller will not process the app without 'app.oam.dev/controller-version-require' annotation |
 | `--ignore-definition-without-controller-version` | bool | `false` | If true, trait/component/workflowstep definition controller will not process the definition without 'definition.oam.dev/controller-version-require' annotation |
 | `--informer-sync-period` | duration | `10h0m0s` | The re-sync period for informer in controller-runtime. This is a system-level configuration. |
@@ -69,9 +79,26 @@ The generic Kubernetes logging flags (`-v`, `--vmodule`, `--log_dir` and the oth
 | `--leader-election-namespace` | string |  | Determines the namespace in which the leader election configmap will be created. |
 | `--leader-election-renew-deadline` | duration | `10s` | The duration that the acting controlplane will retry refreshing leadership before giving up |
 | `--leader-election-retry-period` | duration | `2s` | The duration the LeaderElector clients should wait between tries of actions |
+| `--legacy-cluster-scoped-reads` | `off\|audit\|on` | `off` | Keeps: kube get and list from templates, sources and workflow steps reaching cluster-scoped objects. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-cluster-scoped-writes` | `off\|audit\|on` | `off` | Keeps: cluster-scoped writes by definitions outside the system definition namespace, and by Applications outside it that their Namespace does not allow. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-cross-namespace-reads` | `off\|audit\|on` | `off` | Keeps: kube get and list from templates, sources and workflow steps reaching any namespace and other clusters. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-cross-namespace-writes` | `off\|audit\|on` | `off` | Keeps: definitions outside the system definition namespace writing to any namespace and other clusters, and Applications outside it writing into it. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-definition-revision-pins` | bool | `false` | Deprecated: a migration aid. Whether `<name>@v<n>` on a definition that sets `spec.version` keeps its earlier reading, the revision `<name>-v<n>` where one exists. When false, `@v` on such a definition always names a version. Chart: `controllerArgs.legacyDefinitionRevisionPins`. See [Definition Version Control](../../end-user/definition-version-control.md). |
+| `--legacy-flux-tree-labels` | `off\|audit\|on` | `off` | Keeps: every object carrying a Flux HelmRelease's or Kustomization's labels counted as its child in the resource tree. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-namespaced-packages` | `off\|audit\|on` | `off` | Keeps: CueX Packages loaded from every namespace, not only the system definition namespace. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-package-provider-insecure-tls` | `off\|audit\|on` | `off` | Keeps: CueX Package providers called over HTTPS without verifying their certificate. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-pinned-revision-owner` | `off\|audit\|on` | `off` | Keeps: an Application pinned with `app.oam.dev/publishVersion` rendering from a revision the controller did not create for it. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-platform-policy-helm` | `off\|audit\|on` | `off` | Keeps: `vela/helm` in Application-scoped and global policies in the system definition namespace. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-ref-objects-cluster-scoped` | `off\|audit\|on` | `off` | Keeps: ref-objects referring to cluster-scoped kinds when `--ref-objects-available-scope=namespace`. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-revision-writes` | `off\|audit\|on` | `off` | Keeps: users other than vela-core and `--revision-writers` creating ApplicationRevisions or changing their spec, owner references or `app.oam.dev/*` labels, except for revisions with a controller owner reference, which no mode opens. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-service-account-role-verbs` | `off\|audit\|on` | `off` | Keeps: the `service-account` trait granting `escalate`, `bind` or `impersonate`, or `*` on roles or identities, for Applications outside `vela-system`. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-terraform-shared-cache` | `off\|audit\|on` | `off` | Keeps: a remote Terraform module whose own clone fails read from a same-named definition's clone in another namespace. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-workflow-context-reference` | `off\|audit\|on` | `off` | Keeps: an ApplicationRevision copying a workflow context ConfigMap that is not its Application's own. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
+| `--legacy-workload-read-providers` | `off\|audit\|on` | `off` | Keeps: `vela/kube` `#Get` and `#List` and `vela/velaconfig` `#Read` in component, trait and default-scope policy templates. `audit` also reports each use; see [Legacy flags](../auth/tenant-isolation.md#legacy-flags). |
 | `--log-debug` | bool | `false` | Enable debug logs for development purpose |
 | `--log-file-max-size` | uint | `1024` | Defines the maximum size a log file can grow to, Unit is megabytes. |
 | `--log-file-path` | string |  | The file to write logs to. |
+| `--max-decompressed-spec-bytes` | quantity | `64Mi` | The most the compressed spec of one ResourceTracker or ApplicationRevision may decode to, at least `8Mi`. A larger one stops its Application with an error naming this flag, and a tracker that would grow past it is not written. Raise it rather than deleting the tracker. Chart: `compressedSpec.maxDecompressedBytes`; the CLI reads `VELA_MAX_DECOMPRESSED_SPEC_BYTES`. |
 | `--max-dispatch-concurrent` | int | `10` | Set the max dispatch concurrent number, default is 10 |
 | `--max-for-each-items` | int | `50` | Set the max number of items a forEach step may iterate, each of which is recorded in the Application's status, default is 50 |
 | `--max-workflow-failed-backoff-time` | int | `300` | Set the max workflow failed backoff time, default is 300 |
@@ -92,20 +119,23 @@ The generic Kubernetes logging flags (`-v`, `--vmodule`, `--log_dir` and the oth
 | `--profiling-addr` | string |  | if not empty, start the profiling server at the given address |
 | `--reconcile-termination-graceful-period` | duration | `5s` | graceful period for terminating reconcile |
 | `--reconcile-timeout` | duration | `3m0s` | the timeout for controller reconcile |
-| `--ref-objects-available-scope` | string | `"global"` | The available scope for ref-objects component to refer objects. Should be one of namespace, `cluster`, `global` |
+| `--ref-objects-available-scope` | string | `"global"` | The available scope for ref-objects component to refer objects. Should be one of namespace, `cluster`, `global`. With `namespace`, a `helmchart` chart's `lookup` also reaches only the Application's namespace while vela-core acts as itself. |
 | `--remote-cluster-client-cache-prune-probability` | float | `0.01` | the cache prune probability of remote clusters' RESTMapper |
 | `--remote-cluster-client-cache-timeout` | duration | `30m0s` | the timeout of remote cluster's RESTMapper cache |
 | `--revision-limit` | int | `50` | RevisionLimit is the maximum number of revisions that will be maintained. The default value is 50. |
+| `--revision-writers` | strings | | Users, or groups as `group:<name>`, besides vela-core that may create ApplicationRevisions or change their spec, owner references or `app.oam.dev/*` labels, such as a backup tool's service account that restores them. Chart value `revisionWriters`. |
 | `--schedulable-shards` | []string |  | The shard ids that are available for scheduling. If empty, dynamic discovery will be used. |
 | `--shard-id` | string | `"master"` | The id for sharding. |
 | `--sharding-slave-discovery-resync-period` | duration | `5m0s` | The resync period for default dynamic discovery scheduler. |
+| `--source-cache-max-bytes` | int | `67108864` | The bytes of resolved SourceDefinition values the controller keeps in memory, shared by all Applications; it also bounds the source values one render may hold. `0` uses the default. Chart: `sourceCache.maxBytes`. |
 | `--storage-driver` | string | `"Local"` | Application storage driver. |
 | `--system-definition-namespace` | string | `"vela-system"` | Define the namespace of the system-level definition |
-| `--use-webhook` | bool | `false` | Enable Admission Webhook |
+| `--use-webhook` | bool | `false` | Enable Admission Webhook. Required with the `AuthenticateApplication` feature gate: the controller does not start without it, except as a worker shard. |
 | `--webhook-cert-dir` | string | `"/k8s-webhook-server/serving-certs"` | Admission webhook cert/key dir. |
+| `--webhook-client-ca-file` | string |  | A PEM file of CAs. If set, the webhook server requires every caller to present a client certificate signed by one of them, so only an API server given such a certificate can call the admission webhooks. Cannot be used with `--webhook-conversion-crds`. Chart: `admissionWebhooks.clientAuth.*`; `admissionWebhooks.networkPolicy.*` adds a NetworkPolicy for the webhook port. |
 | `--webhook-configuration` | string |  | The name of the MutatingWebhookConfiguration and the ValidatingWebhookConfiguration. vela-core sets their caBundle. Use with --webhook-tls-secret. |
 | `--webhook-conversion-crds` | []string |  | The CRDs whose conversion webhook vela-core points at its webhook Service. Use with --webhook-tls-secret. |
-| `--webhook-failure-policy` | string |  | The failurePolicy (Fail or Ignore) that vela-core sets on every webhook when its webhook server serves requests. Use with --webhook-tls-secret. If it is empty, vela-core does not change the failurePolicy. |
+| `--webhook-failure-policy` | string |  | The failurePolicy (Fail or Ignore) that vela-core sets on every webhook when its webhook server serves requests. Use with --webhook-tls-secret. If it is empty, vela-core does not change the failurePolicy. The `AuthenticateApplication` feature gate does not go with `Ignore`: the controller does not start with both, except as a worker shard. |
 | `--webhook-port` | int | `9443` | admission webhook listen address |
 | `--webhook-tls-secret` | string |  | The &lt;namespace&gt;/&lt;name&gt; of the Secret that holds the webhook serving cert. Requires --use-webhook. If you set it, vela-core creates or renews the cert at startup. vela-core writes the cert to --webhook-cert-dir and sets the caBundle of --webhook-configuration. If it is empty (the default), cert-manager or another tool must supply the cert. |
 | `--workflow-http-deny-config-template-name` | string | `"vela-core-http-deny"` | Discover and merge ConfigMaps produced by this ConfigTemplate in the controller namespace |
@@ -122,6 +152,33 @@ The limits on HTTP requests from workflow steps and definitions are set by `--ma
 
 > Several sets of recommended parameter configurations are enclosed in section [Performance Fine-tuning](./performance-finetuning.md).
 
+## Environment Variables
+
+The chart's `extraEnvs` value (v1.11+) adds environment variables to the vela-core container. It takes Kubernetes `EnvVar` entries, so a value can be written out or read with `valueFrom`. A common use is an outbound proxy for the registries, Helm repositories and HTTP steps vela-core reaches, and a Go memory limit that follows the container's own:
+
+```yaml
+extraEnvs:
+  - name: HTTPS_PROXY
+    value: http://proxy.internal:3128
+  - name: NO_PROXY
+    value: .svc,.cluster.local,10.0.0.0/8
+  - name: GOMEMLIMIT
+    valueFrom:
+      resourceFieldRef:
+        resource: limits.memory
+```
+
+The Kubernetes client in vela-core honours the proxy variables too, so `NO_PROXY` must cover the API server's address and the cluster's service and pod ranges, or vela-core sends its own API calls through the proxy.
+
+Set it in your values file, or with `--set-json` on the command line:
+
+```shell
+helm upgrade kubevela kubevela/vela-core -n vela-system --reuse-values \
+  --set-json 'extraEnvs=[{"name":"HTTPS_PROXY","value":"http://proxy.internal:3128"}]'
+```
+
+`featureGates.enableCueExpVariable`, `true` by default, adds `CUE_EXPERIMENT=evalv3=0,keepvalidators=0` after your entries. To run with a different `CUE_EXPERIMENT`, set that gate to `false` and give your own in `extraEnvs`, so the container does not get the variable twice. [CUE compatibility layer](../../upgrade-guides/v1.11/cue-compatibility-layer.md) explains what those experiments change.
+
 ## Feature Gates
 
 You can use `--feature-gates=XXX=true` to enable feature `XXX`, or set the chart value in the table. Alpha gates may change or be removed in a later release.
@@ -129,6 +186,7 @@ You can use `--feature-gates=XXX=true` to enable feature `XXX`, or set the chart
 | Feature gate | Stage | Controller default | Chart value | Chart default | Description |
 | ------------ | ----- | ------------------ | ----------- | ------------- | ----------- |
 | `AuthenticateApplication` | Alpha | `false` | `authentication.enabled` | `false` | Carry the requesting user on the Application and impersonate it when dispatching resources. See [Authentication](../auth/basic.md). |
+| `VerifyApplicationIdentity` | Alpha | `false` | `authentication.verifyIdentity` | `false` | With `AuthenticateApplication`, act as an Application's recorded identity only when the webhook's signature on it verifies; otherwise as the default user. See [Application identity signatures](../auth/advance.md#application-identity-signatures). |
 | `ValidateDefinitionPermissions` | Alpha | `false` | `authorization.definitionValidationEnabled` | `false` | Check that the user who writes an Application has RBAC access to the definitions it uses. |
 | `RestrictDefinitionNamespaces` | Beta | `true` | `featureGates.restrictDefinitionNamespaces` | `true` | Enforce a definition's `spec.restrictions` or `definition.oam.dev/restrict-namespaces` annotation, including per-namespace quotas, when an Application, or a Workflow or Policy it references, is created or updated. Does nothing until a definition declares a restriction, apart from the two the chart ships: `addon` and `vela-cli` are restricted to `vela-system`. See [Restricting Definitions by Namespace](../auth/definition-restrictions.md). |
 | `ZstdResourceTracker` | Alpha | `false` | `featureGates.zstdResourceTracker` | `true` | Compress ResourceTrackers with zstd. Useful for large Applications; faster and smaller than gzip. |

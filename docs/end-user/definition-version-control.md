@@ -39,20 +39,42 @@ vela show webservice --revision 1
 
 ## Choosing a revision in an Application
 
-The `type` of a component, trait, policy or workflow step picks the revision:
+The `type` of a component, trait, policy, workflow step or source picks the revision. On a definition that sets `spec.version`, `@v...` names a version (unless `--legacy-definition-revision-pins` is set, see [Controller settings](#controller-settings)); on one that does not, `@vN` names revision N:
 
-| `type` | `app.oam.dev/autoUpdate` | What the Application uses |
-| --- | --- | --- |
-| `configmap-component` | any | The definition as it is now, each time the Application renders. |
-| `configmap-component@v1.2.5` | unset or `"false"` | Exactly revision `configmap-component-v1.2.5`. |
-| `configmap-component@v1` or `@v1.2` | `"true"` | The highest version in that range: `@v1` matches `1.x.x`, `@v1.2` matches `1.2.x`. |
-| `configmap-component@v1` or `@v1.2` | unset or `"false"` | Refused, unless a revision is literally named `configmap-component-v1`. Ranges need `autoUpdate`. |
+| `type` | What the Application uses |
+| --- | --- |
+| `configmap-component` | The definition as it is now, each time the Application renders. |
+| `configmap-component@v1.2.5` | Exactly version `1.2.5`, the revision `configmap-component-v1.2.5`. |
+| `configmap-component@v1.2` | The highest `1.2.x` version. |
+| `configmap-component@v1` | The highest `1.x.x` version. |
+| `webservice@v2`, where `webservice` sets no `spec.version` | Revision 2, `webservice-v2`. |
 
-Without `autoUpdate`, give the full version. With it, a new revision in the range doesn't trigger the Application: it moves on the next periodic resync (every 5 minutes by default) or the next change to the Application.
+A range resolves to the highest version it covers when the Application is rendered. `app.oam.dev/autoUpdate` decides whether a running Application moves when a new version in its range appears:
+
+| `app.oam.dev/autoUpdate` | When a new matching version is applied |
+| --- | --- |
+| `"true"`, or unset while `--application-default-auto-update` is on and `app.oam.dev/publishVersion` is not set | The Application moves to it on its next resync (every 5 minutes by default) or its next change, and gets a new ApplicationRevision. |
+| `"false"`, or unset while `--application-default-auto-update` is off or `app.oam.dev/publishVersion` is set | The Application stays on the version its current ApplicationRevision rendered, until its spec or `app.oam.dev/publishVersion` changes. |
+
+A pin to a version no release matches, such as `configmap-component@v3` with no `3.x.x`, is refused. Without `--legacy-definition-revision-pins`, revisions named by number never match a version: `configmap-component@v2` is refused when there is no `2.x.x` release, even if a revision `configmap-component-v2` exists from before the definition set `spec.version`. An Application already running on such a pin keeps running from its current ApplicationRevision, with a `DefinitionPinRefused` Warning event, and its next spec change is refused; one that auto-updates stops rendering. Pin a release instead.
 
 A pinned type only ever loads a revision of the definition named before the `@`, read from the namespace that definition is found in: the Application's namespace if it has a definition of that name, otherwise `vela-system`. A revision of another definition is refused even when its name matches: `my-comp@vault-v1` names `my-comp-vault-v1`, which belongs to `my-comp-vault`, so the Application is refused.
 
 The webhook refuses an Application that sets both `app.oam.dev/autoUpdate: "true"` and `app.oam.dev/publishVersion`. Use one or the other.
+
+## Controller settings
+
+| Flag | Chart value | Default | What it does |
+| --- | --- | --- | --- |
+| `--application-default-auto-update` | `controllerArgs.defaultAutoUpdate` | `false` | The default for `app.oam.dev/autoUpdate`, for an Application that sets neither it nor `app.oam.dev/publishVersion`. Set the annotation to `"false"` to opt an Application out. Turning the default on cuts a new revision, and redeploys, each such Application whose definitions changed since its last revision. |
+| `--allow-crate-revision-pins` | `controllerArgs.allowCrateRevisionPins` | `false` | Whether a [crate](../platform-engineers/crate/intro.md) type may take a pin. When false, `s3/v1/bucket@v3` is refused at admission and render: the line (`v1`) already pins the API, and the Application that installs the crate sets its version. |
+| `--legacy-definition-revision-pins` | `controllerArgs.legacyDefinitionRevisionPins` | `false` | Deprecated, a migration aid: read `@vN` on a definition that sets `spec.version` as revision N where one exists, and a range only for an auto-updating Application, as KubeVela v1.11 did. |
+
+vela-core publishes these settings in the ConfigMap `kubevela-controller-settings` in `vela-system`. `vela dry-run` takes its `--legacy-definition-revision-pins`, `--allow-crate-revision-pins` and `--application-default-auto-update` defaults from there, so it resolves types as the controller does.
+
+The label vela-core puts on what a range rendered names the version it resolved to: `configmap-component@v1.2` is labelled `configmap-component-v1.2.7`.
+
+Upgrading from v1.11: see [Definition version pins](../upgrade-guides/v1.12/index.md#definition-version-pins).
 
 ## Walkthrough
 

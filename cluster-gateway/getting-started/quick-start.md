@@ -22,11 +22,11 @@ k3d adds a context for each to your kubeconfig, `k3d-hub` and `k3d-member`. Ever
 ## 2. Install the gateway on the hub
 
 ```shell
-git clone --depth 1 --branch v1.10.0-alpha.1 https://github.com/oam-dev/cluster-gateway.git
+git clone --depth 1 --branch v1.10.0 https://github.com/oam-dev/cluster-gateway.git
 helm install cluster-gateway ./cluster-gateway/charts/cluster-gateway \
   --kube-context k3d-hub \
   --namespace cluster-gateway --create-namespace \
-  --set tag=v1.10.0-alpha.1 \
+  --set tag=v1.10.0 \
   --wait
 kubectl --context k3d-hub wait --for=condition=Available apiservice/v1alpha1.cluster.core.oam.dev --timeout=2m
 ```

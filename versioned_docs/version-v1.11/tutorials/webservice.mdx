@@ -144,7 +144,7 @@ curl http://127.0.0.1:8080
 ```
 
 :::tip
-To reach the app from outside the cluster without port-forwarding, set `exposeType: NodePort` or `exposeType: LoadBalancer` on the component, or add an [expose](../end-user/traits/references.md#expose) or [gateway](../end-user/traits/references.md#gateway) trait. `vela status webservice-app --endpoint` lists the endpoints.
+To reach the app from outside the cluster without port-forwarding, set `exposeType: NodePort` or `exposeType: LoadBalancer` on the component, or add an [expose](../reference/definitions/trait/expose.md) or [gateway](../reference/definitions/trait/gateway.md) trait. `vela status webservice-app --endpoint` lists the endpoints.
 :::
 
 ## What you did
@@ -153,6 +153,6 @@ You deployed a container image as a `webservice` component, in VelaUX and with t
 
 ## Next steps
 
-* [Webservice reference](../end-user/components/references.md#webservice) for every field.
-* [Trait reference](../end-user/traits/references.md) for the traits a webservice can use.
+* [Webservice reference](../reference/definitions/component/webservice.md) for every field.
+* [Trait reference](../../reference/definitions/trait/) for the traits a webservice can use.
 * [Multi-cluster delivery](../case-studies/multi-cluster.md) to deploy the image to several clusters.

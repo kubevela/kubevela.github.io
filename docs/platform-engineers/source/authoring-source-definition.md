@@ -16,7 +16,7 @@ A source can import a fixed set of packages, narrower than a component's:
 | `vela/velaconfig` | KubeVela Configs |
 | `vela/base64`, `vela/cue` | Helpers |
 
-`vela/helm`, `vela/addon` and `vela/config` are not available to a source. CUE standard library packages and external packages load as they do elsewhere.
+`vela/helm`, `vela/addon` and `vela/config` are not available to a source. `vela/kube` reads are held to the Application's namespace and the namespaces that grant it, as for every definition (see [Tenant Isolation](../auth/tenant-isolation.md#reads)), and `vela/http` takes `GET`, `HEAD` and `POST`. CUE standard library packages and external packages load as they do elsewhere.
 
 Before writing your own, check whether a [built-in source](./built-in-sources.md) already does the job.
 
@@ -54,7 +54,6 @@ template: {
 	// The fetch logic. It runs only on a cache miss or when the entry has expired.
 	_clusterInfo: kube.#Get & {
 		$params: {
-			cluster: context.cluster
 			resource: {
 				apiVersion: "v1"
 				kind:       "ConfigMap"
@@ -73,6 +72,18 @@ template: {
 	}
 }
 ```
+
+The ConfigMap is in `kube-system`, so on the hub this source reads it only for Applications in `kube-system` itself, or in a namespace `kube-system` grants a read (see [Tenant Isolation](../auth/tenant-isolation.md#grants)):
+
+```shell
+kubectl annotate namespace kube-system definition.oam.dev/readable-from=team-a
+```
+
+That grant covers every namespaced type in `kube-system` except Secrets. `definition.oam.dev/readable-except` lists the types it leaves out, so a ConfigMap-only grant has to list every other type; keeping such facts in a namespace of their own is simpler.
+
+:::caution
+In KubeVela 1.12 a source's `kube.#Get` reads the hub whatever `cluster` its `$params` names ([kubevela#7970](https://github.com/kubevela/kubevela/issues/7970)), so a source cannot read a fact per managed cluster yet. Keep such facts on the hub, or read them in a workflow step, whose `kube.#Get` does go to the cluster it names.
+:::
 
 Apply it with `vela def apply`, not `kubectl apply`, because the file uses the `vela def` CUE format:
 
@@ -185,7 +196,7 @@ SourceDefinition "per-component" reads context.componentName, which is unavailab
 
 To limit a definition on purpose, add a top-level `consumableFrom` list next to `schema`, for example `consumableFrom: ["component"]`. Leave it out to allow every surface that can resolve sources. An entry that is not such a surface is rejected, and the error lists the valid ones. The SourceDefinition admission webhook makes this check; `vela def vet` does not.
 
-Where the fetch goes is set by the provider. `kube.#Get` takes a `cluster` field. Set it to `context.cluster` to read from the cluster being rendered for, or omit it to read the hub.
+Where the fetch goes is set by the provider. `kube.#Get` takes a `cluster` field, but in KubeVela 1.12 a source reads the hub whatever it names ([kubevela#7970](https://github.com/kubevela/kubevela/issues/7970)).
 
 ## The cache key is generated
 
@@ -199,7 +210,7 @@ $internal: {
 }
 ```
 
-Admission derives the key again and rejects a definition whose block does not match, so it cannot be edited by hand. The scope of sharing follows from what the template reads:
+Admission derives the key again and rejects a definition whose block does not match, so it cannot be edited by hand. `$internal` may hold only `key` and `keyInputs`. The scope of sharing follows from what the template reads:
 
 | The template reads | Cache entries | Shared by |
 |---|---|---|
@@ -216,6 +227,16 @@ The effective identity of an entry is the readable key plus a hash of the templa
 With the `AuthenticateApplication` gate on, the identity also includes the user the Application runs as, so a value one user may read is not served to another Application in the same namespace.
 
 This design removes a class of bug where a key left out a discriminating input and a second Application received the first one's data.
+
+### Reading context so the key can see it {#reading-context}
+
+The key can only include what the scan can attribute, so `vela def apply` and admission refuse a template that reads `context` any other way:
+
+- Read each field as `context.<field>`, and `appLabels` or `appAnnotations` at a literal key (`context.appLabels["team"]`). Binding the whole `context` to another name, indexing it directly, wrapping it in parentheses, iterating over it or interpolating it is refused, with an error that says to read the field you need. A field of your own named `context` inside a struct is fine.
+- No top-level field may have a computed name, or be named `context` through an alias, since a top-level field of that name unifies with the context. The same holds for the fields a top-level embedding adds.
+- A top-level embedding must be a struct literal, a comprehension, or a name the template declares (a definition, hidden field or `let`), so the scan can see every field it adds. Any other embedding is refused.
+
+When it runs, the template sees only the `context` fields its `keyInputs` name (for an indexed input, only that key) and `context.name`, so it cannot depend on a value that does not separate cache entries.
 
 ## Restrict where a definition is usable
 

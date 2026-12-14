@@ -146,6 +146,6 @@ rm -rf cluster-gateway member-ca.crt
 
 ## Next
 
-* [Examples](/cluster-gateway/examples) build on these two clusters: a narrower credential, a kubeconfig per cluster, identity exchange, and a Go client.
+* [Examples](/cluster-gateway/1.9/examples) build on these two clusters: a narrower credential, a kubeconfig per cluster, identity exchange, and a Go client.
 * [Register Clusters](../guides/register-clusters.md) covers the other credential types.
 * With KubeVela, `vela cluster join` writes the Secret for you: see [Manage Clusters](/docs/next/platform-engineers/system-operation/managing-clusters).

@@ -1,0 +1,31 @@
+// The restriction checker's own parts; the figure, bar and badges come from the shared styles.
+.facts {
+  margin: 0 0 8px;
+  color: color-mix(in srgb, var(--dg-ink) 70%, transparent);
+  font-size: 0.82rem;
+  code {
+    font-size: 0.78rem;
+  }
+}
+
+.step {
+  font-weight: 600;
+  color: var(--dg-ink);
+}
+
+.why {
+  color: color-mix(in srgb, var(--dg-ink) 65%, transparent);
+  font-size: 0.82rem;
+}
+
+.badgeGone {
+  flex: none;
+  min-width: 64px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  background: color-mix(in srgb, var(--dg-gone) 14%, transparent);
+  color: var(--dg-gone);
+}

@@ -8,6 +8,13 @@ List all definitions in a Go module.
 
 List all definitions in a Go module without applying them.
 
+The module's Go files are parsed, not built or run, so listing a module you
+do not trust yet is safe. Names come from each definition's defkit
+constructor when the name is a string literal (for example
+defkit.NewComponent("web")); otherwise they are derived from the function
+name and may differ from the names apply-module produces. Use
+validate-module to build the module and check the CUE it generates.
+
 Supports both local paths and remote Go modules:
   - Local path: ./my-definitions, /path/to/definitions
   - Go module: github.com/myorg/definitions@v1.0.0

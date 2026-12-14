@@ -139,7 +139,7 @@ The `output` field specifies what to apply to the Application:
 | `output.policies` | `[...AppPolicy]` | Replaces `spec.policies` |
 | `output.ctx` | `{[string]: _}` | Read by components, traits and workflow steps as `context.custom` |
 
-Labels and annotations are always merged with existing values. The `components`, `workflow`, and `policies` fields replace their corresponding sections entirely.
+Labels and annotations are always merged with existing values. With the `AuthenticateApplication` feature gate on, a policy cannot set or remove the identity annotations `app.oam.dev/username`, `app.oam.dev/group` and `app.oam.dev/service-account-name`: the controller drops those keys from `output.annotations`, applies the rest, and records a `PolicyOutputIgnored` Warning event on the Application. See [Bind Identity to Application](../auth/advance.md#bind-identity-to-application). The `components`, `workflow`, and `policies` fields replace their corresponding sections entirely.
 
 :::caution Advanced Use
 `output.components`, `output.workflow`, and `output.policies` are powerful escape hatches that completely replace their respective fields on the Application. This means any components, workflow steps, or policies defined by the developer will be discarded and replaced by the policy output. This should be reserved for advanced platform use cases where the platform team needs full control over the Application structure. Use with care: later policies in the execution chain will also see the replaced values, and developers may find it difficult to reason about why their Application spec is not being honoured.
@@ -291,7 +291,7 @@ Apply it to `vela-system`, where it is considered for every Application in the c
 vela def apply platform-labels.cue -n vela-system
 ```
 
-A global policy cannot also be listed in `spec.policies`: the Application fails to reconcile with `policy '<name>' is marked as Global and cannot be explicitly referenced in Application spec`. Nor can a policy with the same name as a global policy that applies to the Application, such as one in the Application's namespace: the Application fails to reconcile with `policy '<name>' has the same name as a global policy that applies to this Application, so it cannot be explicitly referenced in Application spec`. Give it another name. The PolicyDefinition webhook refuses a global policy with a required parameter or a `scope` other than `Application`, and warns when its `priority` is unset (`0`) or above `9999`.
+A global policy cannot also be listed in `spec.policies`: the Application fails to reconcile with `policy '<name>' is marked as Global and cannot be explicitly referenced in Application spec`. Nor can a policy with the same name as a global policy that applies to the Application, such as one in the Application's namespace: the Application fails to reconcile with `policy '<name>' has the same name as a global policy that applies to this Application, so it cannot be explicitly referenced in Application spec`. Give it another name (upgrading from v1.11: see [Global policy names](../../upgrade-guides/v1.12/index.md#global-policy-names)). The PolicyDefinition webhook refuses a global policy with a required parameter or a `scope` other than `Application`, and warns when its `priority` is unset (`0`) or above `9999`.
 
 Two controller flags decide how far a platform's global policies reach. Both are off by default, which makes global policies platform-wide and mandatory:
 
@@ -419,7 +419,13 @@ With `controllerArgs.allowSkipGlobalPolicies` on, a global policy that fails is 
 
 ## Using CueX in Policies
 
-Policy templates have access to [CueX](../cue/external-packages.md) providers, such as `vela/kube` (`kube.#Get`, `kube.#List`) and `vela/http` (`http.#Do`), enabling them to read Kubernetes resources or call external APIs as part of policy evaluation. This makes it possible to enrich the Application context with data sourced from outside the Application itself.
+Application-scoped and global PolicyDefinitions installed in `vela-system` have access to [CueX](../cue/external-packages.md) providers, such as `vela/kube` (`kube.#Get`, `kube.#List`) and `vela/http` (`http.#Do`, through the [outbound HTTP guard](../system-operation/workflow-http-protection.md)), and to the Packages in `vela-system`, enabling them to read Kubernetes resources or call external APIs as part of policy evaluation. This makes it possible to enrich the Application context with data sourced from outside the Application itself.
+
+- An Application-scoped or global PolicyDefinition installed in any other namespace (global ones there need `--allow-namespace-global-policies`) gets [confined reads](../auth/tenant-isolation.md#reads), no network and no Packages.
+- No Application-scoped or global policy may import `vela/helm`, since its `#Render` installs a release that nothing tracks. Deploy the chart with a `helmchart` component.
+- No policy may write: `kube.#Apply` and `#Patch` are refused.
+
+Upgrading from v1.11: see [Template providers](../../upgrade-guides/v1.12/index.md#definition-providers).
 
 Global policies cannot accept `parameter` values: there is no `spec.policies` entry where a developer can supply `properties`. Any configuration a global policy needs must come from the policy template itself, from Kubernetes resources read via `kube.#Get`, or derived from context variables such as `context.namespace` or `context.appLabels`.
 

@@ -13,7 +13,7 @@ You need `kubectl` and `helm` (v3), and a cluster `kubectl` points at.
 helm repo add kubevela https://kubevela.github.io/charts
 helm repo update
 helm upgrade --install terraform-controller kubevela/terraform-controller \
-  --version 0.9.1 --namespace terraform --create-namespace \
+  --version 0.9.2 --namespace terraform --create-namespace \
   --set backend.namespace=terraform --wait
 ```
 

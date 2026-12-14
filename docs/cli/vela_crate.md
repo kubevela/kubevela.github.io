@@ -25,8 +25,10 @@ Manage KubeVela crates and the registries they are published to and fetched from
 
 
 * [vela crate deploy](vela_crate_deploy.md)	 - Deploy a crate.
+* [vela crate describe](vela_crate_describe.md)	 - Show a crate's lines and definitions.
 * [vela crate init](vela_crate_init.md)	 - Scaffold a new crate.
-* [vela crate publish](vela_crate_publish.md)	 - Publish a crate to an OCI or ECR registry.
+* [vela crate list](vela_crate_list.md)	 - List installed crates.
+* [vela crate publish](vela_crate_publish.md)	 - Publish a crate to an OCI registry or a Helm chart repository.
 * [vela crate registry](vela_crate_registry.md)	 - Manage crate registries.
 
 #### Go Back to [CLI Commands](vela.md) Homepage.

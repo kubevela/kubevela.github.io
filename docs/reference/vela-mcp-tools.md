@@ -227,7 +227,7 @@ Read an Application's workflow: declared steps, each step's phase, reason, messa
 
 Read. Always registered.
 
-Read the objects an Application manages, from its ResourceTrackers, with the live resource tree and health of each (Deployment, ReplicaSet, Pod and so on) in the cluster where it runs. Narrow by component, cluster, kind and resourceName; a single match also returns the live object. Secrets return metadata only and objects the Application does not manage are refused.
+Read the objects an Application manages, from its ResourceTrackers, with the live resource tree and health of each (Deployment, ReplicaSet, Pod and so on) in the cluster where it runs. Narrow by component, cluster, kind and resourceName; a single match also returns the live object. Secrets return metadata only and objects the Application does not manage are refused. Under a namespace allowlist, children the tree finds by listing are looked for in the allowed namespaces only, so children in other namespaces are left out and not counted.
 
 ### Input
 
@@ -310,6 +310,7 @@ Explain one KubeVela definition from its live object: what kinds its template pr
 | `description` | string | One-line description the definition declares. |
 | `evidence` | array of string | Objects this answer was derived from. |
 | `extends` | string | Definition this one extends, if any. |
+| `findings` | array of object | Observations about the definition's own rules, such as a health policy that ignores the auxiliary outputs the template emits. Each cites the definition object. |
 | `health` | object | Health and custom status rules, verbatim CUE. |
 | `hidden` | boolean | True when the definition asks to be hidden from listings. |
 | `inspectionError` | string | Set when the template could not be parsed; the schema and metadata are still valid. |
@@ -326,7 +327,7 @@ Explain one KubeVela definition from its live object: what kinds its template pr
 | `restrictedBySelector` | string | Label selector that namespaces must match to use the definition, when the platform restricts it that way. |
 | `restrictedToNamespaces` | array of string | Namespaces the definition may be used in, when the platform restricts it. |
 | `revisions` | array of object | DefinitionRevisions, newest first. |
-| `trait` | object | For traits: the workloads it applies to, what it conflicts with, and whether it restarts pods or manages the workload. |
+| `trait` | object | For traits: the workloads and component types it applies to, what it conflicts with, and whether it restarts pods or manages the workload. |
 | `type` | string | Definition type: component, trait, policy or workflow-step. |
 | `version` | string | Version the definition declares, if any. |
 | `workload` | object | For components: the workload type, apiVersion and kind the template declares. |
@@ -371,7 +372,7 @@ Explain an Application end to end: each component with its definition, declared 
 
 Read. Always registered.
 
-Root-cause an unhealthy Application: reads family-owned resources live, a bounded number per call, and interprets their conditions by the conventions of the controller family that owns their API group — ACK (Terminal, then ReferencesResolved ahead of a possibly stale ResourceSynced, including the convergence-loop signature of a field the cloud service computes differently), Config Connector (Ready with reason UpToDate), Crossplane (Ready and Synced), and standard-conditions for any other custom resource whose status carries conditions (Ready True is ready; no Ready condition is unknown, never healthy). Plain Kubernetes resources, and custom resources that write no conditions, keep the resource tree's pod-corrected health; Secrets are never diagnosed and, as with every tool here, their content is never returned. Adds recent events and findings that each cite the object they came from; anything unread is named in unknowns. The resource tree defaults unknown kinds to Healthy, so use this, not explain_application alone, when a managed resource looks fine but the application is not. A family-owned resource that is not ready carries a cause when its family's condition, or for Crossplane a matching Cannot warning event, holds error text: classified by the external system's own error code, a transport or lower-camel phrase, or a googleapi status into throttled, quota-exhausted, auth, invalid, dependency-missing, conflict or unreachable, with a single owner (application-spec, external or platform; controller is reserved) and the owning controller as a handle when this server can identify it; text no rule recognises, including an explicit code no rule names, is unclassified with no owner; a ready resource carries none. The ACK rules were exercised with a running ACK controller against an emulated endpoint; the Config Connector and Crossplane rules come from their controllers' message formats only; the standard-conditions family from cert-manager's and the Gateway API's documented conditions only. No family is verified against a cloud account.
+Root-cause an unhealthy Application: reads family-owned resources live, a bounded number per call, and interprets their conditions by the conventions of the controller family that owns their API group — ACK (Terminal, then ReferencesResolved ahead of a possibly stale ResourceSynced, including the convergence-loop signature of a field the cloud service computes differently), Config Connector (Ready with reason UpToDate), Crossplane (Ready and Synced), and standard-conditions for any other custom resource whose status carries conditions (Ready True is ready; no Ready condition is unknown, never healthy). Plain Kubernetes resources, and custom resources that write no conditions, keep the resource tree's pod-corrected health; Secrets are never diagnosed and, as with every tool here, their content is never returned. Adds recent events and findings that each cite the object they came from; anything unread is named in unknowns. The resource tree defaults unknown kinds to Healthy, so use this, not explain_application alone, when a managed resource looks fine but the application is not. A family-owned resource that is not ready carries a cause when its family's condition, or for Crossplane a matching Cannot warning event, holds error text: classified by the external system's own error code, a transport or lower-camel phrase, a googleapi status, or the family's own condition type (ACK.ReferencesResolved for an unresolved ACK reference) into throttled, quota-exhausted, auth, invalid, dependency-missing, conflict or unreachable, with a single owner (application-spec, external or platform; controller is reserved) and the owning controller as a handle when this server can identify it; text no rule recognises, including an explicit code no rule names, is unclassified with no owner; a ready resource carries none. The ACK rules were exercised with a running ACK controller against an emulated endpoint; the Config Connector and Crossplane rules come from their controllers' message formats only; the standard-conditions family from cert-manager's and the Gateway API's documented conditions only. No family is verified against a cloud account.
 
 ### Input
 
@@ -483,6 +484,7 @@ Render an Application document the way vela dry-run does, without saving it: eve
 | `application` | string | Application name. |
 | `components` | array of object | Components in the document, with their types. |
 | `evidence` | array of string | What was rendered and with which definitions. |
+| `findings` | array of object | Observations about the rendered objects that a render alone cannot settle, such as a workload reading a Secret another component produces without dependsOn on it. Each cites the rendered object. |
 | `meta` | object | Versions and read time for this result. See [the meta block](#the-meta-block). |
 | `namespace` | string | Namespace of the object this result describes. |
 | `policies` | array of object | Objects rendered by policies. |

@@ -752,6 +752,8 @@ spec:
 
 With the ComponentDefinition applied, check where the Deployment lands before applying the Application: `vela dry-run -f app.yaml` shows it with `namespace: shared`.
 
+Where the output may go depends on where the definition is installed. One in `vela-system`, like this example, may place it in any namespace, except that an Application outside `vela-system` writes into `vela-system` only the kinds a system definition lists in `definition.oam.dev/allowed-system-namespace-types`. One installed in any other namespace may place it only in the Application's namespace, the namespaces its topology places it in, and namespaces whose `definition.oam.dev/writable-from` annotation lists the Application's namespace. An Application outside `vela-system` writes a cluster-scoped object only when its Namespace allows the kind, or when a system definition renders it and lists the kind in its `definition.oam.dev/allowed-cluster-scoped-types` annotation, which counts only with `--enable-definition-cluster-scoped-types` on. With `AuthenticateApplication` on, the Application's identity must also have RBAC for each write. See [Tenant Isolation](../auth/tenant-isolation.md).
+
 The controller flag `--allow-cross-namespace-resource` (default `true`) allows this. Set it to `false` and an Application can only create resources in its own namespace. The Helm chart has no value for it, so add it to the `kubevela-vela-core` Deployment's container args, and check it is still there after a `helm upgrade`, which can reset them.
 
 ## Component definition in Kubernetes
