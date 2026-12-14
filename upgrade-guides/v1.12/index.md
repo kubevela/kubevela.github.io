@@ -1014,8 +1014,10 @@ See [Applications outside vela-system](/docs/next/platform-engineers/auth/tenant
   revision has a controller before or after it, so removing the owner in the same update does not
   lift it. Add a backup tool that restores revisions to `revisionWriters`. The check lists, as
   `revision-writes`, each field manager other than vela-core's (`kubevela`) that wrote a revision's
-  spec, owner references or `app.oam.dev/*` labels; a field manager names the tool, so find the
-  account it runs as. Upgrade the `vela` CLI with the server: a v1.11
+  spec, owner references or `app.oam.dev/*` labels. A field manager is a name the client chose,
+  which hints at the tool but is not the account that wrote: confirm the account in the API
+  server's audit log (writes to `applicationrevisions`) before adding it to `revisionWriters`.
+  Upgrade the `vela` CLI with the server: a v1.11
   `vela up --revision` prints the webhook's refusal, though its rollback still applies.
 
 #### Revisions that exist at the upgrade {#application-revisions}
