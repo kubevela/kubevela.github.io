@@ -117,7 +117,7 @@ The sources of these schemas are in the catalog, under [addons/velaux/schemas](h
 
 ## UI schema fields
 
-A UI schema is a list of fields, one per parameter. Fields marked *newer* are read only by VelaUX v1.12.0-alpha.1 and later; the velaux addon in the catalog is v1.9.5, which ignores them.
+A UI schema is a list of fields, one per parameter. Fields marked *newer* are read only by VelaUX v1.12.0-alpha.1 and later, and those marked *v1.12.0* only by VelaUX v1.12.0 and later. The velaux addon in the catalog is v1.9.5, which ignores both.
 
 | Field | Type | What it does | Example |
 | --- | --- | --- | --- |
@@ -136,6 +136,11 @@ A UI schema is a list of fields, one per parameter. Fields marked *newer* are re
 | `style.advanced` | bool | Puts the field behind the Advanced toggle. Once any field sets it, only those that do are hidden. *Newer.* | `true` |
 | `style.optionsFrom` | string | Reads the field's choices when the form opens: `configs:<template>`, `clusters` or `envs`. *Newer.* | `configs:image-registry` |
 | `style.expression` | string | `never` keeps the field a literal value, even where the application accepts `$( )` expressions. *Newer.* | `never` |
+| `style.requiresAddon` | string | The addon the field only works with. Until it is enabled, the field is disabled, with a link to the addon. *v1.12.0.* | `cert-manager` |
+| `style.optionsRequireAddon` | map | Per choice, the addon that choice only works with; the choice is offered disabled until it is enabled. *v1.12.0.* | `{vault: external-secrets}` |
+| `style.optionLabels` | map | Per choice, the label shown in place of its value. *v1.12.0.* | `{"": Default, gp3: General purpose}` |
+| `style.generate` | string | Adds a Generate button: `password`, `hex32` or `bcrypt`. *v1.12.0.* | `password` |
+| `style.docs` | string | An http or https page about the field, linked as "Learn more" after its description. *v1.12.0.* | `https://kubevela.io/docs/` |
 | `conditions` | list | Shows or hides the field depending on other fields' values; see below. | |
 | `validate.required` | bool | The field must have a value. | `true` |
 | `validate.defaultValue` | any | The value the form starts with. | `1` |
@@ -146,7 +151,7 @@ A UI schema is a list of fields, one per parameter. Fields marked *newer* are re
 | `validate.immutable` | bool | The value cannot change once the application is created. | `true` |
 | `validate.message` | string | The message shown when a value fails `min`, `max`, `minLength`, `maxLength` or `pattern`. *Newer.* | `Pick 1 to 10.` |
 | `subParameters` | list | UI schema entries for the fields of a struct, a list of structs or a map of structs. | |
-| `subParameterGroupOption` | list | For a `Structs` list: named sets of sub-fields an item can take, each a `label` and a list of `keys`. | |
+| `subParameterGroupOption` | list | For a `Structs` list: named sets of sub-fields an item can take, each a `label` and a list of `keys`. On a struct (from VelaUX v1.12.0), the sub-forms it chooses between: see [`+ui:oneOf`](#choose-between-sub-forms). | |
 | `additional`, `additionalParameter` | bool, entry | For a `KV` map: whether keys can be added freely, and the UI schema of each value. | |
 
 Each entry in `conditions` has a `jsonKey` (the field whose value is read), an `op` (`==`, `!=` or `in`; default `==`), a `value`, and an `action` (`enable` or `disable`; default `enable`). The field is shown when all its `enable` conditions match and none of its `disable` conditions do. This shows `port` only while `expose` is on:
@@ -251,12 +256,92 @@ template: {
 | `+ui:order=<n>` | `sort` | Places the field at position `n` among its siblings, counting from 0; the rest keep their declaration order. |
 | `+ui:advanced` | `style.advanced` | Puts the field behind the Advanced toggle. |
 | `+ui:hidden` | `disable` | Hides the field from the form. |
+| `+ui:showWhen=<condition>` | `conditions` | Shows the field only while the condition holds; see [Show a field only when it applies](#show-a-field-only-when-it-applies). |
+| `+ui:optionLabel=<choice>:<label>` | `style.optionLabels` | The label shown for one choice of an enum, in place of its value. One line per choice. |
+| `+ui:requiresAddon=<addon>` | `style.requiresAddon` | Shows the field disabled, linking to the addon, until that addon is enabled. |
+| `+ui:requiresAddon=<choice>:<addon>` | `style.optionsRequireAddon` | Offers one choice disabled until the addon is enabled. One line per choice. |
+| `+ui:generate=<kind>` | `style.generate` | A Generate button: `password` (24 letters and digits), `hex32` (32 random bytes as hex) or `bcrypt` (asks for a password, offering a random one, and fills in its hash). Made in the browser. |
+| `+ui:docs=<url>` | `style.docs` | A "Learn more" link after the description. Only an http or https URL is kept. |
+| `+ui:oneOf` | `subParameterGroupOption` | Draws a choice between structs as a choice of sub-form; see [Choose between sub-forms](#choose-between-sub-forms). |
 
 An unknown marker is ignored, so a definition written for a newer VelaUX still renders on an older one. A UI schema ConfigMap still applies on top: since it replaces `style` and `validate` whole, setting either there drops what the markers put in it.
 
 :::note
-The markers need both halves: KubeVela 1.12 to generate the form, and VelaUX v1.12.0-alpha.1 or later to read it. The velaux addon in the catalog is v1.9.5, which builds the form from the OpenAPI schema and ignores the markers.
+The markers need both halves: KubeVela 1.12 to generate the form, and a VelaUX that reads it. VelaUX v1.12.0-alpha.1 reads the markers down to `+ui:hidden`; `showWhen`, `optionLabel`, `requiresAddon`, `generate`, `docs` and `oneOf` need VelaUX v1.12.0. The velaux addon in the catalog is v1.9.5, which builds the form from the OpenAPI schema and ignores the markers.
 :::
+
+### Show a field only when it applies {#show-a-field-only-when-it-applies}
+
+`+ui:showWhen` hides a field until another field has a given value. A condition is one of:
+
+| Condition | Shows the field while |
+| --- | --- |
+| `<field>` | the field is `true` |
+| `!<field>` | the field is not `true` |
+| `<field> == <value>` | the field equals the value |
+| `<field> != <value>` | the field does not equal the value |
+| `<field> in [<value>, ...]` | the field equals one of the values |
+
+A value is written as JSON: `"vela"`, `3`, `true`. `<field>` is a sibling (`mode`), a field inside a sibling struct (`tls.enabled`), or, with one `../` per level, a field of an enclosing form (`../installWith`). Give several `showWhen` lines and all of them must hold.
+
+```cue
+parameter: {
+	// +ui:optionLabel=vela:KubeVela
+	// +ui:optionLabel=flux:Flux CD
+	// +ui:optionLabel=argo:Argo CD
+	installWith: *"vela" | "flux" | "argo"
+
+	// +usage=Helm release name
+	// +ui:showWhen=installWith == "vela"
+	releaseName?: string
+
+	// +usage=Flux or Argo CD sync interval
+	// +ui:showWhen=installWith in ["flux", "argo"]
+	syncInterval?: string
+}
+```
+
+A hidden field's value is not submitted, so the definition's default applies; showing the field again brings back what was typed. KubeVela drops a `showWhen` that does not parse or names a field it cannot find, and one on a required field, so a form never hides a value the template needs. A dropped condition shows the field.
+
+### Point at an addon a field needs
+
+`+ui:requiresAddon` marks a field that works only once another addon is enabled. Until then VelaUX shows it disabled with "Enable the &lt;addon&gt; addon to use this", linking to the addon's page. With `<choice>:<addon>`, it holds back one choice instead:
+
+```cue
+parameter: {
+	// +usage=Issue the certificate with cert-manager
+	// +ui:requiresAddon=cert-manager
+	certificate?: bool
+
+	// +usage=Where secrets come from
+	// +ui:requiresAddon=vault:external-secrets
+	secretStore: *"kubernetes" | "vault"
+}
+```
+
+A per-choice hint, and an `optionLabel`, for a value the field does not offer is dropped. A whole definition can be held back the same way, with the annotation `custom.definition.oam.dev/ui-requires-addon: <addon>`: VelaUX's pickers then offer it disabled until the addon is enabled.
+
+### Choose between sub-forms {#choose-between-sub-forms}
+
+A parameter that is a choice of structs (`{...} | {...}`) is drawn as one form holding every branch's fields. With `+ui:oneOf`, VelaUX draws a button per branch instead, and shows only the chosen branch's fields:
+
+```cue
+parameter: {
+	// +usage=How a release is promoted
+	// +ui:oneOf
+	promotion?: {
+		// +ui:label=GitOps
+		gitops: {repoURL: string}
+	} | {
+		steps: [...{uses: string}]
+	} | {
+		// +ui:advanced
+		script: string
+	}
+}
+```
+
+Each button is named by the first field only that branch has, or by that field's `+ui:label` (`GitOps`, `Steps` and `Script` here); a branch with no field of its own is `Option <n>`. A branch whose naming field is `+ui:advanced` goes under a More menu rather than a button. Switching branches keeps the fields the two share. Branches with the same fields are one choice, and with fewer than two choices left the struct is drawn as one form, as without the hint.
 
 ## Add a widget
 
