@@ -379,8 +379,7 @@ const config = {
           includeCurrentVersion: true,
           // Lines that still get patch releases; older ones keep the default unmaintained banner.
           versions: {
-            'v1.10': {banner: 'none'},
-            'v1.9': {banner: 'none'},
+            'v1.11': {banner: 'none'},
           },
         },
         gtag: {
@@ -417,8 +416,8 @@ const config = {
     [
       '@docusaurus/plugin-content-docs',
       {
-        // Workflow is versioned by the engine, kubevela/workflow, not by KubeVela. next is 0.8, the engine in KubeVela
-        // 1.12; 0.7 (KubeVela 1.11) is served at /workflow/, as /docs/ serves 1.11.
+        // Workflow is versioned by the engine, kubevela/workflow, not by KubeVela. 0.8, the engine in KubeVela 1.12, is
+        // served at /workflow/, as /docs/ serves 1.12; next is what lands on its main.
         id: 'workflow',
         path: 'workflow',
         routeBasePath: 'workflow',
@@ -426,13 +425,14 @@ const config = {
         editUrl: 'https://github.com/kubevela/kubevela.github.io/edit/main/',
         showLastUpdateAuthor: true,
         showLastUpdateTime: true,
-        lastVersion: '0.7',
+        lastVersion: '0.8',
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
           current: {label: 'Workflow Next', path: 'next'},
-          '0.7': {label: 'Workflow 0.7'},
-          // Still gets patch releases: KubeVela 1.10 runs on it.
-          '0.6': {label: 'Workflow 0.6', banner: 'none'},
+          '0.8': {label: 'Workflow 0.8'},
+          // Still gets patch releases: KubeVela 1.11 runs on it.
+          '0.7': {label: 'Workflow 0.7', banner: 'none'},
+          '0.6': {label: 'Workflow 0.6'},
         },
       },
     ],
@@ -492,8 +492,8 @@ const config = {
     [
       '@docusaurus/plugin-content-docs',
       {
-        // Cluster Gateway is versioned by its own releases; its multi-cluster use stays in the KubeVela docs. 1.9 is the
-        // line KubeVela 1.10 and 1.11 pin; next is 1.10, which KubeVela 1.12 pins.
+        // Cluster Gateway is versioned by its own releases; its multi-cluster use stays in the KubeVela docs. 1.10 is the
+        // line KubeVela 1.12 pins, 1.9 the one KubeVela 1.10 and 1.11 pin; next is what lands on its master.
         id: 'cluster-gateway',
         path: 'cluster-gateway',
         routeBasePath: 'cluster-gateway',
@@ -501,11 +501,13 @@ const config = {
         editUrl: 'https://github.com/kubevela/kubevela.github.io/edit/main/',
         showLastUpdateAuthor: true,
         showLastUpdateTime: true,
-        lastVersion: '1.9',
+        lastVersion: '1.10',
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
           current: {label: 'Cluster Gateway Next', path: 'next'},
-          '1.9': {label: 'Cluster Gateway 1.9'},
+          '1.10': {label: 'Cluster Gateway 1.10'},
+          // Still gets patch releases: KubeVela 1.11 runs on it.
+          '1.9': {label: 'Cluster Gateway 1.9', banner: 'none'},
         },
       },
     ],
