@@ -54,8 +54,9 @@ The definitions install into the namespace of the Application that installs the 
 | `registry` | string | `""` | A crate registry added with `vela crate registry add`. Empty selects the only configured registry, or the one named `catalog` when there are several. |
 | `version` | string | `""` | The crate version: an exact version (`1.0.0`), or a semver range (`~1.2.0`) that selects the highest matching published version, checked again at most every 10 minutes. Empty selects the highest published version when the Application's workflow runs. This is the crate's version, not an API line. |
 | `parameters` | object | | Values for the parameters the crate declares. The crate's `enabled` conditions read them. A value its schema does not accept is refused, naming the field. |
-| `lines` | map of bool | | Which API lines to install. See [Choosing lines](#choosing-lines). |
-| `deprecatedLines` | map of string | | Lines kept for the Applications that use them although `lines` leaves them out, each with the `<addon>@<version>` that first left it out. An addon upgrade sets it; don't write it by hand. |
+| `onlyLines` | list of string | | Install only these API lines. Not with `skipLines`. See [Choosing lines](#choosing-lines). |
+| `skipLines` | list of string | | Leave these API lines out. Not with `onlyLines`. See [Choosing lines](#choosing-lines). |
+| `deprecatedLines` | map of string | | Lines kept for the Applications that use them although `onlyLines` or `skipLines` leaves them out, each with the `addon:<addon>@<version>` that first left it out. An addon upgrade sets it; don't write it by hand. |
 | `auxiliary` | bool | `true` | `false` installs only the crate's definitions, not its auxiliary objects. |
 | `runtimeClusters` | object | | Clusters for the crate's runtime objects. See [Placement](#placement). |
 | `runtimeClusters.clusters` | list of string | | Cluster names, as `vela cluster list` shows them. `local` is the hub. Not with `clusterLabelSelector`. |

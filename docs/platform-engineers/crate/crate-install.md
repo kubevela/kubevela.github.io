@@ -253,10 +253,16 @@ Traits, policies, workflow steps and sources take the same form. On the cluster 
 | `aws-s3/1/bucket` | Refused. The line is `vN`, `vNalphaN` or `vNbetaN`. |
 | `aws-s3-v1-bucket` | Refused, as the installed name of a crate's definition. |
 
-The error for a one-part name gives the form to use:
+The error for a one-part name lists the forms to use:
 
 ```text
-type "bucket" resolves to crate-backed definition "aws-s3-v1-bucket" (crate="aws-s3"); use {crate}/{apiVersion}/{name} (Form 3)
+no definition named "bucket"; crate-backed definitions of that name: aws-s3/v1/bucket, aws-s3/v2/bucket; write <crate>/<line>/<name>
+```
+
+The installed name gives the same advice:
+
+```text
+type "aws-s3-v1-bucket" resolves to crate-backed definition "aws-s3-v1-bucket" (spec.crate="aws-s3"); write <crate>/<line>/<name>
 ```
 
 [Using Crates in Applications](../../end-user/crates.md) covers this from an application team's side.
@@ -355,5 +361,6 @@ Move every Application off the crate's definitions first.
 | `namespace is no longer accepted` | The component sets `namespace`. | Remove it, and apply the installer Application in the namespace you want. |
 | `existing object Application vela-system/crate-aws-s3 is managed by other application team-a/crate-aws-s3-deploy` | The crate is already installed by another installer Application. | Use that install, or uninstall it first. |
 | `tier "aws-s3-v1-aux" is not ready: ...` | An object in that tier never became ready. | Run `vela status crate-aws-s3 -n vela-system` and read the tier's message. |
-| `resolves to crate-backed definition` | The Application uses a one-part type. | Use `<crate>/<line>/<name>`. |
+| `no definition named "<name>"; crate-backed definitions of that name` | The Application uses a crate definition's short name, such as `bucket`. | Use one of the `<crate>/<line>/<name>` forms the message lists. |
+| `resolves to crate-backed definition` | The Application uses a crate definition's installed name, such as `aws-s3-v1-bucket`. | Use `<crate>/<line>/<name>`. |
 | `is deprecated: crate aws-s3@1.1.0, as it is enabled now, no longer installs it` | A new use of a deprecated line. | Move to a current line, or list the type in `app.oam.dev/allow-deprecated` while you plan the move. |

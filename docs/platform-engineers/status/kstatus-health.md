@@ -74,7 +74,7 @@ The block's own defaults apply when it is read, so `kstatus: {enabled: true}` is
 
 An object kstatus cannot read is `Unknown`, with the error as its message. It never fails the reconcile.
 
-When the component is unhealthy and `customStatus` sets no message, the component's message is `<output>: <kstatus message>` for the first unhealthy output, the main output before `outputs` in name order. A bucket whose `Ready` condition says `waiting for the bucket` gives the message `output: waiting for the bucket`.
+When the component is unhealthy and `customStatus` sets no message, the component's message is `<output> (<Kind>/<name>): <kstatus message>` for the first unhealthy output, the main output before `outputs` in name order (just `<output>:` when the object has no kind or name). A bucket named `orders` whose `Ready` condition says `waiting for the bucket` gives the message `output (Bucket/orders): waiting for the bucket`.
 
 ### Reading the results
 
@@ -104,10 +104,11 @@ Strict mode is for that case. For a kind kstatus has no rules for, it accepts on
 | Evidence | Strict |
 |---|---|
 | A `Ready=True` condition | Healthy |
+| An `Established=True` condition | Healthy |
 | `status.observedGeneration` equal to `metadata.generation` | Healthy |
-| Neither | Unhealthy: `InProgress`, "no readiness signal yet" |
+| None of these | Unhealthy: `InProgress`, "no readiness signal yet" |
 
-A `Ready` condition is read before any of that, strict or not: `Ready=False` or `Ready=Unknown` is not ready, even with `observedGeneration` caught up. No other condition is read, so a resource that reports readiness only as, say, `Available` or `Synced` passes strict once its generation has caught up. Check those conditions in the definition's own health rule (`isHealth`).
+A `Ready` condition is read before any of that, strict or not: `Ready=False` or `Ready=Unknown` is not ready, even with `observedGeneration` caught up. No other condition is read (`Established` counts only as evidence of readiness), so a resource that reports readiness only as, say, `Available` or `Synced` passes strict once its generation has caught up. Check those conditions in the definition's own health rule (`isHealth`).
 
 Built-in kinds are judged by their own rules either way.
 
@@ -214,7 +215,7 @@ A [crate](../crate/intro.md) installs in tiers: its auxiliary objects, then each
 Error: timed out after 1m30s waiting for crate "aws-s3": tier "aws-s3-v1-aux" is not ready: output (Deployment/aws-s3-v1-controller): Available: 0/1
 ```
 
-The tier's message is the first unhealthy object's, in the `<output>: <kstatus message>` form above. The definitions tier is healthy once applied, and the [`type: crate` component](../../end-user/crates.md) that installs a crate in an Application waits on the same tiers.
+The tier's message is the first unhealthy object's, in the `<output> (<Kind>/<name>): <kstatus message>` form above. The definitions tier is healthy once applied, and the [`type: crate` component](../../end-user/crates.md) that installs a crate in an Application waits on the same tiers.
 
 ### Tuning a tier
 

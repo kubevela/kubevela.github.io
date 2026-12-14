@@ -445,7 +445,7 @@ Here is Crossplane's addon going from 1.20 to 2.0, with an Application still on 
 | --- | --- |
 | A definition starts applying | Installed. |
 | A definition stops applying, unused | Deleted. |
-| A definition stops applying, used by an Application | Kept, labelled `definition.oam.dev/deprecated` with `definition.oam.dev/deprecated-by: addon:<addon>@<version>`. Admission refuses new uses of it. The next upgrade removes it once nothing uses it. |
+| A definition stops applying, used by an Application | Kept, labelled `definition.oam.dev/deprecated` and annotated `definition.oam.dev/deprecated-by: addon:<addon>@<version>`. Admission refuses new uses of it. The next upgrade removes it once nothing uses it. |
 | A crate line or member stops applying, unused | Removed, with the line's auxiliary objects. |
 | A crate line or member stops applying, used | Kept, deprecated the same way; the next upgrade removes it once nothing uses it. |
 | A deprecated definition, line or member applies again | Restored: the marks are cleared. |
@@ -542,7 +542,7 @@ It refuses the same way while the dependent is still being deleted, telling you 
 | Every feature gate in `metadata.yaml` and `requirements` is a KubeVela gate | error |
 | An addon importing published crates declares `EnableCrateComponent` | error |
 | `metadata.yaml`'s `version` is a semantic version, which templates can compare through [`context.addon`](addon-cue.md#what-else-context-holds) | warning |
-| A hidden scenario has a `label` | warning |
+| A hidden scenario has no `qualifier` | warning |
 | Every scenario is named by an entry (one only the template reads is fine) | warning |
 | A crate member selected in one line has an entry in the other lines that ship it | warning |
 

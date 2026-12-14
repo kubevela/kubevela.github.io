@@ -179,8 +179,8 @@ vela crate registry get ghcr
 ```
 
 ```text
-NAME	TYPE	URL                       	USERNAME
-ghcr	oci 	oci://ghcr.io/myorg/crates	my-github-user
+NAME	TYPE	URL                       	USERNAME      	ADDED AS
+ghcr	oci 	oci://ghcr.io/myorg/crates	my-github-user	crate
 ```
 
 `update` changes a registry and fails if the name does not exist; `add` over an existing name replaces it in place:
