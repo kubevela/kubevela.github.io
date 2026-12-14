@@ -267,12 +267,15 @@ template: {
 }
 ```
 
-A `myingress` trait for it reads the container port from the Deployment and a value from the ConfigMap:
+A `myingress` trait for it reads the container port from the Deployment and a value from the ConfigMap. The ConfigMap comes from `myworker` only, so the trait lists that component in [`appliesToComponents`](../oam/x-definition.md#specappliestocomponents). `appliesToWorkloads` alone would also let it onto `webservice`, which renders a Deployment but no `gameconfig`, and rendering would fail there:
 
 ```cue
 "myingress": {
 	type: "trait"
-	attributes: appliesToWorkloads: ["deployments.apps"]
+	attributes: {
+		appliesToWorkloads: ["deployments.apps"]
+		appliesToComponents: ["myworker"]
+	}
 }
 
 template: {
@@ -414,6 +417,8 @@ spec:
   abstract: <true if the trait may only be extended, never used directly>
   appliesToWorkloads:
     - <workload types this trait can be attached to>
+  appliesToComponents:
+    - <ComponentDefinitions this trait can be attached to>
   conflictsWith:
     - <traits that can't sit on the same component as this one>
   podDisruptive: <true if adding or changing the trait restarts pods>
