@@ -11,6 +11,8 @@ The `type: crate` component is alpha in KubeVela 1.12, behind the `EnableCrateCo
 helm upgrade kubevela kubevela/vela-core -n vela-system --version 1.12.0 --reset-then-reuse-values \
   --set featureGates.enableCrateComponent=true --wait
 ```
+
+`--reset-then-reuse-values` needs Helm 3.14 or later. It starts from the new chart's defaults, applies the values you set before, then the `--set` above, so the chart's new defaults are not lost the way they are with `--reuse-values`.
 :::
 
 ## Before you start

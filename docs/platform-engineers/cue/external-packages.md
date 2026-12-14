@@ -9,7 +9,7 @@ With a Package you can:
 - Share one function between many definitions instead of repeating the logic in each.
 - Write the provider in any language that can serve JSON over HTTP.
 
-Every definition type can import a Package: components, traits, policies, workflow steps and sources, except Application-scoped and global policies installed outside `vela-system`.
+Every definition type can import a Package: components, traits, policies, workflow steps and sources, except Application-scoped and global policies installed outside the system definition namespace (`vela-system` unless `--system-definition-namespace` says otherwise).
 
 The controller loads Packages only from the system definition namespace, `vela-system` unless `--system-definition-namespace` says otherwise (and unless `--legacy-namespaced-packages` keeps the v1.11 behaviour), since each provider runs inside the controller for every tenant. It never loads a Package whose `spec.path` is under `vela/`, whose name is a built-in provider's, or whose name or path another Package already has. Upgrading from v1.11: see [CueX Packages](../../upgrade-guides/v1.12/index.md#packages).
 

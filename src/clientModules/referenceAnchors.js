@@ -13,6 +13,6 @@ export function onRouteDidUpdate({location, previousLocation}) {
   const m = location.pathname.match(INDEX);
   if (!m || !/^[a-z0-9-]+$/.test(name) || document.getElementById(name)) return;
   const [, base, index] = m;
-  const guide = GUIDES.find((g) => g.index === index && g.anchors[name] && g.bases.includes(base));
+  const guide = GUIDES.find((g) => g.index === index && Object.prototype.hasOwnProperty.call(g.anchors, name) && g.bases.includes(base));
   window.location.replace(guide ? `${base}${guide.page}/#${guide.anchors[name]}` : `${location.pathname}${name}/`);
 }
