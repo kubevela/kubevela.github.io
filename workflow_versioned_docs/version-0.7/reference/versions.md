@@ -9,10 +9,10 @@ The workflow engine has its own version, separate from KubeVela's. vela-core emb
 
 | KubeVela | Engine in vela-core | Docs |
 | :--- | :--- | :--- |
-| v1.12 (v1.12.0-alpha.2) | v0.8.0-alpha.2 | [0.8](/workflow/next/getting-started/introduction) |
-| v1.11.2 | v0.7.3 | [0.7](/workflow/getting-started/introduction) (this version) |
-| v1.11.1 | v0.7.3 (pre-release commit) | [0.7](/workflow/getting-started/introduction) |
-| v1.11.0 | v0.7.2 | [0.7](/workflow/getting-started/introduction) |
+| v1.12 (v1.12.0-alpha.2) | v0.8.0-alpha.2 | [0.8](/workflow/getting-started/introduction) |
+| v1.11.2 | v0.7.3 | [0.7](/workflow/0.7/getting-started/introduction) (this version) |
+| v1.11.1 | v0.7.3 (pre-release commit) | [0.7](/workflow/0.7/getting-started/introduction) |
+| v1.11.0 | v0.7.2 | [0.7](/workflow/0.7/getting-started/introduction) |
 | v1.10.10 | v0.6.5 | [0.6](/workflow/0.6/getting-started/introduction) |
 | v1.10.9 | v0.6.3 (pre-release commit) | [0.6](/workflow/0.6/getting-started/introduction) |
 | v1.10.0 | v0.6.1 (pre-release commit) | [0.6](/workflow/0.6/getting-started/introduction) |

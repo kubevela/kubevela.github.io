@@ -140,5 +140,5 @@ With KubeVela 1.11 installed, an Application's `spec.workflow` runs on the engin
 ## Next
 
 - [K8S API for Pipeline](../guides/workflowrun.md): the WorkflowRun spec and status.
-- [Examples](/workflow/examples): HTTP calls, templates and a step type of your own.
-- [Guides](/workflow/guides): each step feature in turn.
+- [Examples](/workflow/0.7/examples): HTTP calls, templates and a step type of your own.
+- [Guides](/workflow/0.7/guides): each step feature in turn.
