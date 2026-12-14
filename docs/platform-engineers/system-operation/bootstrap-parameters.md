@@ -122,6 +122,33 @@ The limits on HTTP requests from workflow steps and definitions are set by `--ma
 
 > Several sets of recommended parameter configurations are enclosed in section [Performance Fine-tuning](./performance-finetuning.md).
 
+## Environment Variables
+
+The chart's `extraEnvs` value (v1.11+) adds environment variables to the vela-core container. It takes Kubernetes `EnvVar` entries, so a value can be written out or read with `valueFrom`. A common use is an outbound proxy for the registries, Helm repositories and HTTP steps vela-core reaches, and a Go memory limit that follows the container's own:
+
+```yaml
+extraEnvs:
+  - name: HTTPS_PROXY
+    value: http://proxy.internal:3128
+  - name: NO_PROXY
+    value: .svc,.cluster.local,10.0.0.0/8
+  - name: GOMEMLIMIT
+    valueFrom:
+      resourceFieldRef:
+        resource: limits.memory
+```
+
+The Kubernetes client in vela-core honours the proxy variables too, so `NO_PROXY` must cover the API server's address and the cluster's service and pod ranges, or vela-core sends its own API calls through the proxy.
+
+Set it in your values file, or with `--set-json` on the command line:
+
+```shell
+helm upgrade kubevela kubevela/vela-core -n vela-system --reuse-values \
+  --set-json 'extraEnvs=[{"name":"HTTPS_PROXY","value":"http://proxy.internal:3128"}]'
+```
+
+`featureGates.enableCueExpVariable`, `true` by default, adds `CUE_EXPERIMENT=evalv3=0,keepvalidators=0` after your entries. To run with a different `CUE_EXPERIMENT`, set that gate to `false` and give your own in `extraEnvs`, so the container does not get the variable twice. [CUE compatibility layer](../../upgrade-guides/v1.11/cue-compatibility-layer.md) explains what those experiments change.
+
 ## Feature Gates
 
 You can use `--feature-gates=XXX=true` to enable feature `XXX`, or set the chart value in the table. Alpha gates may change or be removed in a later release.
