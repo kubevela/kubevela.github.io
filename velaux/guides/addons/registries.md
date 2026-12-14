@@ -5,7 +5,7 @@ description: Add and remove the registries VelaUX reads addons from, change one 
 
 An addon registry is where VelaUX finds addons: a Helm repository, a git repository or an object storage bucket. The vela-core chart registers the community catalog as the `KubeVela` registry, so most clusters start with one. Add your own when your team publishes addons of its own, or when the cluster can't reach the public catalog.
 
-VelaUX and the `vela` CLI share one list of registries, kept in the cluster, so a registry added in one shows up in the other. To build and fill a registry, see [Build your Own Registry](/addons/developer/addon-registry).
+VelaUX and the `vela` CLI share one list of registries, kept in the cluster, so a registry added in one shows up in the other. To build and fill a registry, see [Host an Addon Registry](/addons/examples/host-an-addon-registry).
 
 Listing, adding, changing and removing registries need the **Addon Management** permission (or **Admin**); see [VelaUX RBAC](../users/rbac.md).
 
@@ -87,7 +87,7 @@ spec:
         registry: KubeVela
 ```
 
-For the component's full set of properties, see [the addon component](/docs/next/end-user/components/references#addon).
+For the component's full set of properties, see [the addon component](/docs/next/reference/definitions/component/addon/).
 
 VelaUX leaves an addon installed this way to its Application. In the addon's drawer:
 
