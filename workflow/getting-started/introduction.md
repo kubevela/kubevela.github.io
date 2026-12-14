@@ -12,7 +12,7 @@ KubeVela Workflow is the engine that runs a list of steps in order, waits for ap
 
 Steps behave the same in both. The pages under **Guides** apply to either, and their examples use whichever shows the feature best.
 
-A workflow is a list of steps. Each step has a type: one of the [built-in step types](../reference/built-in-steps.md) (`suspend`, `notification`, `request`, `step-group` and more), or a type your platform team has [written](../guides/authoring/step-definition.md). Each step type says whether it works in an Application, a WorkflowRun or both.
+A workflow is a list of steps. Each step has a type: one of the [built-in step types](/workflow/next/reference/definitions/workflowstep/) (`suspend`, `notification`, `request`, `step-group` and more), or a type your platform team has [written](../guides/authoring/step-definition.md). Each step type says whether it works in an Application, a WorkflowRun or both.
 
 :::note
 The `webhook` and `request` steps and the HTTP channels of the `notification` step (DingTalk, Lark, Slack) block cloud metadata and link-local destinations by default. See [Workflow Outbound HTTP Protection](../operate/http-protection.md).
@@ -55,5 +55,5 @@ An Application has phases of its own around the workflow's, and generates a work
 
 ## Next steps
 
-- [Built-in step types](../reference/built-in-steps.md): every step type a WorkflowRun can use, and its parameters. The steps that need an Application, such as `deploy` and `apply-component`, are in KubeVela's [built-in step reference](/docs/next/end-user/workflow/built-in-workflow-defs).
+- [Built-in step types](/workflow/next/reference/definitions/workflowstep/): every step type a WorkflowRun can use, and its parameters. The steps that need an Application, such as `deploy` and `apply-component`, are in KubeVela's [built-in step reference](/docs/next/reference/definitions/workflowstep/).
 - [Custom workflow steps](../guides/authoring/step-definition.md): for platform engineers adding step types of their own.

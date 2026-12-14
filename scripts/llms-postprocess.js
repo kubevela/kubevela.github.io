@@ -29,6 +29,8 @@ const CLI_SUBCOMMAND = /\]\([^)]*\/cli\/vela_[^)]*\)/;
 // scripts/sync-release-pages.js.
 const { SECTIONS } = require('../sidebars-releases.js');
 const RELEASE_PAGE = new RegExp(`\\]\\([^)]*/(${SECTIONS.map((s) => s.dir).join('|')})/[^)]*\\)`);
+// The generated definition and provider reference (scripts/definition-reference.js).
+const REFERENCE_PAGE = /\]\([^)]*\/reference\/(definitions|definition-ranges|providers)(\/[^)]*|\.md)?\)/;
 const MAX_DESCRIPTION = 160;
 // llms-txt-size fails at >= 100K characters (afdocs AGENT_TRUNCATION_LIMIT).
 const INDEX_SIZE_LIMIT = 100000;
@@ -77,6 +79,17 @@ const NESTED_GROUPS = [
     heading: '## Release notes and upgrade guides',
     link: 'Release notes and upgrade guides index',
     linkSummary: (count) => `Nested index of the ${count} release note and upgrade guide pages.`,
+  },
+  {
+    pattern: REFERENCE_PAGE,
+    dir: 'reference',
+    title: (label) => `KubeVela definition and provider reference (${label})`,
+    summary: (label) =>
+      `A page for each built-in component, trait, policy and workflow step definition, and for each provider package their CUE can import (${label} documentation).`,
+    listHeading: '## Pages',
+    heading: '## Definition and provider reference',
+    link: 'Definition and provider reference index',
+    linkSummary: (count) => `Nested index of the ${count} definition and provider pages.`,
   },
 ];
 

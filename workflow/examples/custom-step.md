@@ -154,4 +154,4 @@ kubectl delete workflowstepdefinition wait-for-flag -n vela-system
 ## Read more
 
 - [Workflow Step Definition](../guides/authoring/step-definition.md): how a step's template is evaluated, and the context it reads.
-- [Built-in Workflow Operations](../guides/authoring/cue-actions.md): every action a step can import.
+- [Built-in Workflow Operations](/workflow/next/reference/providers/): every action a step can import.

@@ -4,7 +4,7 @@ title: Attaching Sidecar Container
 
 The `sidecar` trait allows you to attach a sidecar container to the component.
 
-Use `sidecar` for a container that runs alongside the main one for the pod's life; use [`init-container`](./references.md#init-container) for one that runs to completion first. For all of the trait's parameters, see the [`sidecar` reference](./references.md#sidecar).
+Use `sidecar` for a container that runs alongside the main one for the pod's life; use [`init-container`](/docs/next/reference/definitions/trait/init-container/) for one that runs to completion first. For all of the trait's parameters, see the [`sidecar` reference](/docs/next/reference/definitions/trait/sidecar/).
 
 ## How to use
 

@@ -196,4 +196,4 @@ A `deploy` step can take `topology`, `override` and `replication` policies toget
 2. `override` changes the component's properties. It applies to every copy of the component, so use it for what differs between clusters, not between keys.
 3. `replication` turns each selected component into one copy per key.
 
-See [Multi-cluster Application Delivery](../../end-user/policies/multi-cluster.md) for `topology`, and [Override Configuration per Cluster](../../end-user/policies/multi-cluster-override.md) for `override`, and the [policy reference](../../end-user/policies/references.md#replication) for the `replication` fields.
+See [Multi-cluster Application Delivery](../../end-user/policies/multi-cluster.md) for `topology`, and [Override Configuration per Cluster](../../end-user/policies/multi-cluster-override.md) for `override`, and the [policy reference](/docs/next/reference/definitions/policy/replication/) for the `replication` fields.

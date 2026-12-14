@@ -283,7 +283,7 @@ spec:
           # allowEmpty: true
 ```
 
-Set `clusters` or `clusterLabelSelector`. Do not set both. The rule is the same as the rule of a [topology policy](../../end-user/policies/references.md#topology).
+Set `clusters` or `clusterLabelSelector`. Do not set both. The rule is the same as the rule of a [topology policy](/docs/next/reference/definitions/policy/topology/).
 
 Admission rejects a wrong `placement`. The error contains one of these messages:
 

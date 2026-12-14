@@ -183,4 +183,4 @@ vela status crate-aws-s3-deploy -n team-a
 - [Example: S3 Buckets with Crossplane](./crate-crossplane.md): a full crate, from files to a bucket.
 - [Crate Multi-Cluster Placement](./crate-multicluster.md): send the supporting objects to managed clusters.
 - [Crates in Addons](./crate-addon.md): include crates in an addon.
-- The `crate` component fields: [built-in components](../../end-user/components/references.md#crate).
+- The `crate` component fields: [built-in components](/docs/next/reference/definitions/component/crate/).

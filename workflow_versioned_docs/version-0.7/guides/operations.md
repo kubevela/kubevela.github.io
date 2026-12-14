@@ -55,7 +55,7 @@ vela workflow restart my-app
 
 ### Scheduled Restarts
 
-For automated restarts, workflows can schedule their own re-execution using the `restart-workflow` step. This enables periodic tasks, delayed execution, or time-based orchestration. See the [restart-workflow step documentation](/docs/end-user/workflow/built-in-workflow-defs#restart-workflow), an Application-only step, for examples.
+For automated restarts, workflows can schedule their own re-execution using the `restart-workflow` step. This enables periodic tasks, delayed execution, or time-based orchestration. See the [restart-workflow step documentation](/docs/reference/definitions/workflowstep/restart-workflow/), an Application-only step, for examples.
 
 You can also schedule restarts by adding the `app.oam.dev/restart-workflow` annotation to an Application:
 
@@ -80,7 +80,7 @@ The annotation accepts three formats:
 You can use `vela workflow logs` to check the logs of the workflow.
 
 :::tip
-Note that only the steps with [op.#Log](authoring/cue-actions.md#log) in its definition will output logs.
+Note that only the steps with [op.#Log](/workflow/reference/providers/step/util/#log) in its definition will output logs.
 :::
 
 ```bash

@@ -38,7 +38,7 @@ We can directly use Application to initialize a kruise environment. The applicat
 
 The built-in `helmchart` component type installs a Helm chart directly, with no addon needed. We also use the `apply-once` policy here to make sure we'll only apply the application once for initialization.
 
-When an initialization depends on another Application, add a [depends-on-app](../end-user/workflow/built-in-workflow-defs.md#depends-on-app) step before it: the workflow waits until the named Application is running.
+When an initialization depends on another Application, add a [depends-on-app](/docs/reference/definitions/workflowstep/depends-on-app/) step before it: the workflow waits until the named Application is running.
 
 ```shell
 cat <<EOF | vela up -f -

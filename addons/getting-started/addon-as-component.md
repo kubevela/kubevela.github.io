@@ -154,7 +154,7 @@ To remove the addon, delete the Application that declares it. See [Uninstall the
 | `placement` | Not set | The clusters that the addon installs on. See [Place the addon on clusters](#place-the-addon-on-clusters). |
 | `acknowledge` | Not set | The breaking upgrade boundaries, named in the upgrade rules of the addon, that this upgrade may cross. |
 
-The full field reference is in the [built-in component reference](/docs/next/end-user/components/references#addon).
+The full field reference is in the [built-in component reference](/docs/next/reference/definitions/component/addon/).
 
 This example passes parameters to the `velaux` addon:
 
@@ -314,7 +314,7 @@ spec:
 
 The trait copies itself onto each component of the addon Application. Each of those components then applies the scheduling fields to its pod template: a `webservice` or `worker` to its workload, a `helmchart` to each chart resource that has a pod template, and a `crate` to the controllers in its auxiliary objects. A `k8s-objects` component also gets the fields on each object that embeds a pod template, such as a Deployment or a CronJob. The trait skips `raw` components, and `k8s-objects` components whose name ends in `-ns` or `-namespace`, which addons use for namespaces.
 
-The trait sets `nodeSelector`, `affinity`, `tolerations`, `schedulerName`, `priorityClassName` and `topologySpreadConstraints`. Instead of `affinity`, you can use the shorter `nodeAffinity`, `podAffinity` and `podAntiAffinity` fields of the trait. The trait ignores them when `affinity` is set. A value that the trait sets wins over the same value that the addon sets, for example a `nodeSelector` key in Helm chart values. See the [affinity trait reference](/docs/next/end-user/traits/references#affinity).
+The trait sets `nodeSelector`, `affinity`, `tolerations`, `schedulerName`, `priorityClassName` and `topologySpreadConstraints`. Instead of `affinity`, you can use the shorter `nodeAffinity`, `podAffinity` and `podAntiAffinity` fields of the trait. The trait ignores them when `affinity` is set. A value that the trait sets wins over the same value that the addon sets, for example a `nodeSelector` key in Helm chart values. See the [affinity trait reference](/docs/next/reference/definitions/trait/affinity/).
 
 The same trait works on a `type: crate` component and on a `helmchart` component.
 

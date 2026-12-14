@@ -53,7 +53,7 @@ A failed step has a `message` with the error and a `reason`:
 | `Output` | The step failed to write one of its `outputs`. |
 | `FailedAfterRetries` | The step failed and hit the retry limit. |
 | `Timeout` | The step ran past its `timeout`. |
-| `Action` | The step's definition called [op.#Fail](../guides/authoring/cue-actions.md#fail). |
+| `Action` | The step's definition called [op.#Fail](/workflow/next/reference/providers/step/builtin/#fail). |
 
 ## Waiting and retrying
 

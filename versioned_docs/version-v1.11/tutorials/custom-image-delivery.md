@@ -6,7 +6,7 @@ This guide is for platform engineers. It shows two ways to give your developers 
 
 ## Simplify the `webservice` type
 
-The default [webservice](../end-user/components/references.md#webservice) component type has more than 10 properties. Your developers may only need to set the image and the resource limits, with the team choosing defaults for the rest.
+The default [webservice](/docs/reference/definitions/component/webservice/) component type has more than 10 properties. Your developers may only need to set the image and the resource limits, with the team choosing defaults for the rest.
 
 ### Hide fields in the VelaUX form
 

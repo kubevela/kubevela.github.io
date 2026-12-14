@@ -111,9 +111,11 @@ jobs:
         with:
           node-version: "22.x"
           cache: "yarn"
+      - name: Test Scripts
+        run: |
+          yarn install
+          yarn test
       - name: Test Build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          yarn install
-          yarn build
+        run: yarn build

@@ -9,6 +9,7 @@ const {
 // Copy release-notes/ and upgrade-guides/ into every docs version before any plugin
 // loads. See scripts/sync-release-pages.js.
 const {syncReleasePages, releasePagesPlugin} = require('./scripts/sync-release-pages.js');
+const { loadDefinitionReference, MOVED: REFERENCE_MOVED } = require('./scripts/definition-reference');
 const {SECTIONS} = require('./sidebars-releases.js');
 const {sectionItem} = require('./section-icons.js');
 syncReleasePages();
@@ -28,7 +29,21 @@ const MOVED_FROM = Object.fromEntries(
 // Pages moved within a section: {old URL: new URL}. A moved page redirects from its old URL and from the core URL the
 // old one was moved from, if any.
 const SECTION_REDIRECTS = require('./section-redirects.json');
+// Each generated reference index, by section, from the hand-written page it replaced (see REFERENCE_MOVED).
+const REFERENCE_FROM = Object.fromEntries(
+  Object.entries(REFERENCE_MOVED).map(([section, pages]) => [
+    section,
+    Object.fromEntries(Object.entries(pages).map(([from, to]) => [to, from])),
+  ]),
+);
+const REFERENCE_PATH = /^(\/(docs|workflow)(?:\/(?:next|v?[\d.]+))?)\/(reference\/(?:definitions\/\w+|providers))$/;
+
 function redirectsTo(existingPath) {
+  const ref = REFERENCE_PATH.exec(existingPath);
+  const replaced = ref && REFERENCE_FROM[ref[2]][ref[3]];
+  if (replaced) {
+    return [`${ref[1]}/${replaced}`];
+  }
   const from = [MOVED_FROM[existingPath]];
   for (const [oldPath, newPath] of Object.entries(SECTION_REDIRECTS)) {
     if (newPath === existingPath) from.push(oldPath, MOVED_FROM[oldPath]);
@@ -362,6 +377,11 @@ const config = {
           showLastUpdateAuthor: true,
           showLastUpdateTime: true,
           includeCurrentVersion: true,
+          // Lines that still get patch releases; older ones keep the default unmaintained banner.
+          versions: {
+            'v1.10': {banner: 'none'},
+            'v1.9': {banner: 'none'},
+          },
         },
         gtag: {
           trackingID: 'G-5GLR1Y52M7',
@@ -411,7 +431,8 @@ const config = {
           // The banner reads "<site title> <label>", so the label carries the product name.
           current: {label: 'Workflow Next', path: 'next'},
           '0.7': {label: 'Workflow 0.7'},
-          '0.6': {label: 'Workflow 0.6'},
+          // Still gets patch releases: KubeVela 1.10 runs on it.
+          '0.6': {label: 'Workflow 0.6', banner: 'none'},
         },
       },
     ],
@@ -541,8 +562,8 @@ const config = {
     ],
   ],
   // callTime shows the community call in the announcement bar in the reader's
-  // own time zone.
-  clientModules: [require.resolve('./src/clientModules/callTime.js'), require.resolve('./src/clientModules/konami.js')],
+  // own time zone; referenceAnchors follows an old reference anchor to its page.
+  clientModules: [require.resolve('./src/clientModules/callTime.js'), require.resolve('./src/clientModules/konami.js'), require.resolve('./src/clientModules/referenceAnchors.js')],
 };
 
 // The announcement bar and the next community call are read from GitHub at
@@ -558,6 +579,7 @@ module.exports = async function createConfig() {
     config.themeConfig.announcementBar = announcementBar;
   }
   config.customFields = { ...config.customFields, nextCall };
+  loadDefinitionReference();
   const addons = loadAddonCatalog();
   // The catalog the phone menu lists under KubeVela Addons (src/theme/NavbarItem/ProductNavbarItem.jsx).
   config.customFields = {...config.customFields, addonMenu: menuGroups(addons)};

@@ -65,6 +65,6 @@ A patch release page (`vX.Y.Z`) uses the same sections, in the same order, witho
 
 The release notes say what changed and link to the Reference pages for the details. The Reference pages are versioned with the docs, so the version selector shows each release's state:
 
-- Built-in definitions: [components](/docs/end-user/components/references/), [traits](/docs/end-user/traits/references/), [policies](/docs/end-user/policies/references/) and [workflow steps](/docs/end-user/workflow/built-in-workflow-defs/).
+- Built-in definitions: [components](/docs/reference/definitions/component/), [traits](/docs/reference/definitions/trait/), [policies](/docs/reference/definitions/policy/) and [workflow steps](/docs/reference/definitions/workflowstep/).
 - [Controller Flags and Feature Gates](/docs/platform-engineers/system-operation/bootstrap-parameters/).
 - [vela CLI](/docs/cli/vela/).

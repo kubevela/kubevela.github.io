@@ -5,7 +5,7 @@ title: Deploy Helm Chart
 This guide deploys a Helm chart as a component. KubeVela has two ways: the built-in `helmchart` type, and the `helm` type from the fluxcd addon. Use `helmchart` unless you need Flux's Git or Kustomize sources.
 
 :::note
-Since 1.11, vela-core ships the built-in `helmchart` component type, which installs charts with the Helm SDK and needs no addon. In 1.12 it installs the release on the clusters your topology selects, acting as the Application's user, refuses a release that another Application owns, and reads `valuesFrom` sources only from the Application's namespace. See the [`helmchart` reference](../end-user/components/references.md#helmchart) for its parameters. The rest of this guide uses the fluxcd `helm` type.
+Since 1.11, vela-core ships the built-in `helmchart` component type, which installs charts with the Helm SDK and needs no addon. In 1.12 it installs the release on the clusters your topology selects, acting as the Application's user, refuses a release that another Application owns, and reads `valuesFrom` sources only from the Application's namespace. See [Deploy Helm Charts](../end-user/components/helm-charts.md) for how to use it, and the [`helmchart` reference](/docs/next/reference/definitions/component/helmchart/) for its parameters. The rest of this guide uses the fluxcd `helm` type.
 :::
 
 ## Before starting

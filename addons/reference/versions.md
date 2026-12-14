@@ -13,7 +13,7 @@ KubeVela releases don't ship addons. Each addon has its own version in the catal
 | v1.11 | All but `model-serving`. |
 | v1.10, v1.9 | All but `model-serving` and `cloudshell` (needs v1.11 or later). |
 
-Since v1.11, the built-in [`helmchart`](/docs/end-user/components/references#helmchart) component deploys Helm charts without Flux, but the addons that depend on `fluxcd` still enable it. `rollout` and `traefik` can't be enabled on any release; see [Upgrade notes](#upgrade-notes).
+Since v1.11, the built-in [`helmchart`](/docs/next/reference/definitions/component/helmchart/) component deploys Helm charts without Flux, but the addons that depend on `fluxcd` still enable it. `rollout` and `traefik` can't be enabled on any release; see [Upgrade notes](#upgrade-notes).
 
 Older KubeVela releases can still enable older versions of most addons: `vela addon status <name> -v` lists the versions the registry holds, and every version the catalog has published stays available.
 
