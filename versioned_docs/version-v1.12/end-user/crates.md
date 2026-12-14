@@ -72,7 +72,7 @@ There is no `namespace` property. Setting one fails the component: the definitio
 
 ### Versions and upgrades
 
-The crate is fetched again every time the Application's workflow runs, so a range or an empty `version` can pick up a newer release without the properties changing. To upgrade deliberately, pin an exact `version` and change it. A range that matches nothing fails the render and leaves what is installed alone.
+A range or an empty `version` is resolved again when the Application's workflow runs (at most every 10 minutes, as the result is cached), so it can pick up a newer release without the properties changing. To upgrade deliberately, pin an exact `version` and change it. A range that matches nothing fails the render and leaves what is installed alone.
 
 ### Parameters
 

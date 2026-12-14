@@ -76,7 +76,7 @@ Component, trait and default-scope policy templates are rendered on every reconc
 
 Application-scoped policies run only with the `EnableApplicationScopedPolicies` feature gate on, and global policies also need `EnableGlobalPolicies`. Those installed in `vela-system` keep unconfined `vela/kube` and `vela/velaconfig` reads, guarded `vela/http`, and the CueX Packages in `vela-system`. The same policies in any other namespace get confined reads, no network and no Packages. No Application-scoped or global policy may import `vela/helm`, which installs a release on every render that nothing tracks: deploy the chart with a `helmchart` component. No policy may write.
 
-SourceDefinitions may use HTTP `GET`, `HEAD` and `POST`, and their cache is kept per Application namespace.
+SourceDefinitions may use HTTP `GET`, `HEAD` and `POST`. A source's cache key takes in the `context` fields its template reads, so one that reads `context.namespace` is cached per Application namespace and one that reads no context is shared: see [Caching](../source/caching-and-operations.md).
 
 ## Applications outside vela-system {#applications-outside-vela-system}
 
