@@ -54,6 +54,8 @@ vela install --set admissionWebhooks.certManager.enabled=true
 
 With cert-manager, the chart renders the webhooks with `admissionWebhooks.failurePolicy` (default `Fail`) from the start. Writes to Applications and definitions are refused until cert-manager has injected the CA bundle, and whenever no vela-core pod is ready. Run two or more replicas (`--set replicaCount=2`) to keep the webhook available during restarts.
 
+With `authentication.enabled`, the Application mutating webhook is always rendered with `Fail`, whatever `admissionWebhooks.failurePolicy` says, and the chart refuses `admissionWebhooks.failurePolicy=Ignore` while vela-core manages the certificate; see [Bind Identity to Application](./auth/advance.md#bind-identity-to-application).
+
 ## Admission webhook timeout
 
 The `admissionWebhookTimeout` chart value sets the timeout, in seconds, of KubeVela's admission webhooks. The default is `10`. Raise it if validation of large Applications times out, for example:
@@ -61,6 +63,19 @@ The `admissionWebhookTimeout` chart value sets the timeout, in seconds, of KubeV
 ```shell script
 vela install --set admissionWebhookTimeout=20
 ```
+
+Admission evaluates definition and ConfigTemplate CUE, and Applications whose parameters pass 64 KiB, in a child process of vela-core, so one that runs away is refused with a message instead of stalling the controller. Its limits are chart values:
+
+| Value | Default | What it does |
+| --- | --- | --- |
+| `admissionWebhooks.evalIsolation.enabled` | `true` | Evaluate in the child process. |
+| `admissionWebhooks.evalIsolation.memory` | `256Mi` | The child's memory budget, counted against vela-core's own limit. |
+| `admissionWebhooks.evalIsolation.timeout` | `5s` | The child's time budget, shortened to fit the request's deadline. |
+| `admissionWebhooks.evalIsolation.applicationThreshold` | `64Ki` | The render cost, roughly bytes of parameters, above which an Application is evaluated in the child. |
+
+A 40-component Application of about 270 KB took 2 to 3.5 seconds on a busy machine. If your largest Applications are refused for time or memory, raise `timeout` or `memory`. Admission also refuses a component with more than 1,000 traits, and override policy keys nested more than 1,000 deep.
+
+`admissionWebhooks.clientAuth.*` (mutual TLS) and `admissionWebhooks.networkPolicy.*` keep callers of the webhook to the API server; both are off by default. Their settings are described in the chart's `values.yaml`. Upgrading from v1.11: see [Workflow restart interval and size limits](../upgrade-guides/v1.12/index.md#restart-workflow-interval).
 
 ## Feature gates ConfigMap
 

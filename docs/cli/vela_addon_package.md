@@ -6,7 +6,7 @@ package an addon directory
 
 ### Synopsis
 
-package an addon directory into a helm chart archive.
+package an addon directory into a helm chart archive. Test files (*_test.cue, and the top-level tests/ folder of the addon and of each inline crate) stay with the source. The lint fetches the definition modules its crate lines name from the crate registries of the current cluster, unless --offline.
 
 ```
 vela addon package [flags]
@@ -21,7 +21,9 @@ vela addon package <addon directory>
 ### Options
 
 ```
-  -h, --help   help for package
+  -h, --help        help for package
+      --offline     lint without fetching the definition modules crate lines name; an addon naming one is refused
+      --skip-lint   package the addon without linting it first
 ```
 
 ### Options inherited from parent commands

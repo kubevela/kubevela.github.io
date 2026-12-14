@@ -107,7 +107,9 @@ adopted 3, skipped 1, conflict 0, failed 0
 
 :::note
 A dry run reports a config in another namespace as `skipped`, as `reports-db` is here. The real
-run adopts it, because it records that binding first; see
+run adopts it only if it records that binding first, which it does for a config an Application's
+`create-config` step wrote, as `reports-db` was. A config the v1.11 CLI or VelaUX wrote stays
+`skipped` unless you pass `--grandfather-unverified`; see
 [Configs in other namespaces](#configs-in-other-namespaces).
 :::
 
@@ -204,14 +206,14 @@ completed.
 |---|---|
 | `adopted` | The resource was created and the v1.11 object adopted. |
 | `skipped` | Nothing to do, or nothing migration may do: already migrated; opted out; a Secret KubeVela itself uses to cache a source; a template whose Nacos endpoint is in another namespace (apply it with `vela config-template apply` as a user who can read that endpoint); a config in another namespace that its template does not list (see [Configs in other namespaces](#configs-in-other-namespaces)); or, as one `*` row, configs in other namespaces that you may not list (see [Permissions](#permissions)). |
-| `conflict` | A resource of that name exists that migration did not create, or the config writes `outputs` into another namespace. Nothing was changed. |
+| `conflict` | A resource of that name exists that migration did not create; the config writes `outputs` into another namespace; or the config's `objects-reference` lists an object migration may not adopt as its output (see [Resolving a conflict](#resolving-a-conflict)). Nothing was changed. |
 | `failed` | The v1.11 object could not be read or written, for example because data in it is not valid or you lack a permission on that object (see [Permissions](#permissions)). Nothing was changed. |
 
 The command exits with status 1 when any row is `conflict` or `failed`, and 0 otherwise.
 
 ### Resolving a conflict
 
-There are two kinds of conflict.
+There are three kinds of conflict.
 
 **A resource of that name already exists**, and migration did not create it. In the example,
 someone created a ConfigTemplate `postgres` by hand. Decide which one you want. To keep the v1.11
@@ -245,6 +247,28 @@ Error: 1 object(s) in conflict; see the table above
 Keep it as a v1.11 config, or replace it with a new Config once nothing needs the objects in the
 other namespace.
 
+**The config lists an object migration may not adopt.** A v1.11 config Secret records the objects
+its template's `outputs` created in `objects-reference`, and whoever can write the Secret can change
+that list. So migration adopts a listed object as the Config's own only when it can tell the v1.11
+CLI or controller created it for this config:
+
+- An object that existed before the config's Secret is never adopted: the config did not create it.
+- An object created after the upgrade, or listed in a Secret whose `objects-reference` or properties
+  changed since v1.12 first started, is adopted only with `--grandfather-unverified`.
+
+```console
+KIND   NAME     NAMESPACE RESULT   REASON
+Secret cache-db team-a    conflict 1 object(s) that objects-reference lists existed before the
+                                   config Secret, so the legacy config did not create them and
+                                   migration does not adopt them: ResourceQuota team-quota
+```
+
+Check the objects it names. If one is not the config's, remove it from the Secret's
+`objects-reference`; the Secret then differs from what v1.12 recorded when it first started, so
+once you have checked the objects left on the list, migrate again with `--grandfather-unverified`.
+If you have checked them and they are the config's, migrate with `--grandfather-unverified`, which
+never adopts an object older than the Secret.
+
 ### Opting out
 
 To keep a template, and the configs made from it, as v1.11 objects, annotate the template
@@ -262,8 +286,26 @@ v1.11 let a config in any namespace use a template from another namespace. Since
 may use a namespace-scoped template from another namespace only if its author can `get` that
 template; see [Scope](/docs/next/reference/config-template/#scope-who-may-use-a-template).
 
-Migration keeps the uses that already exist: the new ConfigTemplate lists them in its
-`config.oam.dev/grandfathered-configs` annotation, and those Configs keep working.
+Migration keeps the uses that already exist where it has evidence that KubeVela made them: the new
+ConfigTemplate lists them in its `config.oam.dev/grandfathered-configs` annotation, and those
+Configs keep working without a grant. The template namespace a v1.11 config claims is written on its
+Secret, which anyone who can write that Secret can change, so migration records a binding only
+when:
+
+- an Application's ResourceTracker lists the config's Secret, which means a `create-config` step
+  wrote it, and
+- the Secret has not changed since v1.12 first started (the controller keeps what each v1.11 config
+  Secret held then in the ConfigMap `config-upgrade-record` in `vela-system` and the shards it
+  names, labelled `config.oam.dev/upgrade-record`).
+
+Any other binding, such as one the v1.11 CLI or VelaUX wrote, is not recorded. The template row of
+the report names those configs, and each gets a `MigrationBindingNotGrandfathered` Warning event.
+Once you have checked them, record them with `--grandfather-unverified` the first time you migrate
+the template:
+
+```bash
+vela config-template migrate mysql -n team-a --grandfather-unverified
+```
 
 ```console
 $ kubectl -n team-a get configtemplate mysql -o jsonpath='{.metadata.annotations}'
@@ -271,8 +313,8 @@ $ kubectl -n team-a get configtemplate mysql -o jsonpath='{.metadata.annotations
 ```
 
 The list can lose entries, but not gain them. Bindings are recorded when the template is migrated,
-so migrate soon after the upgrade, before new cross-namespace configs are created with an older
-CLI. A config in another namespace that the template does not list is reported as `skipped`, and
+so `--grandfather-unverified` counts only then, and migrate soon after the upgrade, before new
+cross-namespace configs are created with an older CLI. A config in another namespace that the template does not list is reported as `skipped`, and
 stays a working v1.11 config. To move it, create it again as a Config, as a user who can `get` the
 template.
 
@@ -329,6 +371,10 @@ image, and from 1.12.0-alpha.1 the upgrade fails.
 - The metric `kubevela_config_migration_total` counts rows by `result`.
 - It does not watch for v1.11 objects created later, for example by an older CLI. Run
   `vela config migrate` for those, or restart the controller.
+- It records a cross-namespace binding only on the evidence above. To record the rest, after
+  checking them, set `configMigration.grandfatherUnverified: true` with the gate, the sweep's
+  equivalent of `--grandfather-unverified`. It reports each binding it leaves out with a
+  `MigrationBindingNotGrandfathered` Warning event.
 
 The controller log shows the sweep and its result:
 

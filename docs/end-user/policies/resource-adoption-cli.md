@@ -235,6 +235,8 @@ status: {}
 vela adopt mysql --type helm --mode take-over --apply --recycle
 ```
 
+In `take-over` mode, `vela adopt --type helm` adopts only live objects that carry the release's Helm ownership annotations, uses the live object rather than the copy in the release record, and refuses a release record Helm did not write. Objects outside the release's namespace are left out unless you pass `--allow-cross-namespace`, and objects created with `generateName` are skipped (adopt those with `--type native`). With `--recycle`, objects it leaves out are then managed by neither Helm nor the Application, so adopt them first or leave out `--recycle`. Before it applies, it shows the namespaces and clusters the Application will write to and, on a terminal, asks you to confirm; without a terminal it prints them and goes ahead.
+
 ```
 resources adopted in app default/mysql
 successfully clean up old helm release

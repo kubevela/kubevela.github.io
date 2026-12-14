@@ -9,7 +9,9 @@ With a Package you can:
 - Share one function between many definitions instead of repeating the logic in each.
 - Write the provider in any language that can serve JSON over HTTP.
 
-Every definition type can import a Package: components, traits, policies, workflow steps and sources.
+Every definition type can import a Package: components, traits, policies, workflow steps and sources, except Application-scoped policies installed outside `vela-system`.
+
+The controller loads Packages only from the system definition namespace, `vela-system` unless `--system-definition-namespace` says otherwise (and unless `--legacy-namespaced-packages` keeps the v1.11 behaviour), since each provider runs inside the controller for every tenant. It never loads a Package whose `spec.path` is under `vela/`, whose name is a built-in provider's, or whose name or path another Package already has. Upgrading from v1.11: see [CueX Packages](../../upgrade-guides/v1.12/index.md#packages).
 
 ## Structure of a Package
 A `Package` in CueX is a Kubernetes CustomResource (CRD) that defines an external function provider and the functions it exposes. The key attributes of `Packages` are:
@@ -119,11 +121,11 @@ External function providers can be written in any programming language, as long 
 CueX calls a provider in a fixed way, and a few of its rules decide how you write `$returns`:
 
 - The request is a `POST` to `{spec.provider.endpoint}/{#do}`, with `$params` as the JSON body, `Content-Type: application/json`, and any `spec.provider.header` values.
-- With `https`, CueX does not verify the provider's TLS certificate.
+- With `https`, the controller verifies the provider's TLS certificate (unless `--legacy-package-provider-insecure-tls` keeps the v1.11 behaviour).
 - The HTTP status is not checked. CueX reads any response body, so an error page with status 500 is treated as a reply.
 - The body must be a JSON object. An array, a bare value or an HTML page fails the call.
 - Numbers come back as floating point. Declare numeric fields in `$returns` as `number`, not `int`: `7` arrives as `7.0` and conflicts with `int`.
-- CueX sets no timeout of its own on the call, so a provider that hangs holds up the render.
+- The call goes through the controller's [outbound HTTP guard](../system-operation/workflow-http-protection.md), so a provider that does not answer within its timeout fails the render.
 
 ![cuex-usage.png](../../resources/cuex-usage.png)
 
@@ -287,7 +289,7 @@ curl -s -X POST http://my-cuex-server:8443/sum -H 'Content-Type: application/jso
 
 ## What the controller sends
 
-The call is made by the vela-core pod, whenever a definition that uses the Package renders, which for an Application can be every reconcile. It sends the `$params` you write, and the provider sees vela-core's network address. The [workflow HTTP limits](/workflow/next/guides/authoring/step-definition#http-limits) cover the built-in `vela/http` provider, not Package calls, so run providers inside the cluster or on an endpoint you trust. TLS isn't verified, so don't send secrets in `$params` to a provider outside a network you control.
+The call is made by the vela-core pod, whenever a definition that uses the Package renders, which for an Application can be every reconcile. It sends the `$params` you write, and the provider sees vela-core's network address. Calls go through the controller's [outbound HTTP guard](../system-operation/workflow-http-protection.md), with its timeout and response limit, and verify the provider's TLS certificate. A provider the deny lists refuse, or one with a certificate the controller does not trust, fails the render.
 
 ## Configuration Flags
 

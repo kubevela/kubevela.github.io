@@ -6,7 +6,7 @@ List addon registries.
 
 ### Synopsis
 
-List addon registries.
+List addon registries, then crate registries. Addons install from crate registries of the kinds addons read: OCI (oci://), Helm, OSS, Gitee and GitLab.
 
 ```
 vela addon registry list [flags]

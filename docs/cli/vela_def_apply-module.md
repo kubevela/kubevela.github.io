@@ -54,7 +54,8 @@ vela def apply-module [flags]
       --skip-post-apply    Skip post-apply hooks only
       --skip-pre-apply     Skip pre-apply hooks only
       --stats              Show detailed timing and statistics
-  -t, --types string       Comma-separated list of definition types to apply (component,trait,policy,workflow-step)
+      --trust-module       Build and run code from this remote module without asking (see VELA_TRUSTED_MODULES to trust module paths permanently)
+  -t, --types string       Comma-separated list of definition types to apply (component,trait,policy,workflow-step,source)
   -v, --version string     Version of the module to apply (for remote modules)
 ```
 

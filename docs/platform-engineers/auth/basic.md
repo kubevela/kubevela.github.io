@@ -19,6 +19,8 @@ To enable Authentication & Authorization in your KubeVela system, you need to do
   helm upgrade --install kubevela kubevela/vela-core --create-namespace -n vela-system --set authentication.enabled=true --set authentication.withUser=true --wait
   ```
 
+  Authentication needs the admission webhooks, failing closed: keep `admissionWebhooks.enabled=true` (the default) and `admissionWebhooks.failurePolicy=Fail` (the default). The chart refuses to render with the webhooks off, or set to `Ignore` while vela-core manages the webhook certificate (with cert-manager, vela-core refuses to start instead), and renders the Application webhook with `Fail` whatever you set, so Applications cannot be written while no vela-core pod is ready; run two or more replicas (`--set replicaCount=2`). See [Bind Identity to Application](./advance.md#bind-identity-to-application).
+
   Helm removes the `cluster-admin` binding when you set `authentication.enabled=true`, since vela-core no longer needs it. Check it's gone afterwards; this should return `NotFound`:
   ```
   kubectl get clusterrolebinding kubevela-vela-core:manager-rolebinding

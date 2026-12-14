@@ -23,7 +23,7 @@ A TraitDefinition's `stage` decides when its resources are applied relative to t
 3. It reads the workload back from the cluster and renders the `PostDispatch` traits with that live object as `context.output`.
 4. It applies the traits' resources and checks their health like any other trait.
 
-So `context.output.status.readyReplicas` and `context.output.metadata.generation` hold real values. In a default-stage trait, `context.output` is the rendered workload before it is applied, with no `status` at all.
+So `context.output.status.readyReplicas` and `context.output.metadata.generation` hold real values. The controller reads back only the object the Application's ResourceTracker records for the component, and only if the Application's read-only, take-over and shared-resource policies accept it. With the `AuthenticateApplication` feature gate on, it reads as the Application's user: a user who may not `get` the workload gets no `context.output`, and the Application says why. In a default-stage trait, `context.output` is the rendered workload before it is applied, with no `status` at all.
 
 ## Write a PostDispatch trait
 

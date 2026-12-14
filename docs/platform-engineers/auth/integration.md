@@ -151,4 +151,4 @@ Dispatch: Found 1 errors. [(cannot get object: deployments.apps "nginx-server" i
 
 ## Impersonate as User/Groups
 
-If you would like to let the application to impersonate as specific user and group, you can set the annotation `app.oam.dev/username` and `app.oam.dev/group` in the application respectively, with the `AuthenticateApplication` feature gate off (see the note at the top of this page). 
+If you would like to let the application to impersonate as specific user and group, you can set the annotation `app.oam.dev/username` and `app.oam.dev/group` in the application respectively, with the `AuthenticateApplication` feature gate off (see the note at the top of this page). With the gate on, the webhook discards these annotations when an author writes them, and an Application-scoped policy cannot set them either; see [Bind Identity to Application](./advance.md#bind-identity-to-application).

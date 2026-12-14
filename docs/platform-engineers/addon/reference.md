@@ -91,7 +91,7 @@ invisible: false
 | `tags` | no | []string | Tags to organise and display the addon. |
 | `dependencies[]` | no | array of objects | Addons this one depends on. KubeVela enables them before this addon. |
 | `dependencies[].name` | yes | string | The name of the addon dependency. |
-| `dependencies[].version` | no | string | A version constraint for the dependency, such as `">= 1.0.0, < 2.0.0"`. KubeVela picks the latest version that matches, or the latest version if no constraint is given. |
+| `dependencies[].version` | no | string | A version constraint for the dependency, such as `">= 1.0.0, < 2.0.0"`. KubeVela picks the latest version that matches, or the latest version if no constraint is given, from one registry: see [Where a dependency comes from](#where-a-dependency-comes-from). |
 | `system.vela` | no | string | The vela-core versions the addon works with. Enabling it on any other version is refused, unless you pass `--skip-version-validating`. |
 | `system.kubernetes` | no | string | The Kubernetes versions the addon works with. Enabling it on any other version is refused. |
 | `deployTo.runtimeCluster` | no | bool | By default the addon is installed on the hub only. Set it to `true` to deliver it to every managed cluster too. Only read when the Application file is `template.yaml`. |
@@ -100,6 +100,22 @@ invisible: false
 | `uxPlugins` | no | map[string]string | [VelaUX plugins](/velaux/getting-started/install) that come with the addon, as plugin name to download URL. |
 | `annotations` | no | map[string]string | Free-form annotations for addon maintainers' own tooling. KubeVela doesn't read them. |
 | `invisible` | no | bool | Set to `true` to hide the addon from VelaUX's addon list. It can still be enabled by name. |
+
+### Where a dependency comes from {#where-a-dependency-comes-from}
+
+When `vela addon enable` or `vela addon upgrade` installs a dependency that is not enabled yet, it takes the dependency's version and source from one registry:
+
+- If the registry the addon came from has the dependency, the version comes from there, even when another registry offers a higher one. If that registry has no version that matches, enable stops, naming the registry that has one and the command to install it from there:
+
+  ```console
+  addon parent has unresolvable dependency dep: ...; registry own, which addon parent comes from, has no matching version of dep; registry other has dep 1.5.0. To install it from there, run "vela addon enable other/dep --version 1.5.0" first
+  ```
+
+- Otherwise the highest matching version among the other registries is installed from the registry that has it, and the CLI prints a line naming that registry.
+- The CLI asks `Install <dependency> from registry <other>? (y/n)` when more than one registry has the dependency, or when the addon's own registry could not be asked. No answer is a no, so in a script pass `-y` to `vela addon enable` (where it also skips the addon's system version check) or `vela addon upgrade`. VelaUX does not ask: where the CLI would, it stops with an error.
+- A dependency already enabled, enabled again to reach more clusters, comes from the registry it was installed from.
+
+Upgrading from v1.11: see [Definitions, crates and addons](../../upgrade-guides/v1.12/index.md#definitions-crates-and-addons).
 
 ## README.md
 

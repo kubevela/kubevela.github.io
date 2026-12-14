@@ -44,14 +44,16 @@ vela dry-run -f app.yaml -f policy.yaml -f workflow.yaml
 ### Options
 
 ```
-  -d, --definition string             specify a definition file or directory, it will only be used in dry-run rather than applied to K8s cluster
-  -x, --definition-namespace string   Specify which namespace the definition locates. (default "vela-system")
-  -e, --env string                    specify environment name for application
-  -f, --file strings                  application related file names (default [app.yaml])
-  -h, --help                          help for dry-run
-      --merge                         Merge standalone files to produce dry-run results
-  -n, --namespace string              specify the Kubernetes namespace to use
-      --offline dry-run               Run dry-run in offline / local mode, all validation steps will be skipped
+      --allow-crate-revision-pins         Allow a crate type, <crate>/<line>/<name>, to pin a revision with @v<n>, as vela-core does with --allow-crate-revision-pins. Defaults to vela-core's setting, which it publishes from 1.12; the server-side check always uses vela-core's
+      --application-default-auto-update   Default for app.oam.dev/autoUpdate, as vela-core's --application-default-auto-update. Defaults to vela-core's setting, which it publishes from 1.12
+  -d, --definition string                 specify a definition file or directory, it will only be used in dry-run rather than applied to K8s cluster
+  -x, --definition-namespace string       Specify which namespace the definition locates. (default "vela-system")
+  -e, --env string                        specify environment name for application
+  -f, --file strings                      application related file names (default [app.yaml])
+  -h, --help                              help for dry-run
+      --merge                             Merge standalone files to produce dry-run results
+  -n, --namespace string                  specify the Kubernetes namespace to use
+      --offline dry-run                   Run dry-run in offline / local mode, all validation steps will be skipped. Without a usable kubeconfig, what a source or template reads with vela/kube comes from the objects given with -d
 ```
 
 ### Options inherited from parent commands

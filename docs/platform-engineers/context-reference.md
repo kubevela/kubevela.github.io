@@ -36,7 +36,7 @@ A tick means the field is set when that kind of definition renders. The columns 
 | `context.replicaKey` | string | The replica key, set by the [`replication`](./components/replication.md) policy | ✓ | ✓ | | | | ✓ |
 | `context.components` | list | The Application's `spec.components` | ✓ | ✓ | ✓ | | | |
 | `context.traitType` | string | The trait's type | | ✓ | | | | ✓ |
-| `context.output` | object | The component's workload as rendered; the live object in a [`PostDispatch` trait](./traits/postdispatch-traits.md) | | ✓ | | | | |
+| `context.output` | object | The component's workload as rendered; the live object in a [`PostDispatch` trait](./traits/postdispatch-traits.md), read as the Application's user with authentication on, and then only if the Application's ResourceTracker records it and its policies (read-only, take-over, shared-resource) let it apply over the object | | ✓ | | | | |
 | `context.outputs.<name>` | object | The component's other resources, by their name in its `outputs` | | ✓ | | | | |
 | `context.artifacts` | object | The rendered resources of every component, as `<component>.workload` and `<component>.traits.<type>.<name>` | | | ✓ | | | |
 | `context.policyName` | string | The policy's name in `spec.policies` | | | ✓ | ✓ | | ✓ |

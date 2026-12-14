@@ -2,11 +2,11 @@
 title: vela crate publish
 ---
 
-Publish a crate to an OCI or ECR registry.
+Publish a crate to an OCI registry or a Helm chart repository.
 
 ### Synopsis
 
-Validate a crate source tree and publish it as an OCI artifact tagged from its own version. A published version is immutable: change the crate, bump version in _crate.cue, publish again.
+Validate a crate source tree and publish it as a Helm chart versioned from its own version, to an OCI registry or a ChartMuseum Helm chart repository. A git registry is published to by tagging the repository, and an OSS bucket by uploading the crate. A published version is immutable: change the crate, bump version in _crate.cue, publish again. Test files (*_test.cue, and the crate's top-level tests/ folder) stay with the source. A DefKit crate (type: "defkit" in _crate.cue) has each line's Go compiled to CUE on this machine and is published as an ordinary CUE crate, without its Go.
 
 ```
 vela crate publish <dir> [oci-ref] [flags]
@@ -20,6 +20,9 @@ vela crate publish <dir> [oci-ref] [flags]
 
   Publish to a named registry:
 	vela crate publish ./crates/s3 --registry ecr
+
+  Publish to a ChartMuseum chart repository added as a crate or addon registry:
+	vela crate publish ./crates/s3 --registry museum
 
   Publish straight to an ECR repository prefix:
 	vela crate publish ./crates/s3 123456789012.dkr.ecr.us-west-2.amazonaws.com/crates

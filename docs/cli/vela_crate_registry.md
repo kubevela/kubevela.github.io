@@ -6,7 +6,7 @@ Manage crate registries.
 
 ### Synopsis
 
-Manage the OCI registries that crates are published to and fetched from.
+Manage the registries crates and definition modules are fetched from: OCI registries, Helm chart repositories and git repositories. A crate also names any addon registry. vela-core fetches only from configured registries.
 
 ### Options
 

@@ -90,13 +90,14 @@ kubectl annotate application my-app app.oam.dev/restart-workflow="true"
 
 The annotation accepts three formats:
 - **RFC3339 timestamp**: One-time restart at the specified time
-- **Duration** (e.g., "5m", "1h", "24h"): Recurring restarts at the specified interval
+- **Duration** (e.g., "5m", "1h", "24h"): Recurring restarts at the specified interval, of at least `10s`
 - **"true"**: Immediate restart
 
 How the controller handles it:
 
 - A scheduled restart does not hold up an Application's first run, or the run of a new revision: both start at once. An Application created with `app.oam.dev/restart-workflow: "1h"` runs its workflow straight away, and the first restart comes an hour after that run finishes.
 - A timestamp or `"true"` is copied to `status.workflowRestartScheduledAt` and the annotation is removed, so it fires once.
+- A duration below 10 seconds is refused when you set or change it on an existing Application (`a recurring restart interval must be at least 10s, got 1s`), and admitted with a warning on a new one. One already stored below 10s runs every 10 seconds, with one Warning event. A value that does not parse is admitted with a warning and ignored. Upgrading from v1.11: see [Workflow restart interval and size limits](../../upgrade-guides/v1.12/index.md#restart-workflow-interval).
 - A duration stays on the Application. Each next restart is counted from the end of the last finished run, so `24h` means 24 hours after the previous run finished, not every 24 hours on the clock.
 - A restart that comes due while a run is still executing or suspended waits for that run to finish, then runs. If the run started after the requested time, it already answered the request and no extra run happens.
 

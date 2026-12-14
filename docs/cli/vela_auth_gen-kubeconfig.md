@@ -12,7 +12,7 @@ Generate kubeconfig for user
 
  To generate a new kubeconfig for given user and groups, use the --user and --group flag. Multiple --group flags is allowed. The group kubevela:client is added to the groups by default. The identity in the current kubeconfig should be able to approve CertificateSigningRequest in the kubernetes cluster. See https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/ for details.
 
- To generate a kubeconfig based on existing ServiceAccount in your cluster, use the --serviceaccount flag. The corresponding secret token and ca data will be embedded in the generated kubeconfig, which allows you to act as the serviceaccount.
+ To generate a kubeconfig based on existing ServiceAccount in your cluster, use the --serviceaccount flag. The token and ca data will be embedded in the generated kubeconfig, which allows you to act as the serviceaccount. The secrets listed by the ServiceAccount are checked in order, and the first one that is a kubernetes.io/service-account-token secret issued for this ServiceAccount, in its own namespace, is used. Other secret types and missing secrets are skipped. If no listed secret can be used, or none is listed, a new token is requested with the TokenRequest API (this needs permission to create serviceaccounts/token and to get the configmap kube-root-ca.crt in the namespace of the ServiceAccount). The command stops with an error if a listed secret is in another namespace or is a token for another ServiceAccount.
 
 ```
 vela auth gen-kubeconfig
@@ -41,7 +41,7 @@ vela auth gen-kubeconfig
   -g, --group --user            The groups of the generated kubeconfig. This flag only works when --user is set. It will be embedded as the Organization in the X509 certificate.
   -h, --help                    help for gen-kubeconfig
   -n, --namespace string        The namespace of the serviceaccount. This flag only works when --serviceaccount is set.
-      --serviceaccount --user   The serviceaccount of the generated kubeconfig. If set, a kubeconfig will be generated based on the secret token of the serviceaccount. Cannot be set when --user presents.
+      --serviceaccount --user   The serviceaccount of the generated kubeconfig. If set, a kubeconfig will be generated from the serviceaccount's own token secret, or from a newly requested token when it lists no usable token secret. Cannot be set when --user presents.
   -u, --user string             The user of the generated kubeconfig. If set, an X509-based kubeconfig will be intended to create. It will be embedded as the Subject in the X509 certificate.
 ```
 

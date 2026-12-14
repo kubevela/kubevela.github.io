@@ -29,16 +29,25 @@ vela def show [flags]
 > vela show webservice --location zh --i18n https://kubevela.io/reference-i18n.json
 6. Show doc for a specified revision, it must exist in control plane cluster:
 > vela show webservice --revision v1
+   A semantic version (spec.version of the definition) selects the matching revision:
+> vela show webservice --revision 1.2.3
+   A partial version selects the highest matching version (3.1 -> highest 3.1.x, 3 -> highest 3.x.x).
+   For a definition that sets spec.version, a bare number (3, v3) is its major version:
+> vela show webservice --revision 3.1
+> vela show webservice --revision v3
 7. Generate docs for all capabilities into folder $HOME/.vela/reference/docs/
 > vela show
 8. Generate all docs and start a doc server
 > vela show --web
+9. Start the doc server on the page of a specified revision or version of a definition:
+> vela show webservice --web --revision 1.2.3
 
 ```
 
 ### Options
 
 ```
+      --address string     the address the --web doc site listens on (port 18081). Defaults to loopback; use 0.0.0.0 to serve every network interface (default "127.0.0.1")
   -e, --env string         specify environment name for application
       --format string      specify format of output data, by default it's a pretty human readable format, you can specify markdown(md)
   -h, --help               help for show
@@ -46,7 +55,7 @@ vela def show [flags]
   -l, --location string    specify the location for of the doc generated from definition, now supported options 'zh', 'en'. 
   -n, --namespace string   specify the Kubernetes namespace to use
   -p, --path string        Specify the path for of the doc generated from definition.
-  -r, --revision string    Get the specified revision of a definition. Use def get to list revisions.
+  -r, --revision string    Get the specified revision of a definition: a revision number (2, v2) or a semantic version from spec.version (1.2.3, v1.2.3). A partial version (3, 3.1) selects the highest matching version; for a definition that sets spec.version, a bare number is its major version. With --web, opens the page of that revision. Use def get to list revisions.
       --web                start web doc site
 ```
 

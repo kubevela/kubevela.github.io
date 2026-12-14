@@ -21,7 +21,15 @@ Create the config in **Admin Dashboard > Global Configs** to share it with every
 
 You can set the URL of your private repository in the `URL` field. If your repository has set up the HTTP basic authentication, you can set the `Username` and `Password` for it.
 
-For a self-signed certificate, paste the CA into **CaFile**.
+KubeVela checks the repository when the config is saved, and verifies its TLS certificate. For a repository whose certificate is self-signed, or signed by a private CA, paste the CA bundle into **CaFile**, or the config goes to `Error`. The check:
+
+- fetches the repository's `index.yaml` over `http` or `https` only, from an address the [workflow HTTP deny lists](../../../platform-engineers/system-operation/workflow-http-protection.md) allow (never loopback or a metadata address), and not through `HTTP_PROXY` or `HTTPS_PROXY`;
+- refuses an index larger than 64 MiB;
+- sends the credentials only to the repository's own scheme, host and port: a redirect elsewhere drops them.
+
+A Helm application on an `https` repository whose index lists a chart at an `http` URL fails to render.
+
+Upgrading from v1.11: see [Helm repositories and releases](../../../upgrade-guides/v1.12/index.md#helm-repositories).
 
 ![config](https://kubevela.io/images/1.6/create-config.jpg)
 

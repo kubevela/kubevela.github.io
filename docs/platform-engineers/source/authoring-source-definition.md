@@ -16,7 +16,7 @@ A source can import a fixed set of packages, narrower than a component's:
 | `vela/velaconfig` | KubeVela Configs |
 | `vela/base64`, `vela/cue` | Helpers |
 
-`vela/helm`, `vela/addon` and `vela/config` are not available to a source. CUE standard library packages and external packages load as they do elsewhere.
+`vela/helm`, `vela/addon` and `vela/config` are not available to a source. `vela/kube` reads are held to the Application's namespace and the namespaces that grant it, as for every definition (see [Tenant Isolation](../auth/tenant-isolation.md#reads)), and `vela/http` takes `GET`, `HEAD` and `POST`. CUE standard library packages and external packages load as they do elsewhere.
 
 Before writing your own, check whether a [built-in source](./built-in-sources.md) already does the job.
 
@@ -73,6 +73,16 @@ template: {
 	}
 }
 ```
+
+The ConfigMap is in `kube-system`, so on the hub this source reads it only for Applications whose namespace `kube-system` grants a read (see [Tenant Isolation](../auth/tenant-isolation.md#grants)):
+
+```shell
+kubectl annotate namespace kube-system definition.oam.dev/readable-from=team-a
+```
+
+That grant covers every namespaced type in `kube-system` except Secrets. `definition.oam.dev/readable-except` lists the types it leaves out, so a ConfigMap-only grant has to list every other type; keeping such facts in a namespace of their own is simpler.
+
+On a managed cluster (`context.cluster` other than `local`), grants do not apply: the read is allowed only in a namespace the Application's topology places it into there, and `kube-system` counts only for an Application in `kube-system` on the hub. To read a fact per managed cluster, keep it in the namespace the Application is placed into; to read it from the hub, leave `cluster` out of `$params`.
 
 Apply it with `vela def apply`, not `kubectl apply`, because the file uses the `vela def` CUE format:
 
@@ -199,7 +209,7 @@ $internal: {
 }
 ```
 
-Admission derives the key again and rejects a definition whose block does not match, so it cannot be edited by hand. The scope of sharing follows from what the template reads:
+Admission derives the key again and rejects a definition whose block does not match, so it cannot be edited by hand. `$internal` may hold only `key` and `keyInputs`. The scope of sharing follows from what the template reads:
 
 | The template reads | Cache entries | Shared by |
 |---|---|---|
@@ -216,6 +226,16 @@ The effective identity of an entry is the readable key plus a hash of the templa
 With the `AuthenticateApplication` gate on, the identity also includes the user the Application runs as, so a value one user may read is not served to another Application in the same namespace.
 
 This design removes a class of bug where a key left out a discriminating input and a second Application received the first one's data.
+
+### Reading context so the key can see it {#reading-context}
+
+The key can only include what the scan can attribute, so `vela def apply` and admission refuse a template that reads `context` any other way:
+
+- Read each field as `context.<field>`, and `appLabels` or `appAnnotations` at a literal key (`context.appLabels["team"]`). Binding the whole `context` to another name, indexing it directly, wrapping it in parentheses, iterating over it or interpolating it is refused, with an error that says to read the field you need. A field of your own named `context` inside a struct is fine.
+- No top-level field may have a computed name, or be named `context` through an alias, since a top-level field of that name unifies with the context. The same holds for the fields a top-level embedding adds.
+- A top-level embedding must be a struct literal, a comprehension, or a name the template declares (a definition, hidden field or `let`), so the scan can see every field it adds. Any other embedding is refused.
+
+When it runs, the template sees only the `context` fields its `keyInputs` name (for an indexed input, only that key) and `context.name`, so it cannot depend on a value that does not separate cache entries.
 
 ## Restrict where a definition is usable
 

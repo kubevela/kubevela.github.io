@@ -153,7 +153,7 @@ The fetch is a shallow clone over https, refused above 50 MiB, with no submodule
 | `--tag-format` | git | `{name}-{version}` (the default) or `v{version}`. |
 | `--token`, `--token-stdin` | git | A token for a private repository, sent over https. |
 
-The registry name becomes part of a Secret name, so it must be a lowercase RFC 1123 subdomain, for example `catalog` or `team-a.crates`. Read secrets from stdin: `--password` and `--token` are visible in the process list and your shell history.
+The registry name becomes part of a Secret name, so it must be a lowercase RFC 1123 subdomain, for example `catalog` or `team-a.crates`. Read secrets from stdin: `--password` and `--token` are visible in the process list and your shell history. A URL that carries a username or password, such as `https://user:token@host/...`, is refused: pass them with the flags, which keep them in the Secret rather than in the registry's record.
 
 ### Example: private packages on GHCR
 

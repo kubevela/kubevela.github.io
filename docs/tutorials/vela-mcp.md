@@ -268,7 +268,7 @@ Server flags go after `vela mcp config` so they are part of the printed entry:
 | Flag | Effect |
 |---|---|
 | (none) | Read and plan tools only. Nothing in the cluster can change. |
-| `--namespace team-a` | Read Applications, resources and logs only in `team-a`. Repeat the flag for more namespaces. Definitions, addons and clusters stay readable. |
+| `--namespace team-a` | Read Applications, resources and logs only in `team-a`. Repeat the flag for more namespaces. Definitions in `vela-system`, addons and clusters stay readable; a definition you hand to a plan tool must name no namespace, `vela-system` or a listed one. |
 | `--allow-write` | Add `apply_application`. On its own it never writes: it returns the Application YAML for you to commit to your delivery repository. |
 | `--allow-write --direct-namespace dev` | Also allow writes straight to the cluster in `dev`, each one confirmed by you in the client. |
 | `--as jane@example.com --as-group team-a` | Act as that user and group, as `kubectl --as` does, to see what their agent could read. Your own identity needs RBAC to impersonate them. |
@@ -334,8 +334,11 @@ writes are refused in every namespace the pattern matches.
 
 **Results from a managed cluster carry an identity warning.**
 cluster-gateway is not forwarding your identity, so reads in that cluster run as the
-credential stored for it. Enable the gateway's `ClientIdentityPenetration` feature gate to
-read as yourself.
+credential stored for it. Enable the gateway's `ClientIdentityPenetration` feature gate
+(`authentication.enabled`) to read as yourself. With authentication off, a kubeconfig from
+`vela auth gen-kubeconfig` (group `kubevela:client`) already reads as you while
+`multicluster.clusterGateway.clientGroupIdentityPenetration` is on, but the warning still shows,
+since `vela mcp` judges it from the feature gate alone.
 
 ## Learn more
 

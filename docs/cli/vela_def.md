@@ -37,7 +37,9 @@ Manage X-Definitions for extension.
 * [vela def init](vela_def_init.md)	 - Init a new definition
 * [vela def init-module](vela_def_init-module.md)	 - Initialize a new definition module.
 * [vela def list](vela_def_list.md)	 - List definitions.
+* [vela def list-deprecated](vela_def_list-deprecated.md)	 - List deprecated and retired definitions.
 * [vela def list-module](vela_def_list-module.md)	 - List all definitions in a Go module.
+* [vela def publish-module](vela_def_publish-module.md)	 - Publish a definition module to an OCI registry or a Helm chart repository, for crate lines to install.
 * [vela def render](vela_def_render.md)	 - Render X-Definition.
 * [vela def show](vela_def_show.md)	 - Show the reference doc for a component, trait, policy or workflow.
 * [vela def test](vela_def_test.md)	 - Run CUE definition tests.
