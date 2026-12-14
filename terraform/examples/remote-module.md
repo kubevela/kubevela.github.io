@@ -5,7 +5,7 @@ description: Run Terraform kept in a git repository, pinned to a tag, with a sub
 
 Rather than inline HCL, a Configuration can point at a git repository: `remote` is the repository, `path` the directory holding the root module, and `gitRef` the branch, tag or commit to check out. The controller clones it in an init container before Terraform runs.
 
-This one uses the `random` module in terraform-controller's own repository, pinned to the `v0.9.1` tag, so it needs no credentials and the module can't change under you.
+This one uses the `random` module in terraform-controller's own repository, pinned to the `v0.9.2` tag, so it needs no credentials and the module can't change under you.
 
 ## 1. Apply it
 
@@ -21,7 +21,7 @@ spec:
   remote: https://github.com/kubevela/terraform-controller.git
   path: examples/tf-native/random
   gitRef:
-    tag: v0.9.1
+    tag: v0.9.2
   inlineCredentials: true
   writeConnectionSecretToRef:
     name: random-remote-conn
