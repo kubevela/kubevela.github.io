@@ -163,7 +163,7 @@ template: {
 
 ## UI hints
 
-A `// +ui:<key>=<value>` line tells VelaUX how to render the parameter in the form it builds from the definition. Put one hint per line, next to `+usage`. KubeVela copies the hints into the `x-vela-ui` extension of the parameter's OpenAPI schema, and applies them to the default UI schema it generates for VelaUX. An unknown key is ignored. The hints need KubeVela 1.12 and a VelaUX that reads them; every key is listed in [`+ui:` markers](/velaux/guides/extend/ui-schema#ui-markers).
+A `// +ui:<key>=<value>` line tells VelaUX how to render the parameter in the form it builds from the definition. Put one hint per line, next to `+usage`. KubeVela copies the hints into the `x-vela-ui` extension of the parameter's OpenAPI schema, and applies them to the default UI schema it generates for VelaUX. An unknown key is ignored. The hints need KubeVela 1.12, and VelaUX v1.12.0 for `showWhen`, `optionLabel`, `requiresAddon`, `generate`, `docs` and `oneOf`.
 
 ```cue
 template: {
@@ -188,23 +188,15 @@ template: {
 }
 ```
 
-| Hint | Value | Effect |
-| --- | --- | --- |
-| `type` | A VelaUX widget name, such as `Input`, `Password`, `Select`, `Switch` or `KV` | Overrides the widget the field's type implies |
-| `label` | Text | The field's label, in place of its capitalised name |
-| `placeholder` | Text | Shown in an empty input |
-| `error` | Text | The message shown when a value fails the field's constraints, in place of one naming the raw constraint |
-| `section` | A section name | Shows the field in that collapsible section of the form |
-| `advanced` | None, or `true` | Puts the field behind the Advanced toggle. Once any field in a form sets it, only those that do are hidden |
-| `hidden` | None, or `true` | Leaves the field out of the form |
-| `order` | A number | Places the field at that position among its siblings, ahead of declaration order |
-| `colSpan` | A number | The field's width in the form's responsive layout |
-| `format` | `table` | Lays out a list of structs as a table, one row per item |
-| `rowKey` | A field name | For a list, the field that identifies a row: unique, and the row's title |
-| `itemLabel` | A field name | For a list, the field that titles each item |
-| `optionsFrom` | `configs:<template>`, `clusters` or `envs` | Reads the field's choices when the form opens |
-| `suggest` | Comma-separated values | Offers these values without limiting the field to them |
-| `expression` | `never` | The field must be a literal value, even in an Application that uses `$( )` expressions |
+The hints are:
+
+- layout: `label`, `placeholder`, `section`, `order`, `colSpan`, `advanced`, `hidden`, `format`, `rowKey`, `itemLabel`;
+- input: `type`, `suggest`, `optionsFrom`, `optionLabel`, `generate`, `error`, `expression`, `docs`;
+- behaviour: `showWhen`, which shows a field only while another has a value, `requiresAddon`, which holds a field or one choice back until an addon is enabled, and `oneOf`, which draws a choice between structs as a choice of sub-form.
+
+What each one draws, with examples, is in [`+ui:` markers](/velaux/guides/extend/ui-schema#ui-markers).
+
+KubeVela checks a hint against the parameter before it writes it, and drops one it cannot honour rather than failing the definition: a `showWhen` that does not parse, names a field not in scope, or sits on a required field; an `optionLabel` or per-choice `requiresAddon` for a value the field does not offer; a `generate` other than `password`, `hex32` or `bcrypt`; and a `docs` that is not an http or https URL. The `x-vela-ui` extension and the generated UI schema carry the same, checked hints.
 
 ## Next
 
