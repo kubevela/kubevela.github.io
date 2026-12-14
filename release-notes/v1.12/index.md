@@ -4,7 +4,7 @@ sidebar_label: Overview
 description: Status, releases and pre-releases of KubeVela v1.12.
 ---
 
-**Status:** In development. The `release-1.12` branch is cut and v1.12.0-alpha.4 is published; v1.12.0 is not released yet.
+**Status:** Supported. **GA:** 2026-12-14.
 
 **Upgrade guide:** [Upgrade from v1.11 to v1.12](../../upgrade-guides/v1.12/index.md)
 
@@ -12,7 +12,7 @@ description: Status, releases and pre-releases of KubeVela v1.12.
 
 | Version | Date | Summary |
 | ------- | ---- | ------- |
-| [v1.12.0](./v1.12.0.md) | Unreleased | Config templates and configs become `ConfigTemplate` and `Config` resources; SourceDefinition, module and addon components, CEL expressions and `forEach` workflow steps; vela-core manages its own serving certificates. |
+| [v1.12.0](./v1.12.0.md) | 2026-12-14 | Config templates and configs become `ConfigTemplate` and `Config` resources; SourceDefinition, module and addon components, CEL expressions and `forEach` workflow steps; vela-core manages its own serving certificates. |
 
 ## Pre-releases
 
