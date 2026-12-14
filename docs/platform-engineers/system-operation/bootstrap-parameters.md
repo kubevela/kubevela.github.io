@@ -124,7 +124,7 @@ The limits on HTTP requests from workflow steps and definitions are set by `--ma
 
 ## Environment Variables
 
-The chart's `extraEnvs` value adds environment variables to the vela-core container. It takes Kubernetes `EnvVar` entries, so a value can be written out or read with `valueFrom`. A common use is an outbound proxy for the registries, Helm repositories and HTTP steps vela-core reaches, and a Go memory limit that follows the container's own:
+The chart's `extraEnvs` value (v1.11+) adds environment variables to the vela-core container. It takes Kubernetes `EnvVar` entries, so a value can be written out or read with `valueFrom`. A common use is an outbound proxy for the registries, Helm repositories and HTTP steps vela-core reaches, and a Go memory limit that follows the container's own:
 
 ```yaml
 extraEnvs:

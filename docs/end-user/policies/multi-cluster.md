@@ -382,7 +382,7 @@ spec:
 
 ## Send each component to its own clusters
 
-A `deploy` step sends every component to every cluster its policies select. When components belong in different places, such as a frontend in each region and its API only on the hub, the `deploy-components` step (v1.12+) names the topology policies for each component:
+A `deploy` step sends every component to every cluster its policies select. When components belong in different places, such as a frontend in each region and its API only on the hub, the `deploy-components` step (v1.11+) names the topology policies for each component:
 
 ```yaml
 apiVersion: core.oam.dev/v1beta1
@@ -438,7 +438,7 @@ A name in `components` that is not a component of the Application fails the step
 component(s) not found in application: fronted
 ```
 
-A policy name the Application does not declare fails the step the same way. A component may be listed twice, with different `policies`, and is deployed for each entry.
+A policy name the Application does not declare fails the step once its retries run out, with `policy <name> not found` in its message. A component may be listed twice, with different `policies`, and is deployed for each entry.
 
 The step's parameters are in the [`deploy-components` reference](/docs/next/reference/definitions/workflowstep/deploy-components/).
 

@@ -89,7 +89,7 @@ vela logs vela-app-with-sidecar --container count-log
 </details>
 ## Give the sidecar its own ports
 
-From v1.12, `ports` declares the ports the sidecar listens on, as `containerPort` (with an optional `name`, `protocol`, which defaults to `TCP`, and `hostPort`). This example runs a metrics exporter beside the main container, declares its port, and puts both ports behind one Service with the `expose` trait:
+From v1.11.1, `ports` declares the ports the sidecar listens on, as `containerPort` (with an optional `name`, `protocol`, which defaults to `TCP`, and `hostPort`). This example runs a metrics exporter beside the main container, declares its port, and puts both ports behind one Service with the `expose` trait:
 
 ```yaml
 apiVersion: core.oam.dev/v1beta1
