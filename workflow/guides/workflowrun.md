@@ -9,7 +9,7 @@ A WorkflowRun runs a list of workflow steps once, outside any Application: a rel
 WorkflowRuns are reconciled by the `vela-workflow` controller, not by vela-core. Install it from its chart or the `vela-workflow` addon: see [Install](../getting-started/install.md).
 
 :::caution
-The `vela-workflow` addon runs workflow v0.7 (addon version `v0.7.3`), while KubeVela 1.12 runs workflow v0.8 inside vela-core. The 0.8 step features, such as `forEach` and `$( )` expressions, work in a WorkflowRun only under a 0.8 controller: install the `vela-workflow` chart at `0.8.0-alpha.3` or later. A 0.7 controller doesn't know them, and its WorkflowRun CRD drops the fields.
+The `vela-workflow` addon runs workflow v0.7 (addon version `v0.7.3`), while KubeVela 1.12 runs workflow v0.8 inside vela-core. The 0.8 step features, such as `forEach` and `$( )` expressions, work in a WorkflowRun only under a 0.8 controller: install the `vela-workflow` chart at `0.8.0` or later. A 0.7 controller doesn't know them, and its WorkflowRun CRD drops the fields.
 :::
 
 The example below uses `apply-app`, which applies a KubeVela Application, so it also needs KubeVela installed.
@@ -159,8 +159,49 @@ Steps behave as they do in an Application: suspend and resume, step groups, `dep
 
 - **Which steps you can use.** Each step in the [step reference](/workflow/next/reference/definitions/workflowstep/) has a **Scope** section. A WorkflowRun can use the steps marked "valid in both Application and WorkflowRun" or "only valid in WorkflowRun". Steps that work on an Application's components, such as `deploy` and `apply-component`, need an Application and don't work here. In a [custom step](authoring/step-definition.md), you can't use the [application operations](/docs/next/reference/providers/step/op/).
 - **`workflowRef`.** Instead of listing steps in `workflowSpec`, you can run a `Workflow` object by name. If you set both, the steps in `workflowSpec` win. If both the WorkflowRun and the Workflow set `mode`, the WorkflowRun's `mode` wins. The Workflow is looked up in the WorkflowRun's namespace, then in `vela-system`: see [Share a Workflow from vela-system](#share-a-workflow-from-vela-system).
+- **Step types from crates.** A step can name a step type a crate installed, as `<crate>/<line>/<name>`: see [Step types from crates](#step-types-from-crates).
 - **`context`.** Steps and `if` conditions read the context described below, and you can add your own values to it.
 - **`vela workflow`.** The `vela workflow` commands (`suspend`, `resume`, `terminate`, `restart`, `logs`) work on WorkflowRuns too; only `rollback` is for Applications alone. They look for an Application with the name first, then a WorkflowRun; pass `--type workflow` to go straight to the WorkflowRun.
+
+### Step types from crates {#step-types-from-crates}
+
+KubeVela's [crates](/docs/next/platform-engineers/crate/intro) install definitions in versioned lines, and a WorkflowRun step can use a workflow step a crate installed, written as `<crate>/<line>/<name>`, as an Application names it. KubeVela installs the crate; the WorkflowRun only reads what is installed, so this needs KubeVela on the same cluster, or definitions applied as KubeVela installs them.
+
+```yaml
+apiVersion: core.oam.dev/v1alpha1
+kind: WorkflowRun
+metadata:
+  name: notify
+  namespace: default
+spec:
+  workflowSpec:
+    steps:
+      - name: announce
+        type: kit/v1/note
+        properties:
+          message: released
+```
+
+- The definition is looked up in the WorkflowRun's namespace, then in `vela-system`, under the name the crate stored it as (`kit-v1-note`, shortened with a hash when it would be too long).
+- What is found must carry the crate's identity (`spec.crate`, `spec.apiVersion` and the crate's labels and annotation), so a definition you wrote yourself under the same name is refused rather than run.
+- Top-level steps, steps in a step group and `forEach` steps all accept a crate reference.
+- A version pin (`kit/v1/note@v2`) is not supported in a WorkflowRun: no definition is found.
+
+When the step type is missing, the message says what is installed:
+
+```text
+no definition kit/v1/note: crate kit is not installed
+no definition kit/v1/note: crate kit has no line v1 installed (installed: v2)
+no definition kit/v1/note: line v1 of crate kit has no workflow step note
+```
+
+A bare name that matches no definition, while crates have installed a step of that name, lists the references you probably meant:
+
+```text
+no definition named "note"; crate-backed definitions of that name: kit/v1/note, kit/v2/note; use {crate}/{apiVersion}/{name} (Form 3)
+```
+
+This needs workflow 0.8.0 and its WorkflowStepDefinition CRD, which carries `spec.crate` and `spec.apiVersion`. An older CRD drops both fields, and every crate reference is then refused: apply the CRDs when you upgrade, as [Upgrade](../getting-started/install.md#upgrade) shows.
 
 ### Context
 
