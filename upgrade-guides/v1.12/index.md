@@ -876,7 +876,7 @@ writes, to its own namespace and what an administrator grants. The rules are in
 [Tenant Isolation](/docs/next/platform-engineers/auth/tenant-isolation/); the sections below say what each means for an upgrade.
 
 Each rule has a `--legacy-*` flag (chart `legacy.*`) taking `off`, `audit` or `on`. On v1.12 they
-default to `off`, so the new rule applies. The v1.11 and v1.10 patch releases that carry them<!-- pending kubevela#7916 (release-1.11), #7915 (release-1.10) --> take the same
+default to `off`, so the new rule applies. The v1.11 and v1.10 patch releases that carry them take the same
 flags (v1.10 has no `--legacy-platform-policy-helm`) defaulting to `audit`: the old behaviour stays,
 and each use that v1.12 will refuse is reported in the `kubevela_legacy_behaviour_total` metric, a log
 line and a Warning Event on the Application. Run that release for a while and fix what it reports.

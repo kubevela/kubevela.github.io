@@ -14,7 +14,7 @@ KubeVela maintains the last two minor releases; see [Release Process and Cadence
 
 | Version | GA date | Latest release | Status | Kubernetes | Upgrade guide |
 | ------- | ------- | ------------ | ------ | ---------- | ------------- |
-| [v1.12.x](./v1.12/index.md) | Unreleased | v1.12.0-alpha.2 (pre-release) | In development | Tested with v1.37; `>= v1.25` implied by CEL rules, not tested | [v1.11 to v1.12](../upgrade-guides/v1.12/index.md) |
+| [v1.12.x](./v1.12/index.md) | Unreleased | v1.12.0-alpha.4 (pre-release, 2026-12-04) | In development | Tested with v1.37; `>= v1.25` implied by CEL rules, not tested | [v1.11 to v1.12](../upgrade-guides/v1.12/index.md) |
 | [v1.11.x](./v1.11/index.md) | 2026-07-20 | [v1.11.2](./v1.11/v1.11.2.md) | Supported | Tested with v1.31 | [v1.10 to v1.11](../upgrade-guides/v1.11/index.md) |
 | [v1.10.x](./v1.10/index.md) | 2025-02-05 | [v1.10.10](./v1.10/v1.10.10.md) | Supported | Tested with v1.29; from v1.10.4 built on the v1.31 libraries and tested with v1.31 | [v1.9 to v1.10](../upgrade-guides/v1.10/index.md) |
 | [v1.9.x](./v1.9/index.md) | 2023-06-15 | [v1.9.15](./v1.9/v1.9.15.md) | End of life | Tested with v1.26 | [v1.8 to v1.9](../upgrade-guides/v1.9/index.md) |
@@ -25,7 +25,7 @@ Releases before v1.9 are documented only on [GitHub Releases](https://github.com
 
 | Version | Go | CUE | `k8s.io/client-go` | `controller-runtime` | `kubevela/workflow` |
 | ------- | -- | --- | ------------------ | -------------------- | ------------------- |
-| v1.12.0 (release-1.12) | 1.27.1 | v0.14.1 | v0.37.1 | v0.25 | v0.8.0-alpha.2 |
+| v1.12.0 (release-1.12) | 1.27.1 | v0.14.1 | v0.37.1 | v0.25 | v0.8.0 |
 | v1.11.2 | 1.23.8 | v0.14.1 | v0.31.10 | v0.19.7 | v0.7.3 |
 | v1.11.1 | 1.23.8 | v0.14.1 | v0.31.10 | v0.19.7 | v0.7.3 (pre-release commit) |
 | v1.11.0 | 1.23.8 | v0.14.1 | v0.31.10 | v0.19.7 | v0.7.2 |
@@ -44,12 +44,12 @@ Workflow, VelaUX, Terraform, Cluster Gateway, Prism and the addons have their ow
 
 | KubeVela | [Workflow](/workflow/getting-started/introduction) | [Cluster Gateway](/cluster-gateway/getting-started/introduction) | [Terraform](/terraform/getting-started/introduction) controller | [VelaUX](/velaux/getting-started/introduction) addon | [Prism](/prism/getting-started/introduction) addon |
 | -------- | -------- | --------------- | ------------------------ | ------------- | ------------- |
-| v1.12 | [0.8](/workflow/next/getting-started/introduction) | v1.10.0 | v0.9.1 | v1.9.5 | v1.7.0 |
+| v1.12 | [0.8](/workflow/next/getting-started/introduction) | v1.10.0 | v0.9.2 | v1.9.5 | v1.7.0 |
 | v1.11 | [0.7](/workflow/getting-started/introduction) | v1.9.2 from v1.11.2 (v1.9.0-alpha.2 before) | v0.8.2 from v1.11.2 (a v0.8.1 pre-release commit before) | v1.9.5 | v1.7.0 |
 | v1.10 | [0.6](/workflow/0.6/getting-started/introduction) | v1.9.2 from v1.10.10 (v1.9.0-alpha.2 before) | v0.8.2 from v1.10.10 (v0.8.0, then a v0.8.1 pre-release commit from v1.10.4) | v1.9.5 | v1.7.0 |
 | v1.9 | [0.6](/workflow/0.6/getting-started/introduction) | v1.9.0-alpha.2 | v0.8.0 from v1.9.7 (v0.7.10, then v0.7.11 from v1.9.2) | v1.9.5 | v1.7.0 |
 
-Workflow, Cluster Gateway and the Terraform controller are the versions vela-core is built with, as of the latest patch of each line (v1.12.0-alpha.3, v1.11.2, v1.10.10, v1.9.15); where a patch changed one, the cell says which. Cluster Gateway's is the image in the vela-core chart, which is the gateway that runs. VelaUX, Prism and the other [addons](/addons/catalog) come from the addon catalog, so their version is whatever the catalog holds when you enable them. The Cluster Gateway, Terraform, VelaUX, Prism and Addons sections describe the current release only.
+Workflow, Cluster Gateway and the Terraform controller are the versions vela-core is built with, as of the latest patch of each line (v1.12.0-alpha.4, v1.11.2, v1.10.10, v1.9.15); where a patch changed one, the cell says which. Cluster Gateway's is the image in the vela-core chart, which is the gateway that runs. VelaUX, Prism and the other [addons](/addons/catalog) come from the addon catalog, so their version is whatever the catalog holds when you enable them. The Cluster Gateway, Terraform, VelaUX, Prism and Addons sections describe the current release only.
 
 ## How the notes are organised
 
