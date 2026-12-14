@@ -18,6 +18,8 @@ Grant privileges for user
 
  If --kubeconfig is set, the user/serviceaccount information in the kubeconfig will be used as the identity to grant privileges. Groups will be ignored.
 
+ Privileges granted with --for-cluster on a managed cluster apply to requests that cluster-gateway sends as the caller: those of users in the group kubevela:client (the kubeconfigs vela auth gen-kubeconfig generates for a user), unless the chart value multicluster.clusterGateway.clientGroupIdentityPenetration is false, and all requests when authentication.enabled is true.
+
 ```
 vela auth grant-privileges
 ```
