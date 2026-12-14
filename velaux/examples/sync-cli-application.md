@@ -94,7 +94,7 @@ Expected output:
 
 In the console, it's on the **Applications** list like any other, with its status, instances and revisions.
 
-To have Applications in a namespace land in a project of your choosing, create that project's environment for the namespace first; see [Projects](../guides/users/projects.md#creating-environments-for-the-project).
+To have Applications in a namespace land in a project of your choosing, create that project's environment for the namespace first; see [Projects](../guides/users/projects.md#environments).
 
 ## 3. Delete it from the CLI
 

@@ -4,7 +4,7 @@ title:  SSO Login
 
 VelaUX has two ways to sign in: local login, with a username and password stored in VelaUX, and single sign-on (SSO) through [Dex](https://dexidp.io/). Dex connects to many identity providers, such as GitHub, GitLab, LDAP, Google, OIDC and SAML.
 
-A new installation uses local login. A platform administrator switches it to SSO in **Admin Dashboard > Settings**. This guide sets up SSO with a GitHub connector and an LDAP connector.
+A new installation uses local login. A platform administrator switches it to SSO in **Settings** under **Admin** in the user menu. This guide sets up SSO with a GitHub connector and an LDAP connector.
 
 ## How SSO users map to VelaUX users
 
@@ -22,7 +22,7 @@ That is all VelaUX needs: it reads the Dex configuration from the `dex-config` S
 
 ## Configure a Dex connector
 
-You need at least one connector before you can switch to SSO. Connectors are configs of the **Dex Connector** template, under **Admin Dashboard > Global Configs**.
+You need at least one connector before you can switch to SSO. Connectors are configs of the **Dex Connector** template, under **Global Configs** under **Admin** in the user menu.
 
 ### GitHub connector
 
@@ -30,7 +30,7 @@ You need at least one connector before you can switch to SSO. Connectors are con
 
    VelaUX needs an address your users' browsers can reach, and that address is the callback URL you register with GitHub. GitHub sends the browser back to it after login, so it does not have to be reachable from the internet, only from your users' machines.
 
-2. In **Admin Dashboard > Global Configs**, create a **Dex Connector** config of type `GitHub`. Set the **Client ID** and **Client Secret** from the OAuth App, and set the **Redirect URI** to the same `<VelaUX address>/dex/callback`.
+2. In **Global Configs** under **Admin** in the user menu, create a **Dex Connector** config of type `GitHub`. Set the **Client ID** and **Client Secret** from the OAuth App, and set the **Redirect URI** to the same `<VelaUX address>/dex/callback`.
 
 ![alt](https://kubevela.io/images/1.3/intergration.png)
 
@@ -64,8 +64,8 @@ Each connector is stored as a Secret in `vela-system`, and VelaUX passes every o
 
 ## Switch to SSO
 
-1. In **Admin Dashboard > Users**, set the email of each administrator to an address they own in the identity provider. Their SSO login then signs them in as that admin.
-2. In **Admin Dashboard > Settings**, set **User login mode** to **SSO by dex** and set **VelaUX address** to the address your users open VelaUX at.
+1. In **Users** under **Admin** in the user menu, set the email of each administrator to an address they own in the identity provider. Their SSO login then signs them in as that admin.
+2. In **Settings** under **Admin** in the user menu, set **User login mode** to **SSO by dex** and set **VelaUX address** to the address your users open VelaUX at.
 3. Click **Click me to open the dex login page** and check that the Dex page loads and lists your connectors. Fix the connectors before you go on if it does not.
 4. Optionally, set the default projects and project roles for users who sign in through SSO for the first time.
 5. Submit.
