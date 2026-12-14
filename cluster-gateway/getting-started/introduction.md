@@ -35,7 +35,7 @@ How to use multiple clusters from KubeVela lives in the KubeVela docs:
 * [Working with OCM](/docs/next/platform-engineers/system-operation/working-with-ocm), and the [OCM Cluster-Gateway Manager](/addons/catalog/ocm-gateway-manager-addon) addon for clusters registered with Open Cluster Management.
 * [Underlying Mechanism](/docs/next/platform-engineers/auth/advance) of authentication, for how the identity travels through the gateway.
 
-These pages describe Cluster Gateway 1.10.0-alpha.1, the version KubeVela 1.12 ships. [Versions](../reference/versions.md) lists the version each KubeVela release ships and what changed between them.
+These pages describe Cluster Gateway 1.10.0, the version KubeVela 1.12 ships. [Versions](../reference/versions.md) lists the version each KubeVela release ships and what changed between them.
 
 ## Where next
 

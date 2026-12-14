@@ -66,7 +66,7 @@ func printNodes(ctx context.Context, client kubernetes.Interface, label string) 
 ```
 
 ```shell
-go get github.com/oam-dev/cluster-gateway@v1.10.0-alpha.1
+go get github.com/oam-dev/cluster-gateway@v1.10.0
 go mod tidy
 go build -o mc .
 ```
