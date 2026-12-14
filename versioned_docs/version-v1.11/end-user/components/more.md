@@ -8,10 +8,10 @@ KubeVela is programmable, it can be extended easily with [definition](../../gett
 
 There're many out-of-box capabilities installed along with KubeVela controller, refer to the following links to learn more details:
 
-  - [Built-in Component Reference](/docs/reference/definitions/component/)
-  - [Built-in Trait Reference](/docs/reference/definitions/trait/)
-  - [Built-in Policy Reference](/docs/reference/definitions/policy/)
-  - [Built-in Workflow Step Reference](/docs/reference/definitions/workflowstep/)
+  - [Built-in Component Reference](../../../reference/definitions/component/)
+  - [Built-in Trait Reference](../../../reference/definitions/trait/)
+  - [Built-in Policy Reference](../../../reference/definitions/policy/)
+  - [Built-in Workflow Step Reference](../../../reference/definitions/workflowstep/)
 
 ## Extend by Managing Addons
 

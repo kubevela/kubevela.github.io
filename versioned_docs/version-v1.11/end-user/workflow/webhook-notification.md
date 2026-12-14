@@ -2,4 +2,4 @@
 title: Notification
 ---
 
-This docs is converted to [here](/docs/reference/definitions/workflowstep/notification/).
+This docs is converted to [here](../../reference/definitions/workflowstep/notification.md).

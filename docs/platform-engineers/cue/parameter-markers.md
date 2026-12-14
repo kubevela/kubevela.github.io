@@ -192,7 +192,7 @@ The hints are:
 
 - layout: `label`, `placeholder`, `section`, `order`, `colSpan`, `advanced`, `hidden`, `format`, `rowKey`, `itemLabel`;
 - input: `type`, `suggest`, `optionsFrom`, `optionLabel`, `generate`, `error`, `expression`, `docs`;
-- behaviour: `showWhen`, which shows a field only while another has a value, `requiresAddon`, which holds a field or one choice back until an addon is enabled, and `oneOf`, which draws a choice between structs as a choice of sub-form.
+- behaviour: `showWhen`, which shows a field only while a condition on another field holds, `requiresAddon`, which holds a field or one choice back until an addon is enabled, and `oneOf`, which draws a choice between structs as a choice of sub-form.
 
 What each one draws, with examples, is in [`+ui:` markers](/velaux/guides/extend/ui-schema#ui-markers).
 

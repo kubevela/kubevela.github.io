@@ -8,15 +8,14 @@ A [crate](../platform-engineers/crate/intro.md) is a versioned bundle of definit
 The `type: crate` component is alpha in KubeVela 1.12, behind the `EnableCrateComponent` feature gate, which is off by default. Your platform team switches it on:
 
 ```shell
-helm upgrade --install vela-core kubevela/vela-core \
-  -n vela-system --create-namespace --reuse-values \
-  --set featureGates.enableCrateComponent=true
+helm upgrade kubevela kubevela/vela-core -n vela-system --version 1.12.0 --reset-then-reuse-values \
+  --set featureGates.enableCrateComponent=true --wait
 ```
 :::
 
 ## Before you start
 
-You need a crate registry configured on the cluster, and the crate published to it. Registries are added with `vela crate registry add`, and crates published with `vela crate publish`; both are covered in [The crate CLI and registries](../platform-engineers/crate/crate-install.md). `vela crate deploy` installs a crate from the command line instead of an Application, and is covered there too.
+You need a crate registry configured on the cluster, and the crate published to it. Registries are added with `vela crate registry add`, covered in [Crate Registries](../platform-engineers/crate/crate-registry.md), and crates published with `vela crate publish`, covered in [Build and Publish a Crate](../platform-engineers/crate/crate-author.md). `vela crate deploy` installs a crate from the command line instead of an Application, and is covered in [Install and Use a Crate](../platform-engineers/crate/crate-install.md).
 
 ## Installing a crate
 
