@@ -895,6 +895,19 @@ html:not([lang^='zh']) .footer__item:has(.kv-zh-only) {
   background: var(--kv-tint);
 }
 
+/* Release notes: every table spans the content column, so the pages read as
+   one set. */
+html[class*='docs-doc-id-release-notes/'] .markdown table {
+  display: table;
+  width: 100%;
+  max-width: 100%;
+  table-layout: auto;
+}
+
+html[class*='docs-doc-id-release-notes/'] .markdown table td {
+  overflow-wrap: anywhere;
+}
+
 .markdown table th {
   color: var(--kv-ink);
   font-size: 13px;
