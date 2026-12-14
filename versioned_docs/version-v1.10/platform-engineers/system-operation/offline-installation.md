@@ -2,7 +2,7 @@
 title: Air-gapped Installation
 ---
 
-`velad` provides the air-gapped installation experience, it's now the [default installation guide](../../install.mdx#1-install-velad).
+`velad` provides the air-gapped installation experience, see the [standalone installation guide](../../installation/standalone.mdx). VelaD ships KubeVela 1.9.5, so read the [installation overview](../../install.mdx) before using it with this version.
 
 
 ## Images to mirror

@@ -321,6 +321,160 @@ spec:
 
 Use [dry run](../../tutorials/dry-run.md) to see what an Application renders without deploying it.
 
+## Refuse properties with your own messages {#errs}
+
+A parameter's type and constraints already refuse many bad values, such as `int & >=0` refusing a negative number, but the user sees the CUE constraint, not the reason. To give the reason in your own words, add an `errs` list to the template. If any entry is a non-empty string, the Application is refused when it is applied, and each such entry is shown to the user.
+
+Wrap each entry in an `if`, so that it is in the list only when its condition holds. This component renders a ConfigMap and accepts 1 to 10 replicas:
+
+```cue title="sized-config.cue"
+"sized-config": {
+	type: "component"
+	attributes: workload: type: "autodetects.core.oam.dev"
+}
+template: {
+	output: {
+		apiVersion: "v1"
+		kind:       "ConfigMap"
+		metadata: name: context.name
+		data: replicas: "\(parameter.replicas)"
+	}
+	errs: [
+		if parameter.replicas < 1 {"replicas must be at least 1, got \(parameter.replicas)"},
+		if parameter.replicas > 10 {"replicas must be at most 10, got \(parameter.replicas)"},
+	]
+	parameter: replicas: *1 | int
+}
+```
+
+```shell
+vela def apply sized-config.cue
+```
+
+An Application that asks for 0 replicas:
+
+```yaml title="sized.yaml"
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: sized
+spec:
+  components:
+    - name: sized
+      type: sized-config
+      properties:
+        replicas: 0
+```
+
+is refused when you apply it, with the message under `User Errors`:
+
+```shell
+kubectl apply -f sized.yaml
+```
+
+```console
+Error from server: error when creating "sized.yaml": admission webhook "validating.core.oam.dev.v1beta1.applications" denied the request:
+  1) "schematic": cannot create the validation process context of app=sized in namespace=default: evaluate base template app=sized in namespace=default: validation failed for workload sized:
+
+User Errors:
+  replicas must be at least 1, got 0. (requestUID=...)
+```
+
+Only the entries whose condition holds are listed: with `replicas: 20`, the message is `replicas must be at most 10, got 20` alone. With `replicas: 3` the list is empty, and the Application is admitted and renders.
+
+A few more things to know:
+
+- `errs` needs no feature gate. KubeVela renders the component when it admits the Application, so the refusal comes at apply time.
+- Empty strings, and strings of only spaces, are ignored, so an entry that is `""` refuses nothing and is not listed.
+- `errs` must be a list of strings. If it is anything else, KubeVela ignores it and logs a warning in the vela-core controller, so the Application is not refused.
+- A TraitDefinition's template can have an `errs` list too.
+
+## Refuse properties the definition does not declare {#undeclared-parameters}
+
+By default, a property that the component's `parameter` does not declare is accepted and ignored, so a misspelled property name goes unnoticed. With two feature gates on, admission refuses it instead:
+
+- `EnableCueValidation` (beta), which also refuses an Application that leaves out a required parameter;
+- `ValidateUndeclaredParameters` (alpha).
+
+Both are off by default, and `ValidateUndeclaredParameters` does nothing without `EnableCueValidation`. Turn both on in the vela-core chart:
+
+```shell
+helm upgrade kubevela kubevela/vela-core -n vela-system --reuse-values \
+  --set featureGates.enableCueValidation=true \
+  --set featureGates.validateUndeclaredParameters=true
+```
+
+This component declares `greeting`, and optionally `labels`, `ports` and `resources`:
+
+```cue title="greeting-config.cue"
+"greeting-config": {
+	type: "component"
+	attributes: workload: type: "autodetects.core.oam.dev"
+}
+template: {
+	output: {
+		apiVersion: "v1"
+		kind:       "ConfigMap"
+		metadata: {
+			name: context.name
+			if parameter.labels != _|_ {
+				labels: parameter.labels
+			}
+		}
+		data: {
+			greeting: parameter.greeting
+			if parameter.ports != _|_ {
+				ports: "\(len(parameter.ports))"
+			}
+		}
+	}
+	parameter: {
+		greeting: string
+		// A pattern field: any key is declared.
+		labels?: [string]: string
+		ports?: [...{
+			port:  int
+			name?: string
+		}]
+		resources?: {
+			cpu?:    string
+			memory?: string
+		}
+	}
+}
+```
+
+An Application that also sets `replicas`, which the component does not declare:
+
+```yaml title="greeting.yaml"
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: greeting
+spec:
+  components:
+    - name: greeting
+      type: greeting-config
+      properties:
+        greeting: hello
+        replicas: 2
+```
+
+is refused when you apply it:
+
+```console
+Error from server: error when creating "greeting.yaml": admission webhook "validating.core.oam.dev.v1beta1.applications" denied the request:
+  1) "schematic": component "greeting": undeclared parameters: replicas. (requestUID=...)
+```
+
+With either gate off, the same Application is admitted, and `replicas` is ignored.
+
+What the check covers:
+
+- **Top-level property names only.** A field inside a declared property is not checked. With `ports: [{port: 8080, protocol: TCP}]`, or `resources: {cpu: "1", gpu: "1"}`, the Application is admitted, although `protocol` and `gpu` are not declared.
+- **A pattern field accepts any key.** `labels?: [string]: string` declares every key under `labels`, so `labels: {team: payments, any-key-you-like: "yes"}` is admitted.
+- **Component properties only.** Trait, policy and workflow step properties are not checked.
+
 
 ## CUE `Context` for runtime information
 

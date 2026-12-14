@@ -291,7 +291,7 @@ Apply it to `vela-system`, where it is considered for every Application in the c
 vela def apply platform-labels.cue -n vela-system
 ```
 
-A global policy cannot also be listed in `spec.policies`: the Application fails to reconcile with `policy '<name>' is marked as Global and cannot be explicitly referenced in Application spec`. The PolicyDefinition webhook refuses a global policy with a required parameter or a `scope` other than `Application`, and warns when its `priority` is unset (`0`) or above `9999`.
+A global policy cannot also be listed in `spec.policies`: the Application fails to reconcile with `policy '<name>' is marked as Global and cannot be explicitly referenced in Application spec`. Nor can a policy with the same name as a global policy that applies to the Application, such as one in the Application's namespace: the Application fails to reconcile with `policy '<name>' has the same name as a global policy that applies to this Application, so it cannot be explicitly referenced in Application spec`. Give it another name. The PolicyDefinition webhook refuses a global policy with a required parameter or a `scope` other than `Application`, and warns when its `priority` is unset (`0`) or above `9999`.
 
 Two controller flags decide how far a platform's global policies reach. Both are off by default, which makes global policies platform-wide and mandatory:
 

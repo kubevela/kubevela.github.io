@@ -191,7 +191,7 @@ With the default chart values, only Applications in `vela-system` can use the `a
      --set 'definitionRestrictions.overrides.addon.namespaces={vela-system,team-a}'
    ```
 
-2. Make sure that the user who applies the Application has the right to create Applications in `vela-system`. Admission refuses the `addon` component for a user without that right, because the addon Application installs in `vela-system`.
+2. Make sure that the user who applies the Application has the right to create Applications in `vela-system`. Admission refuses the `addon` component for a user without that right, because the addon Application installs in `vela-system`. This holds for every spelling of the type, such as `addon@v1`, and for a definition that extends `addon`.
 
 ```yaml
 apiVersion: core.oam.dev/v1beta1

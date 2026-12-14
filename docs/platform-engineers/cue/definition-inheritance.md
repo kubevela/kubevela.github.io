@@ -348,6 +348,8 @@ component team-web adds to output.spec.template.spec.securityContext, which base
 
 The child can still add fields next to the final one, such as a label on `metadata`. A definition in the middle of a chain can also mark its own fields `+final`. In a trait, `+final` works the same way on `patch` fields.
 
+The same holds for a field the child writes under a condition on what the parent rendered, such as `if $super.output.kind == "Deployment" {...}`. When the condition is true, the child is refused with the same error; when it is false, the field is not written and nothing is refused. A condition on constants is checked when you apply the definition. One that depends on parameters or `context` is checked when an Application renders it.
+
 `+final` works on fields reached through structs. It cannot be put on a field inside a list item, such as one container's `securityContext`, because the check cannot enforce it there. A definition that does this is refused when you apply it:
 
 ```
@@ -478,7 +480,9 @@ If `labels-base` patches the label `managed: "true"`, a workload with the `label
 These fields of the definition are inherited as well. A child that leaves one of them empty gets the parent's:
 
 - ComponentDefinition: `workload`, `podSpecPath`, `revisionLabel` and `childResourceKinds`.
-- TraitDefinition: `appliesToWorkloads`, `conflictsWith`, `workloadRefPath` and `stage`.
+- TraitDefinition: `appliesToWorkloads`, `appliesToComponents`, `conflictsWith`, `workloadRefPath` and `stage`.
+
+A child ComponentDefinition also counts as each definition it extends for a trait's [`appliesToComponents`](../oam/x-definition.md#specappliestocomponents): a trait that lists `webservice` applies to a component of a type that extends `webservice`, however far down the chain.
 
 The trait flags `podDisruptive`, `revisionEnabled`, `manageWorkload` and `controlPlaneOnly` are on for the child when either the child or the parent turns them on, so a child cannot turn one off. `status` composes as described in [Health and status](#health-and-status).
 

@@ -15,6 +15,8 @@ The install namespace is the namespace of the installer Application. KubeVela cr
 
 A namespaced auxiliary object that does not set `metadata.namespace` also goes into the install namespace. An object that sets `metadata.namespace` keeps that namespace. A cluster-scoped object, such as an XRD, stays cluster-scoped. The owned Application `crate-<name>` is always in `vela-system`.
 
+The user who applies the installer Application must have the right to create Applications in `vela-system`, because the owned Application `crate-<name>` is created there. This holds for every install namespace. Admission refuses a `crate` component for a user without that right.
+
 The install namespace must exist before you install. KubeVela does not create it.
 
 You cannot set a different namespace on the component. If you set a `namespace` property, admission rejects the Application.
@@ -277,6 +279,7 @@ Before you uninstall a crate, move all Applications away from its definitions.
 | Error or symptom | Cause | What to do |
 | --- | --- | --- |
 | `crate-as-component is disabled` | The feature gate is off. | Turn the gate on. See [Turn the feature on](./crate-registry.md#turn-the-feature-on). |
+| `installing a crate needs the right to create Applications in namespace "vela-system"` | The user who applies the installer Application cannot create Applications in `vela-system`. | Ask a cluster admin to install the crate, or to give you that right. |
 | `cannot create object: namespaces "team-a" not found` | The install namespace does not exist. | Create the namespace, then install again. |
 | `is not a configured crate registry; configured: [catalog]` | Admission rejected the Application. The `registry` property is not the name of a configured registry. | Use a name from `vela crate registry list`. |
 | `crate registry "photos-store" not found; configured registries: catalog (crate registry not found)` | `vela crate deploy` has a `--registry` name that is not configured. In a workflow step, the registry was deleted after admission, or admission could not read the registries. See [How KubeVela selects the registry](./crate-registry.md#how-kubevela-selects-the-registry). | Use a name from `vela crate registry list`. |

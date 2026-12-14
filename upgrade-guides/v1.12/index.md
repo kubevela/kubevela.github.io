@@ -395,6 +395,41 @@ the immutable-template error until the Job is deleted. Several traits that faile
 render in v1.11 for some inputs (`container-ports`, `init-container`, `k8s-update-strategy`,
 `securitycontext`, `startup-probe`) now render.
 
+## CUE compatibility layer {#cue-compatibility-layer}
+
+A v1.11 to v1.12 upgrade needs no CUE step. Both releases run CUE v0.14.1. The
+[CUE 0.14 compatibility layer](../v1.11/cue-compatibility-layer.md) is the same in v1.12: the same
+six rewrite passes, controller flags and chart values, with the same defaults. It is still on by
+default (`workflow.enableCUEVersionCompatibility: true`), so a definition that relied on it in v1.11
+keeps working in v1.12.
+
+- Applying a definition that uses pre-v0.14 syntax still prints
+  `Warning: CUE template uses legacy syntax that will be auto-upgraded at render time.`
+  Its Applications are admitted and render as before.
+- `vela def compatibility-check definitions` and `vela def compatibility-check applications` report
+  what still relies on the layer. On a v1.12 install, the definitions report also lists the built-in
+  `export-data` and `export-service` workflow steps, for `generic-default-guard-hazard`. Leave them
+  as they are: see [Do not edit built-in definitions in place](#5-do-not-edit-built-in-definitions-in-place).
+  In v1.12 the definitions report also covers SourceDefinitions.
+- If you turn the layer off with `workflow.enableCUEVersionCompatibility=false`, an Application that
+  uses such a definition is refused when it is applied, with the CUE v0.14 error. For a definition
+  that adds lists with `+`:
+
+  ```console
+  Error from server: error when creating "app.yaml": admission webhook "validating.core.oam.dev.v1beta1.applications" denied the request:
+    1) "schematic": cannot create the validation process context of app=legacy-list in namespace=default: evaluate base template app=legacy-list in namespace=default: validation failed for workload legacy-list:
+
+  Template errors:
+    output.data.items: Addition of lists is superseded by list.Concat; see https://cuelang.org/e/v0.11-list-arithmetic. (requestUID=...)
+  ```
+
+  Fix such definitions with `vela def upgrade` before you turn the layer off.
+- Coming from v1.10 or earlier, upgrade to v1.11 first and follow its
+  [Recommended upgrade path](../v1.11/cue-compatibility-layer.md#recommended-upgrade-path): v1.11 is
+  the release that moved from CUE v0.9 to v0.14.
+- A definition template nested deeper than 1,000 levels is refused before any rewrite; see
+  [Definitions, crates and addons](#definitions-crates-and-addons).
+
 ## Helm components
 
 - A `helmchart` release belongs to one Application. Installing a release another Application
