@@ -87,3 +87,43 @@ vela logs vela-app-with-sidecar --container count-log
 ```
 
 </details>
+## Give the sidecar its own ports
+
+From v1.12, `ports` declares the ports the sidecar listens on, as `containerPort` (with an optional `name`, `protocol`, which defaults to `TCP`, and `hostPort`). This example runs a metrics exporter beside the main container, declares its port, and puts both ports behind one Service with the `expose` trait:
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: web-with-exporter
+spec:
+  components:
+    - name: web
+      type: webservice
+      properties:
+        image: nginx
+        ports:
+          - port: 80
+      traits:
+        - type: sidecar
+          properties:
+            name: exporter
+            image: nginx/nginx-prometheus-exporter:1.3.0
+            args: ["--nginx.scrape-uri=http://localhost:80/stub_status"]
+            ports:
+              - name: metrics
+                containerPort: 9113
+            readinessProbe:
+              httpGet:
+                path: /metrics
+                port: 9113
+        - type: expose
+          properties:
+            ports:
+              - port: 80
+                name: http
+              - port: 9113
+                name: metrics
+```
+
+Declaring a port tells Kubernetes and the people reading the pod what the sidecar serves; it does not make the port reachable from outside the pod. A Service does that: `expose` adds one that selects the component's pods and sends each listed `port` to the same port on them, whichever container listens there. Set `hostPort` only when the sidecar must be reached on the node's own address, since two pods on one node cannot share it.

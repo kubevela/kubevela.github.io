@@ -380,6 +380,68 @@ spec:
 
 `deploy-01` waits until the Job has succeeded, so its pods have finished and `status.ready` reads 0. `deploy-02` checks that before running the task in `prod`. Create the `prod` namespace first (`kubectl create namespace prod`).
 
+## Send each component to its own clusters
+
+A `deploy` step sends every component to every cluster its policies select. When components belong in different places, such as a frontend in each region and its API only on the hub, the `deploy-components` step (v1.12+) names the topology policies for each component:
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: shop
+  namespace: examples
+spec:
+  components:
+    - name: frontend
+      type: webservice
+      properties:
+        image: nginx
+    - name: api
+      type: webservice
+      properties:
+        image: nginx
+  policies:
+    - name: topology-hangzhou-clusters
+      type: topology
+      properties:
+        clusterLabelSelector:
+          region: hangzhou
+    - name: topology-local
+      type: topology
+      properties:
+        clusters: ["local"]
+  workflow:
+    steps:
+      - type: deploy-components
+        name: deploy-shop
+        properties:
+          components:
+            - name: frontend
+              policies: ["topology-hangzhou-clusters", "topology-local"]
+            - name: api
+              policies: ["topology-local"]
+```
+
+How it differs from `deploy`:
+
+| | `deploy` | `deploy-components` |
+| --- | --- | --- |
+| Which components | All of them | Only those listed; any other component is not deployed by this step |
+| Where | The clusters every listed policy selects | Per component, the clusters its own `policies` select |
+| Override policies | Applied | Not read: only `topology` policies are. A component with no topology policy among its `policies` goes to the hub (`local`), in the Application's namespace |
+| Order | Concurrent, up to `parallelism` | One apply at a time, in the order of the Application's components |
+| Manual approval | `auto: false` | Not offered: put a `suspend` step before it |
+
+A name in `components` that is not a component of the Application fails the step before anything is applied, naming it:
+
+```text
+component(s) not found in application: fronted
+```
+
+A policy name the Application does not declare fails the step the same way. A component may be listed twice, with different `policies`, and is deployed for each entry.
+
+The step's parameters are in the [`deploy-components` reference](/docs/next/reference/definitions/workflowstep/deploy-components/).
+
 ## Older multi-cluster applications
 
 The `env-binding` policy and `deploy2env` workflow step from KubeVela v1.2 are deprecated but still installed, so existing Applications that use them keep working. Use `topology` and `override` policies with the `deploy` step for new applications.
