@@ -473,7 +473,7 @@ component type crossplane/v1alpha1/xrd is deprecated: addon crossplane@1.0.0, as
 
 ## Render drift
 
-A scenario reads only parameters, so the plan never changes because the cluster did. The templates are a different matter: `template.cue` and `resources/` can read `context.cluster.kubernetesVersion`, `context.cluster.velaVersion` and `context.system.featureGates`, and render differently on a newer hub.
+A scenario reads only parameters, so the plan never changes because the cluster did. The templates are a different matter: `template.cue` and `resources/` can read `context.cluster.kubernetesVersion`, `context.cluster.velaVersion` and `context.system.featureGates` (see [What else `context` holds](addon-cue.md#what-else-context-holds)), and render differently on a newer hub.
 
 Each render records the facts it used on the addon's Application, in the `addons.oam.dev/rendered-with` annotation: the install namespace, the Kubernetes and KubeVela versions, and vela-core's feature gates. `vela addon status` compares them with the hub as it is now:
 
@@ -541,6 +541,7 @@ It refuses the same way while the dependent is still being deleted, telling you 
 | `system.vela` is `>=1.12.0` or higher when there is a `metadata.cue` | error |
 | Every feature gate in `metadata.yaml` and `requirements` is a KubeVela gate | error |
 | An addon importing published crates declares `EnableCrateComponent` | error |
+| `metadata.yaml`'s `version` is a semantic version, which templates can compare through [`context.addon`](addon-cue.md#what-else-context-holds) | warning |
 | A hidden scenario has a `label` | warning |
 | Every scenario is named by an entry (one only the template reads is fine) | warning |
 | A crate member selected in one line has an entry in the other lines that ship it | warning |
