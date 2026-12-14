@@ -904,10 +904,6 @@ html[class*='docs-doc-id-release-notes/'] .markdown table {
   table-layout: auto;
 }
 
-html[class*='docs-doc-id-release-notes/'] .markdown table td {
-  overflow-wrap: anywhere;
-}
-
 .markdown table th {
   color: var(--kv-ink);
   font-size: 13px;
