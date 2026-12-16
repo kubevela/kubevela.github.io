@@ -14,6 +14,7 @@ const SECTIONS = {
   addons: {label: 'KubeVela Addons', home: 'getting-started/introduction'},
   'cluster-gateway': {label: 'Cluster Gateway', home: 'getting-started/introduction'},
   prism: {label: 'Prism', home: 'getting-started/introduction'},
+  'cluster-infrastructure': {label: 'Cluster Infrastructure', home: 'overview/introduction'},
 };
 
 export default function SectionHeader() {

@@ -82,7 +82,7 @@ func trimSuffix(s string, targetChar string) string {
 // sections are the docs plugins other than core, each served at its own route base path in
 // docusaurus.config.js. The checker resolves links against files only, so it skips links into
 // them and leaves those to the Docusaurus build, which fails on a broken link (onBrokenLinks).
-var sections = []string{"/workflow/", "/velaux/", "/terraform/", "/addons/", "/cluster-gateway/", "/prism/"}
+var sections = []string{"/workflow/", "/velaux/", "/terraform/", "/addons/", "/cluster-gateway/", "/prism/", "/cluster-infrastructure/"}
 
 func isSectionLink(s string) bool {
 	for _, p := range sections {
