@@ -211,7 +211,7 @@ Writing one opens the namespace, so it needs `update` on that Namespace, a names
 
 ### Configs {#configs}
 
-Reading a Config is its own permission: a rule or a sharing Config that opens a namespace's objects never covers its Configs. The `configs` section of `namespace-sharing`, and of an administrator's `namespace-access`, names the namespaces that may read the namespace's Configs, by template (`templates`), by Config name (`configs`), or both. It covers the reads in [Read and write configs in a pipeline](../../how-to/dashboard/config/read-write-config-in-pipeline.md) and `vela/velaconfig`, for Config resources and legacy config Secrets alike.
+Reading a Config is its own permission: a rule or a sharing Config that opens a namespace's objects never covers its Configs. The `configs` section of `namespace-sharing`, and of an administrator's `namespace-access`, names the namespaces that may read the namespace's Configs, by template (`templates`, which are the templates in `vela-system`: a template of the same name in another namespace is not one of them), by Config name (`configs`), or both. It covers the reads in [Read and write configs in a pipeline](../../how-to/dashboard/config/read-write-config-in-pipeline.md) and `vela/velaconfig`, for Config resources and legacy config Secrets alike.
 
 Configs are only ever shared for reading, and never a Config of a [sensitive template](../../reference/config-template.md#sensitive-templates) or one whose properties come from a Secret.
 
