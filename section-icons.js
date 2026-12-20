@@ -38,6 +38,11 @@ const ICONS = {
       '<circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/>' +
       '<path d="M6 6.4l4.1 3.8M18 6.4l-4.1 3.8M6 17.6l4.1-3.8M18 17.6l-4.1-3.8"/>',
   ),
+  // A hub with spokes on a ring: the hub cluster and the clusters it connects.
+  'cluster-infrastructure': line(
+    blue('<circle cx="12" cy="12" r="2.6"/>') + '<circle cx="12" cy="12" r="8.5"/>' +
+      '<path d="M12 9.4V3.5M12 14.6v5.9M9.4 12H3.5M14.6 12h5.9"/>',
+  ),
   // A prism splitting one beam into several: one API server, several APIs.
   prism: line(blue('<path d="M10 3.5 18 19H2Z"/>') + '<path stroke-width="1.5" d="M.8 13.5 5.6 12.3M14.6 12.3 23 9M14.6 12.3 23 12.6M14.6 12.3 23 16.2"/>'),
 };
