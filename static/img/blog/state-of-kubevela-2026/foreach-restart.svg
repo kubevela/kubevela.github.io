@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 452" width="1000" height="452" role="img" aria-label="A workflow can resume at the team that failed"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto"><path fill="#507287" d="M0 0L8 4L0 8Z"/></marker></defs>
+<rect x="1" y="1" width="998" height="450" rx="20" fill="#f5f9fb" stroke="#d8e3e9" stroke-width="1.6"/>
+<text x="32" y="53" font-family="Liberation Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#123450" text-anchor="start">A workflow can resume at the team that failed</text>
+<text x="965" y="52" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#00665e" text-anchor="end">FIG. 02</text>
+<text x="274" y="108" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123450" text-anchor="middle">Team A</text>
+<text x="549" y="108" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123450" text-anchor="middle">Team B</text>
+<text x="824" y="108" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123450" text-anchor="middle">Team C</text>
+<text x="28" y="161" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123450" text-anchor="start">First run</text>
+<text x="28" y="189" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#425c72" text-anchor="start">In order</text>
+<text x="28" y="334" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123450" text-anchor="start">Restart</text>
+<text x="28" y="363" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#425c72" text-anchor="start">From B</text>
+<rect x="155" y="125" width="238" height="93" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="274.0" y="165.5" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">Done</text>
+<text x="274.0" y="194.5" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">10 pods</text>
+<rect x="430" y="125" width="238" height="93" rx="14" fill="#fff0da" stroke="#e7bc7b" stroke-width="1.6"/>
+<text x="549.0" y="165.5" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#924b13" text-anchor="middle">Failed</text>
+<text x="549.0" y="194.5" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Namespace missing</text>
+<rect x="705" y="125" width="238" height="93" rx="14" fill="#ffffff" stroke="#c8d8e3" stroke-width="1.6"/>
+<text x="824.0" y="165.5" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123450" text-anchor="middle">Skipped</text>
+<text x="824.0" y="194.5" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Waiting for B</text>
+<rect x="155" y="298" width="238" height="93" rx="14" fill="#ffffff" stroke="#c8d8e3" stroke-width="1.6"/>
+<text x="274.0" y="338.5" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123450" text-anchor="middle">Kept</text>
+<text x="274.0" y="367.5" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">No rerun</text>
+<rect x="430" y="298" width="238" height="93" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="549.0" y="338.5" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">Done</text>
+<text x="549.0" y="367.5" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">10 pods</text>
+<rect x="705" y="298" width="238" height="93" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="824.0" y="338.5" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">Done</text>
+<text x="824.0" y="367.5" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">10 pods</text>
+<path d="M395 171 H426" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M670 171 H701" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M549 219 V295" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M670 344 H701" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="573" y="254" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#17579a" text-anchor="start">Create the namespace</text>
+<text x="573" y="279" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#17579a" text-anchor="start">and restart at quota-1</text>
+<text x="500" y="428" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#425c72" text-anchor="middle">StepByStep mode keeps the completed work before the failed item.</text>
+</svg>
