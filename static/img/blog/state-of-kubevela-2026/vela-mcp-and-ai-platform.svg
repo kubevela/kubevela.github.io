@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 474" width="1000" height="474" role="img" aria-label="Two ways to use KubeVela with AI"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto"><path fill="#507287" d="M0 0L8 4L0 8Z"/></marker></defs>
+<rect x="1" y="1" width="998" height="472" rx="20" fill="#f5f9fb" stroke="#d8e3e9" stroke-width="1.6"/>
+<text x="32" y="53" font-family="Liberation Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#123450" text-anchor="start">Two ways to use KubeVela with AI</text>
+<text x="965" y="52" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#00665e" text-anchor="end">FIG. 04</text>
+<text x="31" y="105" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#00665e" text-anchor="start">AN ASSISTANT USING THE PLATFORM</text>
+<rect x="30" y="124" width="280" height="106" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="170.0" y="171.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">AI assistant</text>
+<text x="170.0" y="200.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Ask about a failure</text>
+<rect x="360" y="124" width="280" height="106" rx="14" fill="#123450" stroke="#123450" stroke-width="1.6"/>
+<text x="500.0" y="171.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle">Vela MCP</text>
+<text x="500.0" y="200.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#b7e9e6" text-anchor="middle">Read-only by default</text>
+<path d="M310 177 H357" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="690" y="124" width="280" height="106" rx="14" fill="#e5effd" stroke="#99bae0" stroke-width="1.6"/>
+<text x="830.0" y="171.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#17579a" text-anchor="middle">Application API</text>
+<text x="830.0" y="200.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Status and resources</text>
+<path d="M640 177 H687" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="31" y="294" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#00665e" text-anchor="start">A TEAM DELIVERING AN AI WORKLOAD</text>
+<rect x="30" y="313" width="280" height="106" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="170.0" y="360.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">AI application</text>
+<text x="170.0" y="389.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Declare what it needs</text>
+<rect x="360" y="313" width="280" height="106" rx="14" fill="#123450" stroke="#123450" stroke-width="1.6"/>
+<text x="500.0" y="360.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle">KubeVela</text>
+<text x="500.0" y="389.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#b7e9e6" text-anchor="middle">Compose and deliver</text>
+<path d="M310 366 H357" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="690" y="313" width="280" height="106" rx="14" fill="#e5effd" stroke="#99bae0" stroke-width="1.6"/>
+<text x="830.0" y="346.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#17579a" text-anchor="middle">Example runtimes</text>
+<text x="830.0" y="375.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Agent Substrate or</text>
+<text x="830.0" y="402.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">OpenShell</text>
+<path d="M640 366 H687" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="500" y="452" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">The second row illustrates a platform design with separately installed runtimes.</text>
+</svg>

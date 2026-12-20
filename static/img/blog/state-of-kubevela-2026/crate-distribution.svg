@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 343" width="1000" height="343" role="img" aria-label="How a platform team shares a capability"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto"><path fill="#507287" d="M0 0L8 4L0 8Z"/></marker></defs>
+<rect x="1" y="1" width="998" height="341" rx="20" fill="#f5f9fb" stroke="#d8e3e9" stroke-width="1.6"/>
+<text x="32" y="53" font-family="Liberation Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#123450" text-anchor="start">How a platform team shares a capability</text>
+<text x="965" y="52" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#00665e" text-anchor="end">FIG. 03</text>
+<rect x="30" y="88" width="184" height="77" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="122.0" y="120.5" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">Go + DefKit</text>
+<text x="122.0" y="149.5" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Generate CUE</text>
+<rect x="30" y="191" width="184" height="77" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="122.0" y="223.5" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">CUE</text>
+<text x="122.0" y="252.5" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Write directly</text>
+<rect x="258" y="109" width="196" height="138" rx="14" fill="#ffffff" stroke="#c8d8e3" stroke-width="1.6"/>
+<text x="356.0" y="158.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123450" text-anchor="middle">Test &amp; review</text>
+<text x="356.0" y="187.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Check the output</text>
+<text x="356.0" y="214.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">and health rules</text>
+<rect x="498" y="109" width="218" height="138" rx="14" fill="#123450" stroke="#123450" stroke-width="1.6"/>
+<text x="607.0" y="158.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle">Crate</text>
+<text x="607.0" y="187.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#b7e9e6" text-anchor="middle">Definitions and</text>
+<text x="607.0" y="214.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#b7e9e6" text-anchor="middle">supporting objects</text>
+<rect x="760" y="109" width="210" height="138" rx="14" fill="#e5effd" stroke="#99bae0" stroke-width="1.6"/>
+<text x="865.0" y="158.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#17579a" text-anchor="middle">Install</text>
+<text x="865.0" y="187.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Make API lines</text>
+<text x="865.0" y="214.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">available to apps</text>
+<path d="M214 126 H235 V178 H255" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M214 230 H235 V178 H255" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M454 178 H495" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M716 178 H757" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="500" y="310" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#425c72" text-anchor="middle">A single package in an OCI registry can carry both v1 and v2.</text>
+</svg>
