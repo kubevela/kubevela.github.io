@@ -243,6 +243,8 @@ Whatever definition renders an object, or policy places it, vela-core checks wha
 - **Nothing in `vela-system`**, unless a system definition lists the kind in its `definition.oam.dev/allowed-system-namespace-types` annotation. The shipped `crate` and `addon` types list `Application`, so crates and addons still install from any namespace.
 - **Cluster-scoped objects only when allowed.** A cluster-scoped object, or one of a kind no cluster reports, is refused unless the Application's Namespace lists its kind in `app.oam.dev/allowed-cluster-scoped-types` or a [`cluster-scoped-access` rule](#cluster-scoped-access) allows it. With `--enable-definition-cluster-scoped-types` (chart `controllerArgs.enableDefinitionClusterScopedTypes`), a ComponentDefinition or TraitDefinition in `vela-system` can also list kinds it may render for any namespace in `definition.oam.dev/allowed-cluster-scoped-types`. Such a grant covers the object only as that definition rendered it: patched by a trait, or applied by a step, it is decided by the usual rules.
 
+- **No grant changed on a Namespace.** An Application allowed to write Namespaces writes them with their grant and isolation annotations as they are: `app.oam.dev/allowed-cluster-scoped-types`, the `readable-from`, `readable-except`, `writable-from` and `writable-except` annotations, and `app.oam.dev/isolated`. It may isolate a Namespace, never lift isolation, and no legacy flag changes this. Granting it Namespace writes is therefore not a way to grant it anything else.
+
 ```shell
 kubectl annotate namespace team-a app.oam.dev/allowed-cluster-scoped-types=ClusterIssuer.v1.cert-manager.io
 ```
