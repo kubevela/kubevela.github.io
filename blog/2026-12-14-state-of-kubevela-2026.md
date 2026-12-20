@@ -101,7 +101,7 @@ B runs again and C gets its turn, while A keeps its result. Imagine doing that f
 
 Back to the catalog. The storage team wants to rename `region` to `location` and require an `owner`. That would break the catalog, along with every other application that asks for a bucket. The usual way out has been to copy the definition to a new name like `bucket-v2`, until the cluster is full of copies with no clear owner.
 
-With [Crates](/docs/platform-engineers/crate/intro/), one package can carry both versions of the API, together with the resources they need. An application picks one in its component type.
+With [Crates](/docs/platform-engineers/crate/intro/) (alpha, off by default), one package can carry both versions of the API, together with the resources they need. An application picks one in its component type.
 
 ```yaml
 # An existing application stays on v1
@@ -140,7 +140,7 @@ Changing a definition later is safer too:
 
 > Before I change this bucket definition, which applications would be affected, and what would change?
 
-`diff_definition_impact` renders every application that uses the definition before and after the proposed edit, so the platform team sees the blast radius before anyone merges.
+`diff_definition_impact` finds the applications that use the definition and renders the first ten before and after the proposed edit, so the platform team gets an early look at the blast radius before anyone merges.
 
 And when something does break, application developers get answers in their own terms:
 
