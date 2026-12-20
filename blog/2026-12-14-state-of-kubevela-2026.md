@@ -76,7 +76,7 @@ At the booth, a sample product catalog needed a bucket to store its data. We dep
 
 The application team kept asking for a bucket in the same way, while the platform team changed how it provided one. That's the idea behind KubeVela: application teams describe what they need, and the teams who know the infrastructure decide how to deliver it. Thank you to everyone who stopped by our booth. The [walkthroughs and code are online](https://github.com/guidewire-oss/kubecon-na-2026).
 
-1.11 also introduced a native Helm component as a preview, scheduled workflows, fixed definition parameters and compatibility tools for the CUE engine update. The [1.11 release notes](/docs/next/release-notes/v1.11/v1.11.0/) cover the rest.
+1.11 also introduced a native Helm component as a preview, scheduled workflows, fixed definition parameters and compatibility tools for the CUE engine update. The [1.11 release notes](/docs/release-notes/v1.11/v1.11.0/) cover the rest.
 
 ## v1.12: the big one
 
@@ -88,7 +88,7 @@ One of our [Salt Lake City demos](https://github.com/guidewire-oss/kubecon-na-20
 
 ![The first pass succeeds for A, fails for B and skips C. After creating the missing namespace, restart at B. A keeps its quota while B and C get theirs.](/img/blog/state-of-kubevela-2026/foreach-restart.svg)
 
-Not anymore. Create the namespace and [restart from Team B](/workflow/next/guides/steps/for-each/#restarting):
+Not anymore. Create the namespace and [restart from Team B](/workflow/guides/steps/for-each/#restarting):
 
 ```bash
 kubectl create namespace demo-loops-6-team-b
@@ -101,7 +101,7 @@ B runs again and C gets its turn, while A keeps its result. Imagine doing that f
 
 Back to the catalog. The storage team wants to rename `region` to `location` and require an `owner`. That would break the catalog, along with every other application that asks for a bucket. The usual way out has been to copy the definition to a new name like `bucket-v2`, until the cluster is full of copies with no clear owner.
 
-With [Crates](/docs/next/platform-engineers/crate/intro/), one package can carry both versions of the API, together with the resources they need. An application picks one in its component type.
+With [Crates](/docs/platform-engineers/crate/intro/), one package can carry both versions of the API, together with the resources they need. An application picks one in its component type.
 
 ```yaml
 # An existing application stays on v1
@@ -122,13 +122,13 @@ Nobody has to move on the day v2 arrives. When the storage team later drops v1 f
 
 ![Teams can author definitions in Go or CUE, test them, and distribute a versioned crate through an OCI registry.](/img/blog/state-of-kubevela-2026/crate-distribution.svg)
 
-A crate is published to an OCI registry, like container images and Helm charts. KubeVela installs the supporting resources first, waits until they are ready and makes the definitions available last. DefKit and crates fit together: DefKit is a way to write and test a definition, and a crate is how you version and ship it, whether it's written in Go or in CUE. The [Crossplane example](/docs/next/platform-engineers/crate/crate-crossplane/) walks through both versions. If you tried an alpha, crates were called _modules_; the [upgrade notes](https://github.com/kubevela/kubevela/releases/tag/v1.12.0#upgrade-notes) cover the rename.
+A crate is published to an OCI registry, like container images and Helm charts. KubeVela installs the supporting resources first, waits until they are ready and makes the definitions available last. DefKit and crates fit together: DefKit is a way to write and test a definition, and a crate is how you version and ship it, whether it's written in Go or in CUE. The [Crossplane example](/docs/platform-engineers/crate/crate-crossplane/) walks through both versions. If you tried an alpha, crates were called _modules_; the [upgrade notes](https://github.com/kubevela/kubevela/releases/tag/v1.12.0#upgrade-notes) cover the rename.
 
 ### An assistant that knows your platform
 
 For many teams, the hardest part of adopting KubeVela was never the application model. It was writing the first definitions. Which cloud controller is installed? What does its custom resource expect? Does the template actually produce something the cluster will accept?
 
-The 1.12 CLI includes a Model Context Protocol server, [Vela MCP](/docs/next/tutorials/vela-mcp/), that lets an AI assistant answer those questions from your cluster instead of from memory. Paired with our [DefKit authoring skill](https://github.com/kubevela/skills/tree/main/kubevela-defkit-author), a platform engineer can ask for something like this:
+The 1.12 CLI includes a Model Context Protocol server, [Vela MCP](/docs/tutorials/vela-mcp/), that lets an AI assistant answer those questions from your cluster instead of from memory. Paired with our [DefKit authoring skill](https://github.com/kubevela/skills/tree/main/kubevela-defkit-author), a platform engineer can ask for something like this:
 
 > Give our developers a bucket component backed by whatever provisioner we run here.
 
@@ -154,11 +154,11 @@ This is only the first part. Today Vela MCP helps you build and run what lives o
 
 ### Also in 1.12
 
-- **Sources.** An Application can read the data it needs with an expression such as `$(source.settings.data.team)`, on the hub or on each target cluster. See the [sources guide](/docs/next/getting-started/sources/).
-- **Reading another component.** An API can [read the address its database publishes](/docs/next/end-user/reading-components/), and KubeVela waits for the database to become healthy.
-- **Configuration as Kubernetes resources.** [Config now has its own CRDs and controller](https://github.com/kubevela/kubevela/pull/7211). Anish Bista [wrote about building it](/blog/2026/11/24/lfx-mentorship-secure-config/), and there is a [migration guide](/docs/next/upgrade-guides/v1.12/config-migration/).
+- **Sources.** An Application can read the data it needs with an expression such as `$(source.settings.data.team)`, on the hub or on each target cluster. See the [sources guide](/docs/getting-started/sources/).
+- **Reading another component.** An API can [read the address its database publishes](/docs/end-user/reading-components/), and KubeVela waits for the database to become healthy.
+- **Configuration as Kubernetes resources.** [Config now has its own CRDs and controller](https://github.com/kubevela/kubevela/pull/7211). Anish Bista [wrote about building it](/blog/2026/11/24/lfx-mentorship-secure-config/), and there is a [migration guide](/docs/upgrade-guides/v1.12/config-migration/).
 - **Version selection.** Two teams can both ask for `bucket@v1`, and [one can follow compatible releases](https://github.com/kubevela/kubevela/pull/7974) while the other waits for its change window.
-- **Definition governance.** Authors can [limit where a definition is used](https://github.com/kubevela/kubevela/pull/7388), [cap how often](https://github.com/kubevela/kubevela/pull/7390), and let teams [extend it](/docs/next/platform-engineers/cue/definition-inheritance/). A trait can [name the component types it applies to](https://github.com/kubevela/kubevela/pull/7953).
+- **Definition governance.** Authors can [limit where a definition is used](https://github.com/kubevela/kubevela/pull/7388), [cap how often](https://github.com/kubevela/kubevela/pull/7390), and let teams [extend it](/docs/platform-engineers/cue/definition-inheritance/). A trait can [name the component types it applies to](https://github.com/kubevela/kubevela/pull/7953).
 - **Helm, policies and readiness.** [Post-render Helm charts](https://github.com/kubevela/kubevela/tree/v1.12.0/docs/examples/helmchart-postrender) with Kustomize or CUE, choose [how policy changes reach existing Applications](https://github.com/kubevela/kubevela/pull/7530), and judge readiness with kstatus.
 - **Operations.** Rollbacks [preserve older revisions](https://github.com/kubevela/kubevela/pull/7817) and the controller [renews its own certificates](https://github.com/kubevela/kubevela/pull/7477).
 
@@ -178,7 +178,7 @@ The [catalog](https://github.com/kubevela/catalog), [Go definitions](https://git
 
 ## Before you upgrade
 
-From 1.11, run the read-only [pre-upgrade check](https://github.com/kubevela/kubevela/blob/v1.12.0/hack/preupgrade-check-1.12.sh) against your cluster first, then apply the new CRDs before upgrading the chart; Helm does not upgrade CRDs for you. Read the [upgrade notes](https://github.com/kubevela/kubevela/releases/tag/v1.12.0#upgrade-notes) and [known issues](https://github.com/kubevela/kubevela/releases/tag/v1.12.0#known-issues). In particular, the chart now [forwards the identity of `kubevela:client` users](https://github.com/kubevela/kubevela/pull/8000) to managed clusters, which needs cluster-gateway 1.10.0 or later.
+From 1.11, run the read-only [pre-upgrade check](https://github.com/kubevela/kubevela/blob/v1.12.0/hack/preupgrade-check-1.12.sh) against your cluster first, then follow the [1.12 upgrade guide](/docs/upgrade-guides/v1.12/#1-apply-the-v112-crds-server-side) to apply the new CRDs server-side before upgrading the chart; Helm does not upgrade CRDs for you. Read the [upgrade notes](https://github.com/kubevela/kubevela/releases/tag/v1.12.0#upgrade-notes) and [known issues](https://github.com/kubevela/kubevela/releases/tag/v1.12.0#known-issues). In particular, the chart now [forwards the identity of `kubevela:client` users](https://github.com/kubevela/kubevela/pull/8000) to managed clusters, which needs cluster-gateway 1.10.0 or later.
 
 ## The people behind the work
 
