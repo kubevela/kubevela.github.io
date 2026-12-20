@@ -140,7 +140,7 @@ Changing a definition later is safer too:
 
 > Before I change this bucket definition, which applications would be affected, and what would change?
 
-`diff_definition_impact` finds the applications that use the definition and renders the first ten before and after the proposed edit, so the platform team gets an early look at the blast radius before anyone merges.
+`diff_definition_impact` counts the applications that use the definition in the namespaces you can read, renders the first ten before and after the proposed edit, and warns you when there were more than it rendered. The platform team gets an early look at the blast radius before anyone merges.
 
 And when something does break, application developers get answers in their own terms:
 
