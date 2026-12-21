@@ -229,7 +229,7 @@ kubectl annotate namespace payments app.oam.dev/isolated=true
 
 An isolated namespace is closed to every grant into it: access rules that match it, its own `namespace-sharing` Configs (admission refuses a new one), its `readable-from` and `writable-from` annotations, per-Secret grants, ref-objects from other namespaces in every `--ref-objects-available-scope`, and `--legacy-cross-namespace-reads` and `--legacy-cross-namespace-writes`. It is the one case where a lock beats a grant.
 
-Any value but `false` or empty isolates, so `True`, or a typo, isolates too. Isolation is inbound only: the namespace's own Applications keep what other namespaces grant them. Applications in `vela-system` still reach it. Namespaces are cluster-scoped, so only someone who can edit Namespace objects can set or remove it.
+Any value but an empty or false one (`false`, `0`) isolates, so `True`, or a typo, isolates too. Isolation is inbound only: the namespace's own Applications keep what other namespaces grant them. Applications in `vela-system` still reach it. Namespaces are cluster-scoped, so only someone who can edit Namespace objects can set or remove it.
 
 ## What templates may call {#template-providers}
 
