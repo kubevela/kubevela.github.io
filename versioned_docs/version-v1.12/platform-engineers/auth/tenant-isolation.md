@@ -17,7 +17,7 @@ Reads follow the same rule for every tier, except for Application-scoped and glo
 
 ## What a definition may read {#reads}
 
-A render or step for an Application in `vela-system` reads anything, as it may already write anything. For any other Application, a `vela/kube` get or list from a template, a source or a workflow step is allowed when it is:
+A render or step for an Application in `vela-system` reads anything, Secrets and isolated namespaces included, as it may already write anything. For any other Application, a `vela/kube` get or list from a template, a source or a workflow step is allowed when it is:
 
 - on the hub, or, on a managed cluster, in a namespace the Application's topology places it into there;
 - of a namespaced type;
@@ -27,6 +27,7 @@ Some reads no Namespace grant covers:
 
 - **Secrets.** A Secret in another namespace is readable only when the Secret itself lists the Application's namespace in its own `definition.oam.dev/readable-from` annotation. Lists of Secrets across namespaces are refused.
 - **Pod logs** are never read across namespaces.
+- **Configs** are read across namespaces only through [Config sharing](#configs): no object read grant covers a `Config`, through `vela/kube` either.
 - **Lists across every namespace** are refused.
 - **Cluster-scoped objects** are refused unless a [`cluster-scoped-access` rule](#cluster-scoped-access) lets the Application's namespace read the kind. Reading one Namespace counts as a read in the namespace it names, so a definition can read its own Application's Namespace.
 
@@ -85,9 +86,10 @@ Without a Config of these templates nothing changes. The rules:
 
 - **Only grant.** A rule, an annotation and a legacy flag each allow on their own; nothing takes a grant away, except [isolation](#isolation).
 - **Match namespaces** with `matchLabels`, `names` or both (both must match). `names` takes exact names and globs such as `team-*`. A glob with no literal character in it (`*`, `?*`, `[a-z]*`) is refused. `vela-system` and `kube-*` namespaces are matched only when `names` lists them exactly, never by labels or a glob.
-- **Name kinds** as `Kind.version[.group]`, matched on group and kind in any version. In `cluster-scoped-access`, `*.<group>` covers every kind in the groups under it: `*.aws.upbound.io` covers `s3.aws.upbound.io` but not `aws.upbound.io` itself. Kubernetes' and KubeVela's own groups, those under `k8s.io`, `oam.dev` and `kubevela.io`, take kinds one by one.
-- **Never cover** Secrets, pod logs, or the write exclusions above (RBAC, ServiceAccounts, NetworkPolicies, quotas, LimitRanges, Secrets).
-- **Apply within 10 seconds** of a change to a rule or to a namespace's labels, the time Namespace grants are already cached for.
+- **Name kinds** as `Kind.version[.group]`, matched on group and kind in any version. In `cluster-scoped-access`, `*.<group>` covers every kind in the groups under it: `*.aws.upbound.io` covers `s3.aws.upbound.io` but not `aws.upbound.io` itself. Kubernetes' and KubeVela's own groups, those under `k8s.io`, `oam.dev` and `kubevela.io`, take kinds one by one, except in an `except` list, which only narrows a grant. A pattern names a group, so `*.v1.apps` is refused.
+- **Never cover** Secrets, pod logs, Configs, or the write exclusions above (RBAC, ServiceAccounts, NetworkPolicies, quotas, LimitRanges, Secrets). A `cluster-scoped-access` rule naming `ResourceTracker` is refused: a ResourceTracker records every object its Application renders, Secrets included.
+- **Apply within 10 seconds** of a change to a rule or to a namespace's labels, the time Namespace grants are already cached for. While the Configs cannot be listed, the last rules stand for five minutes; after that none apply until listing works again.
+- **Decide writes, not what is there.** Removing a rule, or its expiry, refuses the next write it would have allowed. Objects already written under it stay where they are; their Application's next write of them is refused.
 - **Take their properties inline.** A Config of these templates may not use `spec.propertiesFrom`, whose Secret anyone with `edit` in the namespace could change.
 
 Each admin rule has a `name`, which logs, Events and metrics use, and may set:
@@ -207,7 +209,7 @@ spec:
         configs: [shared-dns]
 ```
 
-Writing one opens the namespace, so it needs `update` on that Namespace, a namespace administrator's right, not only the right to write Configs there; admission checks it. A namespace reaching in can never write one, so it cannot grant itself access. Sharing is on unless an administrator's `namespace-access` Config turns it off or limits it with `within`.
+Writing one opens the namespace, so it needs `update` on that Namespace, a namespace administrator's right, not only the right to write Configs there; admission checks it. A namespace reaching in can never write one, so it cannot grant itself access. Sharing is on unless an administrator's `namespace-access` Config turns it off or limits it with `within`. Its `sharing` limits what tenants share of their objects and `configs.sharing` what they share of their Configs: turning one off leaves the other.
 
 ### Configs {#configs}
 
@@ -227,7 +229,7 @@ kubectl annotate namespace payments app.oam.dev/isolated=true
 
 An isolated namespace is closed to every grant into it: access rules that match it, its own `namespace-sharing` Configs (admission refuses a new one), its `readable-from` and `writable-from` annotations, per-Secret grants, ref-objects from other namespaces in every `--ref-objects-available-scope`, and `--legacy-cross-namespace-reads` and `--legacy-cross-namespace-writes`. It is the one case where a lock beats a grant.
 
-Isolation is inbound only: the namespace's own Applications keep what other namespaces grant them. Applications in `vela-system` still reach it. Namespaces are cluster-scoped, so only someone who can edit Namespace objects can set or remove it.
+Any value but `false` or empty isolates, so `True`, or a typo, isolates too. Isolation is inbound only: the namespace's own Applications keep what other namespaces grant them. Applications in `vela-system` still reach it. Namespaces are cluster-scoped, so only someone who can edit Namespace objects can set or remove it.
 
 ## What templates may call {#template-providers}
 
@@ -247,7 +249,7 @@ Whatever definition renders an object, or policy places it, vela-core checks wha
 - **Nothing in `vela-system`**, unless a system definition lists the kind in its `definition.oam.dev/allowed-system-namespace-types` annotation. The shipped `crate` and `addon` types list `Application`, so crates and addons still install from any namespace.
 - **Cluster-scoped objects only when allowed.** A cluster-scoped object, or one of a kind no cluster reports, is refused unless the Application's Namespace lists its kind in `app.oam.dev/allowed-cluster-scoped-types` or a [`cluster-scoped-access` rule](#cluster-scoped-access) allows it. With `--enable-definition-cluster-scoped-types` (chart `controllerArgs.enableDefinitionClusterScopedTypes`), a ComponentDefinition or TraitDefinition in `vela-system` can also list kinds it may render for any namespace in `definition.oam.dev/allowed-cluster-scoped-types`. Such a grant covers the object only as that definition rendered it: patched by a trait, or applied by a step, it is decided by the usual rules.
 
-- **No grant changed on a Namespace** (from v1.12.1). An Application allowed to write Namespaces writes them with their grant and isolation annotations as they are: `app.oam.dev/allowed-cluster-scoped-types`, the `readable-from`, `readable-except`, `writable-from` and `writable-except` annotations, and `app.oam.dev/isolated`. It may isolate a Namespace, never lift isolation, and no legacy flag changes this. Granting it Namespace writes is therefore not a way to grant it anything else.
+- **No grant changed on a Namespace** (from v1.12.1). An Application allowed to write Namespaces writes them with their grant and isolation annotations as they are: `app.oam.dev/allowed-cluster-scoped-types`, the `readable-from`, `readable-except`, `writable-from` and `writable-except` annotations, and `app.oam.dev/isolated`. It may isolate its own namespace and a Namespace it creates, never another, and never lift isolation; no legacy flag changes this. The Namespace is read as it is at that moment, so a grant an administrator has just removed is not written back. Granting it Namespace writes is therefore not a way to grant it anything else.
 
 ```shell
 kubectl annotate namespace team-a app.oam.dev/allowed-cluster-scoped-types=ClusterIssuer.v1.cert-manager.io
@@ -263,7 +265,7 @@ Platform definitions that pass objects through, `k8s-objects` and `helmchart`, c
 
 ## Managed clusters {#managed-clusters}
 
-On a managed cluster, the namespaces the Application's topology places it into there count as its own, for reads and tenant writes. Grants are read on the hub only, and everything else on that cluster is refused. `vela-system` and `kube-*` namespaces on a managed cluster count as an Application's own only for an Application in that same namespace on the hub. The `configmap-local` source takes `from: hub` (the default, the Application's namespace on the hub) or `from: placement` (the placement namespace on a managed cluster).
+On a managed cluster, the namespaces the Application's topology places it into there count as its own, for reads and tenant writes. Grants are read on the hub only, and everything else on that cluster is refused. A cluster-scoped kind that an annotation or a `cluster-scoped-access` rule lets the Application's namespace write may be written on every cluster it dispatches to: the grant is read from the namespace of that name on the hub. `vela-system` and `kube-*` namespaces on a managed cluster count as an Application's own only for an Application in that same namespace on the hub. The `configmap-local` source takes `from: hub` (the default, the Application's namespace on the hub) or `from: placement` (the placement namespace on a managed cluster).
 
 A `vela/kube` get or list that names a managed cluster reads that cluster through cluster-gateway, as the Application's user when authentication is on. That holds for every caller, policies and definitions in `vela-system` included. Until now the controller answered such a read from the hub.
 
