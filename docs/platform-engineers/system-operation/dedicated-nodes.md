@@ -2,7 +2,7 @@
 title: Dedicated Nodes
 ---
 
-By default KubeVela's pods run on any node in the hub cluster, beside your teams' workloads. This page gives them nodes of their own, and stops other pods getting onto those nodes. It was tested with the `vela-core` 1.12.0 chart on Kubernetes 1.36.
+By default KubeVela's pods run on any node in the hub cluster, beside your teams' workloads. This page gives them nodes of their own, and stops other pods getting onto those nodes. It needs Kubernetes 1.30 or later, for ValidatingAdmissionPolicy, and KubeVela 1.12, which stops Applications in other namespaces writing to `vela-system`. It was tested with the `vela-core` 1.12.0 chart on Kubernetes 1.36.
 
 ## Why it matters
 
@@ -49,8 +49,10 @@ tolerations:
     effect: NoExecute
 ```
 
+Use the chart version you already run (`helm list -n vela-system` shows it), so that this only moves the pods. Do a KubeVela upgrade separately.
+
 ```shell
-helm upgrade kubevela kubevela/vela-core -n vela-system --reuse-values -f dedicated-nodes.yaml --wait
+helm upgrade kubevela kubevela/vela-core --version <installed version> -n vela-system --reuse-values -f dedicated-nodes.yaml --wait
 kubectl get pods -n vela-system -o wide
 ```
 
@@ -167,7 +169,7 @@ spec:
 - `released` lets KubeVela strip its labels when an Application is deleted and its resources are kept. Without it, KubeVela retries that delete every few minutes and is refused each time, so the Application stays.
 - If node agents run in other namespaces, for example `monitoring`, add each one to both lists: `NotIn` in the first binding and `In` in the second.
 
-`vela-system` needs no second policy: from KubeVela 1.12, an Application in another namespace cannot write to it. Nor can it change these policies, or a Namespace's labels, unless an administrator has allowed those kinds on its Namespace. See [Applications outside vela-system](../auth/tenant-isolation.md#applications-outside-vela-system).
+`vela-system` is exempt because KubeVela's own pods need the toleration. Applications there are not confined, so anyone who can create an Application or a pod in `vela-system` can use these nodes. Give that access to platform administrators only. An Application in another namespace cannot write to `vela-system`. Nor can it change these policies, or a Namespace's labels, unless an administrator has allowed those kinds on its Namespace. See [Applications outside vela-system](../auth/tenant-isolation.md#applications-outside-vela-system).
 
 :::note
 With [authentication](../auth/advance.md) on, vela-core writes as the Application's user, so the second policy does not match and the user's RBAC decides instead. Make sure that team users cannot create workloads in the exempt namespaces.
@@ -190,7 +192,7 @@ Dedicated nodes limit what a breakout reaches. Pod Security levels make one less
 kubectl label namespace <namespace> pod-security.kubernetes.io/enforce=baseline
 ```
 
-This works whether or not authentication is on, since the API server checks the pod itself and not who created it. `restricted` is stricter, and also makes containers run as non-root. For code you do not trust, a sandboxed runtime such as gVisor or Kata Containers, set through a RuntimeClass, puts another boundary between the container and the node.
+This works whether or not authentication is on, since the API server checks the pod itself and not who created it. `restricted` is stricter, and also refuses containers that are not set to run as non-root. For code you do not trust, a sandboxed runtime such as gVisor or Kata Containers, set through a RuntimeClass, puts another boundary between the container and the node.
 
 ## What this does not cover
 
@@ -203,6 +205,6 @@ This works whether or not authentication is on, since the API server checks the 
 ## If a node is taken over
 
 1. Cordon the node to stop new pods landing on it, then isolate it from the network.
-2. Force delete its pods, then delete the Node. A pod's token stops working once the pod is gone from the API server.
-3. Rotate every Secret its pods used.
+2. Force delete its pods, then delete the Node. The tokens Kubernetes mounts into pods stop working once the pod is gone from the API server.
+3. Rotate every Secret its pods used. That includes Secrets of type `kubernetes.io/service-account-token`: those tokens do not expire, and keep working after the pod is gone until you delete the Secret.
 4. If it ran vela-core or cluster-gateway, treat the hub and every managed cluster as exposed. Rotate the credential stored for each managed cluster, on that cluster as well as on the hub, and look for RBAC, webhooks and workloads you do not recognise.
