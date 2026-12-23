@@ -2,7 +2,7 @@
 title: Dedicated Nodes
 ---
 
-By default KubeVela's pods run on any node in the hub cluster, beside your teams' workloads. This page gives them nodes of their own, and stops other pods getting onto those nodes. It needs Kubernetes 1.30 or later, for ValidatingAdmissionPolicy, and KubeVela 1.12, which stops Applications in other namespaces writing to `vela-system`. It was tested with the `vela-core` 1.12.0 chart on Kubernetes 1.36.
+By default KubeVela's pods run on any node in the hub cluster, beside your teams' workloads. This page gives them nodes of their own, and stops other pods getting onto those nodes. It needs Kubernetes 1.30 or later, for ValidatingAdmissionPolicy, and KubeVela 1.12 with `legacy.crossNamespaceWrites` at its default, `off`: that is what limits what Applications in other namespaces can write to `vela-system`. It was tested with the `vela-core` 1.12.0 chart on Kubernetes 1.36.
 
 ## Why it matters
 
@@ -56,7 +56,7 @@ helm upgrade kubevela kubevela/vela-core --version <installed version> -n vela-s
 kubectl get pods -n vela-system -o wide
 ```
 
-Both values apply to vela-core and cluster-gateway. You need the two together: a toleration only permits a pod onto the nodes, and the selector is what sends it there.
+Both values apply to vela-core, cluster-gateway and the Job that installs the built-in definitions, which runs with vela-core's ServiceAccount. You need the two together: a toleration only permits a pod onto the nodes, and the selector is what sends it there.
 
 Other controllers with wide permissions, such as Flux, cert-manager and VelaUX, are worth the same treatment. Installing them as addons does not give their pods the selector or the toleration: set those through each addon's own parameters where it has them.
 
@@ -169,7 +169,14 @@ spec:
 - `released` lets KubeVela strip its labels when an Application is deleted and its resources are kept. Without it, KubeVela retries that delete every few minutes and is refused each time, so the Application stays.
 - If node agents run in other namespaces, for example `monitoring`, add each one to both lists: `NotIn` in the first binding and `In` in the second.
 
-`vela-system` is exempt because KubeVela's own pods need the toleration. Applications there are not confined, so anyone who can create an Application or a pod in `vela-system` can use these nodes. Give that access to platform administrators only. An Application in another namespace cannot write to `vela-system`. Nor can it change these policies, or a Namespace's labels, unless an administrator has allowed those kinds on its Namespace. See [Applications outside vela-system](../auth/tenant-isolation.md#applications-outside-vela-system).
+`vela-system` is exempt because KubeVela's own pods need the toleration. Applications there are not confined, so anyone who can create an Application or a pod in `vela-system` can use these nodes. Give that access to platform administrators only.
+
+KubeVela limits what an Application in another namespace can do here:
+
+- **Writing to `vela-system`** is refused, except for the kinds a system definition allows. The `addon` and `crate` component types allow `Application`, so where `featureGates.enableAddonComponent` or `featureGates.enableCrateComponent` is on (both are off by default), a team can install an addon or a crate, and the Application it creates in `vela-system` is not confined. Leave them off, or treat whoever can use those types as able to reach these nodes.
+- **Changing these policies, or a Namespace's labels,** is refused unless an administrator has allowed those kinds on its Namespace.
+
+Both depend on the chart's `legacy` settings: `legacy.crossNamespaceWrites` for the first and `legacy.clusterScopedWrites` for the second. Set to `audit` or `on`, they let the writes through. Check that neither is set with `helm get values kubevela -n vela-system`. See [Applications outside vela-system](../auth/tenant-isolation.md#applications-outside-vela-system).
 
 :::note
 With [authentication](../auth/advance.md) on, vela-core writes as the Application's user, so the second policy does not match and the user's RBAC decides instead. Make sure that team users cannot create workloads in the exempt namespaces.
@@ -206,5 +213,5 @@ This works whether or not authentication is on, since the API server checks the 
 
 1. Cordon the node to stop new pods landing on it, then isolate it from the network.
 2. Force delete its pods, then delete the Node. The tokens Kubernetes mounts into pods stop working once the pod is gone from the API server.
-3. Rotate every Secret its pods used. That includes Secrets of type `kubernetes.io/service-account-token`: those tokens do not expire, and keep working after the pod is gone until you delete the Secret.
+3. Rotate every Secret its pods used. That includes Secrets of type `kubernetes.io/service-account-token`: those tokens have no expiry date, and keep working after the pod is gone. Delete the Secret to revoke one.
 4. If it ran vela-core or cluster-gateway, treat the hub and every managed cluster as exposed. Rotate the credential stored for each managed cluster, on that cluster as well as on the hub, and look for RBAC, webhooks and workloads you do not recognise.
