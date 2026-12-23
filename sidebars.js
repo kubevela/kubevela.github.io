@@ -239,6 +239,7 @@ const sidebars = {
             'platform-engineers/system-operation/performance-finetuning',
             'platform-engineers/system-operation/controller-sharding',
             'platform-engineers/system-operation/high-availability',
+            'platform-engineers/system-operation/dedicated-nodes',
             'platform-engineers/system-operation/controller-grayscale-release',
             'platform-engineers/system-operation/system-info-diagnose',
             'platform-engineers/system-operation/workflow-http-protection',
