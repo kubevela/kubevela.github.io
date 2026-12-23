@@ -277,6 +277,10 @@ status:
 
 > **Purpose**: Provide a boolean indicator of your component's overall operational health
 
+:::tip
+From v1.12, a `healthPolicy` can hand the check to kstatus instead of an `isHealth` expression, which covers the built-in kinds and custom resources that follow the usual conventions. See [Health with kstatus](./kstatus-health.md).
+:::
+
 ### Quick Reference
 
 | Property             | Value                                                         |
@@ -291,7 +295,7 @@ status:
 
 If not defined, the health result will always be `true`, which means it will be marked as healthy immediately after resources applied to Kubernetes. You can define a CUE expression in it to notify if the component is healthy or not.
 
-The `<definition-root>.attributes.status.healthPolicy` must specify an `isHealth` attribute which evaluates to a boolean.
+The `<definition-root>.attributes.status.healthPolicy` must specify an `isHealth` attribute which evaluates to a boolean, unless it has an enabled `kstatus` block. With both, the component is healthy only when both say so; see [Health with kstatus](./kstatus-health.md#with-ishealth).
 
 The KubeVela runtime will evaluate the Health Checks `isHealth` field cue expression periodically and export it to the `.status.services[].healthy` field of the Application.
 

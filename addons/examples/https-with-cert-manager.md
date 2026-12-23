@@ -140,4 +140,4 @@ Disabling `cert-manager` leaves its CRDs and namespace behind; delete them by ha
 ## Reference
 
 - [cert-manager addon](/addons/catalog/cert-manager)
-- [`gateway` trait](/docs/end-user/traits/references#gateway)
+- [`gateway` trait](/docs/reference/definitions/trait/gateway/)

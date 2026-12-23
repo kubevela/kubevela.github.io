@@ -39,3 +39,7 @@ Everything else about a VelaUX application works as it does in KubeVela.
 VelaUX watches every Application in the cluster, not only the ones it created. An Application you apply with `vela up` or `kubectl apply` is synced into VelaUX: it lands in the `default` project, in an environment named `syc-<namespace>` that VelaUX creates for its namespace (a namespace that already has an environment uses that one), with a delivery target for each cluster and namespace it deploys to. Deleting the Application removes it from VelaUX again; the environment stays. Addon Applications in `vela-system` land in a project of their own, shown as **System**.
 
 A synced application lists its components, revisions and workflow in VelaUX like any other. [Sync an application from the CLI](../examples/sync-cli-application.md) shows it end to end.
+
+## Hubs and the Global Portal
+
+Each VelaUX sits beside one KubeVela control plane, so with more than one control plane, say one per region, you get one VelaUX per control plane. Each of those is a **hub**. A **Global Portal** is a VelaUX in front of the hubs: people sign in once, pick a hub, and work on it as they would on its own VelaUX, and the All Hubs pages read every hub at once. Each hub keeps its own users, projects and roles. See [Global Portal](../guides/global-portal/overview.md).

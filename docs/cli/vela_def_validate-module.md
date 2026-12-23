@@ -32,6 +32,7 @@ vela def validate-module [flags]
 
 ```
   -h, --help             help for validate-module
+      --trust-module     Build and run code from this remote module without asking (see VELA_TRUSTED_MODULES to trust module paths permanently)
   -v, --version string   Version of the module (for remote modules)
 ```
 

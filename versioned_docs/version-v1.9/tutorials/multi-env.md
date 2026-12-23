@@ -46,7 +46,7 @@ We usually need to set different configurations for different environments, such
 
 ![override-policy](https://kubevela.io/images/1.5/override-policy.jpg)
 
-You can refer to [override policy](../end-user/policies/references.md#override) documentation for parameter spec details.
+You can refer to [override policy](/docs/v1.9/reference/definitions/policy/override/) documentation for parameter spec details.
 
 ### 4. Deploy
 

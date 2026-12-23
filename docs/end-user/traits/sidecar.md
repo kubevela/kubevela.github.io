@@ -4,7 +4,7 @@ title: Attaching Sidecar Container
 
 The `sidecar` trait allows you to attach a sidecar container to the component.
 
-Use `sidecar` for a container that runs alongside the main one for the pod's life; use [`init-container`](./references.md#init-container) for one that runs to completion first. For all of the trait's parameters, see the [`sidecar` reference](./references.md#sidecar).
+Use `sidecar` for a container that runs alongside the main one for the pod's life; use [`init-container`](/docs/next/reference/definitions/trait/init-container/) for one that runs to completion first. For all of the trait's parameters, see the [`sidecar` reference](/docs/next/reference/definitions/trait/sidecar/).
 
 ## How to use
 
@@ -87,3 +87,70 @@ vela logs vela-app-with-sidecar --container count-log
 ```
 
 </details>
+## Give the sidecar its own ports
+
+From v1.11.1, `ports` declares the ports the sidecar listens on, as `containerPort` (with an optional `name`, `protocol`, which defaults to `TCP`, and `hostPort`). This example runs a metrics exporter beside nginx, declares its port, and puts both ports behind one Service with the `expose` trait. The stock nginx image does not serve `stub_status`, which the exporter reads, so a ConfigMap replaces its default site with one that does:
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: web-with-exporter
+spec:
+  components:
+    - name: nginx-status
+      type: k8s-objects
+      properties:
+        objects:
+          - apiVersion: v1
+            kind: ConfigMap
+            metadata:
+              name: nginx-status
+            data:
+              default.conf: |
+                server {
+                  listen 80;
+                  location / {
+                    root /usr/share/nginx/html;
+                  }
+                  location /stub_status {
+                    stub_status;
+                    allow 127.0.0.1;
+                    deny all;
+                  }
+                }
+    - name: web
+      type: webservice
+      dependsOn: [nginx-status]
+      properties:
+        image: nginx
+        ports:
+          - port: 80
+        volumeMounts:
+          configMap:
+            - name: nginx-status
+              cmName: nginx-status
+              mountPath: /etc/nginx/conf.d
+      traits:
+        - type: sidecar
+          properties:
+            name: exporter
+            image: nginx/nginx-prometheus-exporter:1.3.0
+            args: ["--nginx.scrape-uri=http://localhost:80/stub_status"]
+            ports:
+              - name: metrics
+                containerPort: 9113
+            readinessProbe:
+              httpGet:
+                path: /metrics
+                port: 9113
+        - type: expose
+          properties:
+            ports:
+              - port: 80
+                name: http
+              - port: 9113
+                name: metrics
+```
+
+Declaring a port tells Kubernetes and the people reading the pod what the sidecar serves; it does not make the port reachable from outside the pod. A Service does that: `expose` adds one that selects the component's pods and sends each listed `port` to the same port on them, whichever container listens there. Set `hostPort` only when the sidecar must be reached on the node's own address, since two pods on one node cannot share it.

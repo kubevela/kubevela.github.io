@@ -108,7 +108,7 @@ container "terraform-executor" in pod "broken-apply-tkqkx" is waiting to start: 
 ```
 
 :::note A failed run shows as ProvisioningAndChecking
-In v0.9.1 the Configuration does not move to `ApplyFailed`: it stays in `ProvisioningAndChecking`, and the message only names the Job's pod. The controller looks for Terraform's `Error:` in the pod log after it has stripped the colour codes the check depends on, so it never finds one. Look at the pod instead.
+In v0.9.2 the Configuration does not move to `ApplyFailed`: it stays in `ProvisioningAndChecking`, and the message only names the Job's pod. The controller looks for Terraform's `Error:` in the pod log after it has stripped the colour codes the check depends on, so it never finds one. Look at the pod instead.
 :::
 
 The pod fails and restarts:

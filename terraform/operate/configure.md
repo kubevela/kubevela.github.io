@@ -3,7 +3,7 @@ title: Configure the Controller
 description: The terraform-controller Helm chart's values, what each one changes, and how to set them through the KubeVela addon.
 ---
 
-The chart's values (v0.9.1). Set them with `--set` or a values file on `helm upgrade --install`, or, through the KubeVela addon, as `values`:
+The chart's values (v0.9.2). Set them with `--set` or a values file on `helm upgrade --install`, or, through the KubeVela addon, as `values`:
 
 ```shell
 vela addon enable terraform values='{"jobBackoffLimit":"5","backend":{"namespace":"tf-state"}}'

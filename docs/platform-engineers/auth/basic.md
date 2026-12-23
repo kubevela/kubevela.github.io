@@ -19,12 +19,14 @@ To enable Authentication & Authorization in your KubeVela system, you need to do
   helm upgrade --install kubevela kubevela/vela-core --create-namespace -n vela-system --set authentication.enabled=true --set authentication.withUser=true --wait
   ```
 
+  Authentication needs the admission webhooks, failing closed: keep `admissionWebhooks.enabled=true` (the default) and `admissionWebhooks.failurePolicy=Fail` (the default). The chart refuses to render with the webhooks off, or set to `Ignore` while vela-core manages the webhook certificate (with cert-manager, vela-core refuses to start instead), and renders the Application webhook with `Fail` whatever you set, so Applications cannot be written while no vela-core pod is ready; run two or more replicas (`--set replicaCount=2`). See [Bind Identity to Application](./advance.md#bind-identity-to-application).
+
   Helm removes the `cluster-admin` binding when you set `authentication.enabled=true`, since vela-core no longer needs it. Check it's gone afterwards; this should return `NotFound`:
   ```
   kubectl get clusterrolebinding kubevela-vela-core:manager-rolebinding
   ```
 
-2. Make sure your version Vela CLI v1.4.1+, refer to [the installation guide](../../install.mdx#2-install-kubevela-cli).
+2. Make sure your version Vela CLI v1.4.1+, refer to [the installation guide](../../installation/kubernetes.mdx#install-vela-cli).
 
 3. (Optional) Install [vela-prism](https://github.com/kubevela/prism), which will allow you to enjoy the advanced API extensions in KubeVela. The addon is the simplest route; [Install Prism](/prism/getting-started/install) has the Helm chart too, which needs `--set image.tag=v1.7.0`.
   ```bash
@@ -33,7 +35,7 @@ To enable Authentication & Authorization in your KubeVela system, you need to do
 
 ## Usage
 
-0. Before we start, assume we already have two managed clusters joined in KubeVela, called `c2` and `c3`. You can refer to the [multi-cluster document](../system-operation/managing-clusters.md#manage-the-cluster-via-cli) and see how to join managed clusters into KubeVela control plane.
+0. Before we start, assume we already have two managed clusters joined in KubeVela, called `c2` and `c3`. You can refer to the [multi-cluster document](../system-operation/managing-clusters.md#join-clusters) and see how to join managed clusters into KubeVela control plane.
 
 ```bash
 $ vela cluster list

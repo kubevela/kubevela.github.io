@@ -7,7 +7,7 @@ KubeVela application natively supports impersonation even without the Authentica
 :::note
 This applies only while the `AuthenticateApplication` feature gate is off. With it on, the admission webhook records the requester's identity in the Application's annotations, and a hand-written identity is not used:
 
-- an Application carrying `app.oam.dev/service-account-name` is refused with `service-account annotation is not permitted when authentication enabled`, unless the controller itself submits it, as it does for addons. Only those, and Applications admitted before the gate was turned on, still run as the annotated ServiceAccount (the fallback the [`helmchart` component](../../end-user/components/references.md#helmchart) describes);
+- an Application carrying `app.oam.dev/service-account-name` is refused with `service-account annotation is not permitted when authentication enabled`, unless the controller itself submits it, as it does for addons. Only those, and Applications admitted before the gate was turned on, still run as the annotated ServiceAccount (the fallback the [`helmchart` component](/docs/next/reference/definitions/component/helmchart/) describes);
 - with `authentication.withUser=true`, the webhook overwrites `app.oam.dev/username` with the requester's name;
 - with `authentication.withUser=false`, a hand-written `app.oam.dev/username` is ignored, and the Application runs as `authentication.defaultUser`.
 
@@ -151,4 +151,4 @@ Dispatch: Found 1 errors. [(cannot get object: deployments.apps "nginx-server" i
 
 ## Impersonate as User/Groups
 
-If you would like to let the application to impersonate as specific user and group, you can set the annotation `app.oam.dev/username` and `app.oam.dev/group` in the application respectively, with the `AuthenticateApplication` feature gate off (see the note at the top of this page). 
+If you would like to let the application to impersonate as specific user and group, you can set the annotation `app.oam.dev/username` and `app.oam.dev/group` in the application respectively, with the `AuthenticateApplication` feature gate off (see the note at the top of this page). With the gate on, the webhook discards these annotations when an author writes them, and an Application-scoped policy (which runs only with the `EnableApplicationScopedPolicies` feature gate on) cannot set them either; see [Bind Identity to Application](./advance.md#bind-identity-to-application).

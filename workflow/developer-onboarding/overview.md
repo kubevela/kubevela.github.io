@@ -44,8 +44,8 @@ The `release-0.7` and `release-0.6*` branches build with Go 1.23.8.
 ## Branches and releases
 
 - **`main`** is where every change lands first.
-- **`release-0.x`** branches carry the releases of each line: `release-0.8` the 0.8 pre-releases, `release-0.7` the 0.7 patches (v0.7.3), `release-0.6-vela-1.10` the 0.6 patches for KubeVela 1.10 (v0.6.5), and `release-0.6` the commits KubeVela 1.9 pins. A change that belongs in one gets a `backport release-0.x` label on its PR, and the backport action opens the cherry-pick PR when the original merges. Leave the label to a maintainer if you're unsure.
-- Tags (`v0.8.0-alpha.3`, `v0.7.3`) publish the image `oamdev/vela-workflow` and the chart to `https://kubevela.github.io/charts`.
+- **`release-0.x`** branches carry the releases of each line: `release-0.8` the 0.8 releases (v0.8.0), `release-0.7` the 0.7 patches (v0.7.3), `release-0.6-vela-1.10` the 0.6 patches for KubeVela 1.10 (v0.6.5), and `release-0.6` the commits KubeVela 1.9 pins. A change that belongs in one gets a `backport release-0.x` label on its PR, and the backport action opens the cherry-pick PR when the original merges. Leave the label to a maintainer if you're unsure.
+- Tags (`v0.8.0`, `v0.7.3`) publish the image `oamdev/vela-workflow` and the chart to `https://kubevela.github.io/charts`.
 
 ## How a pull request is reviewed and merged
 

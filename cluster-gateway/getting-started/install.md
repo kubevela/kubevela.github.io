@@ -22,10 +22,10 @@ The APIService should show `AVAILABLE` as `True`. Its settings are the `multiclu
 The chart lives in the cluster-gateway repository and isn't published to a Helm repository, so install it from a checkout of the release you want:
 
 ```shell
-git clone --depth 1 --branch v1.10.0-alpha.1 https://github.com/oam-dev/cluster-gateway.git
+git clone --depth 1 --branch v1.10.0 https://github.com/oam-dev/cluster-gateway.git
 helm install cluster-gateway ./cluster-gateway/charts/cluster-gateway \
   --namespace cluster-gateway --create-namespace \
-  --set tag=v1.10.0-alpha.1 \
+  --set tag=v1.10.0 \
   --wait
 ```
 

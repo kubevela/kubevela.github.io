@@ -116,4 +116,4 @@ vela addon disable ingress-nginx
 ## Reference
 
 - [ingress-nginx addon](/addons/catalog/ingress-nginx)
-- [`gateway` trait](/docs/end-user/traits/references#gateway)
+- [`gateway` trait](/docs/reference/definitions/trait/gateway/)

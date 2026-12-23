@@ -3,7 +3,7 @@ title: Call an HTTP API and Use the Answer
 description: "A WorkflowRun that calls the GitHub API with the request step, turns the reply into an output, hands it to the next step, and runs a fallback step when the call fails."
 ---
 
-This WorkflowRun asks the GitHub API about the `kubevela/workflow` repository, builds a sentence from the reply, and hands it to the next step. If the call fails, a different step runs instead. The same pattern sends the result on to Slack or a webhook: swap the last step for a [`notification`](../reference/built-in-steps.md#notification) step.
+This WorkflowRun asks the GitHub API about the `kubevela/workflow` repository, builds a sentence from the reply, and hands it to the next step. If the call fails, a different step runs instead. The same pattern sends the result on to Slack or a webhook: swap the last step for a [`notification`](/workflow/next/reference/definitions/workflowstep/notification/) step.
 
 **Needs:** the `vela-workflow` controller ([Install](../getting-started/install.md)), and a cluster that can reach `api.github.com`.
 
@@ -86,10 +86,49 @@ report-failure	succeeded	Could not read the repository from GitHub
 
 The run is `failed` because one of its steps failed, even though the fallback ran.
 
+## Send a token from a Secret
+
+An API that needs a token gets it in a header. So that the token is not written in the WorkflowRun, put the header's whole value in a Secret, in the run's namespace. Replace `<token>` with your token:
+
+```yaml title="api-token.yaml"
+apiVersion: v1
+kind: Secret
+metadata:
+  name: api-token
+  namespace: default
+stringData:
+  token: Bearer <token>
+```
+
+```shell
+kubectl apply -f api-token.yaml
+```
+
+Then name it in the `request` step's `headersFromSecret`: the `header` to set, the `secret`, and the `key` that holds the value.
+
+```yaml
+      - name: call-with-token
+        type: request
+        properties:
+          url: https://api.example.com/with-token
+          headersFromSecret:
+            - header: Authorization
+              secret: api-token
+              key: token
+```
+
+The request carries the Secret's value, `Bearer <token>`, as its `Authorization` header. If the Secret or the key is missing, the step fails and its message names them. In an Application, the Secret is read from the Application's namespace.
+
 ## Clean up
 
 ```shell
 kubectl delete workflowrun github-stars github-stars-missing
+```
+
+If you created the token Secret, delete it too:
+
+```shell
+kubectl delete secret api-token
 ```
 
 ## Read more

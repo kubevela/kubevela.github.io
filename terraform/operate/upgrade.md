@@ -9,8 +9,8 @@ Helm installs a chart's `crds/` on the first install and never touches them agai
 
 ```shell
 kubectl apply --server-side --force-conflicts \
-  -f https://raw.githubusercontent.com/kubevela/terraform-controller/v0.9.1/chart/crds/terraform.core.oam.dev_configurations.yaml \
-  -f https://raw.githubusercontent.com/kubevela/terraform-controller/v0.9.1/chart/crds/terraform.core.oam.dev_providers.yaml
+  -f https://raw.githubusercontent.com/kubevela/terraform-controller/v0.9.2/chart/crds/terraform.core.oam.dev_configurations.yaml \
+  -f https://raw.githubusercontent.com/kubevela/terraform-controller/v0.9.2/chart/crds/terraform.core.oam.dev_providers.yaml
 ```
 
 Without the new CRDs, a field added since your first install (`spec.gitRef` arrived in 0.8.0) is dropped by the API server when it is written: the Configuration is accepted, and the field is silently gone.
@@ -19,7 +19,7 @@ Then upgrade the chart:
 
 ```shell
 helm repo update kubevela
-helm upgrade terraform-controller kubevela/terraform-controller --version 0.9.1 -n <namespace> --reuse-values
+helm upgrade terraform-controller kubevela/terraform-controller --version 0.9.2 -n <namespace> --reuse-values
 ```
 
 ## With the KubeVela addon
@@ -31,6 +31,14 @@ vela addon upgrade terraform upgradeCRD=true
 `upgradeCRD=true` has the addon upgrade the CRDs along with the chart. The addon decides the chart version, not you: see the [Versions](../versions.md) page for what it installs.
 
 ## Upgrade notes
+
+### To 0.9.2 {#to-092}
+
+Nothing to change: the chart and its values are the same as 0.9.1. It fixes three things:
+
+- A number in `spec.variable` or `spec.jobEnv` reaches Terraform as written: `1000000` was passed as `TF_VAR_x=1e+06`, and is now `1000000`.
+- Deleting a Configuration that sets no region of its own uses its Provider's region for the destroy. Before, the controller tried to write the region onto the Configuration being deleted, and the destroy could run with an unspecified backend.
+- A Terraform state file that cannot be read is reported as an error, not taken as an empty state.
 
 ### To 0.9.1 (and 0.8.2)
 

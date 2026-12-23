@@ -12,7 +12,7 @@ The workflow engine is [KubeVela Workflow](/workflow/next/getting-started/introd
 | 1.11 | [0.7](/workflow/getting-started/introduction) |
 | 1.10, 1.9 | [0.6](/workflow/0.6/getting-started/introduction) |
 
-A workflow is a list of steps. Each step has a type: one of the [built-in step types](./built-in-workflow-defs.md) (`deploy`, `suspend`, `notification`, `step-group` and more), or a type your platform team has added.
+A workflow is a list of steps. Each step has a type: one of the [built-in step types](/docs/next/reference/definitions/workflowstep/) (`deploy`, `suspend`, `notification`, `step-group` and more), or a type your platform team has added.
 
 :::note
 The `webhook` step and the HTTP channels of the `notification` step (DingTalk, Lark, Slack) block cloud metadata and link-local destinations by default. See [Workflow Outbound HTTP Protection](../../platform-engineers/system-operation/workflow-http-protection.md).
@@ -66,5 +66,5 @@ VelaUX shows each step's state; here the first step succeeded and the second fai
 
 ## Next steps
 
-- [Built-in step types](./built-in-workflow-defs.md): every step type an Application can use, and its parameters.
+- [Built-in step types](/docs/next/reference/definitions/workflowstep/): every step type an Application can use, and its parameters.
 - [Custom workflow steps](/workflow/next/guides/authoring/step-definition): for platform engineers adding step types of their own.

@@ -4,7 +4,7 @@ title:  If Conditions
 
 This section introduces how to add if conditions to workflow steps.
 
-In the KubeVela workflow, each step can specify an `if`, in which you can determine whether the step should be executed.
+In the KubeVela workflow, each step can specify an `if`, in which you can determine whether the step should be executed. An `if` is CUE, as in most of this page, or a single `$( )` expression: see [Conditions as expressions](#conditions-as-expressions).
 
 ## No If specified
 
@@ -275,6 +275,58 @@ Services:
 ```
 
 As you can see, after the first step `apply` succeeded, the outputs `comp-output` will be output. The second step `notification` refers to the outputs of the first step as inputs and makes a judgment. After the condition is met, the notification is successfully sent. The third step `notification-skip` judges whether the second step is in a failed state. If the condition is not met, this step is skipped. The fourth step `notification-succeeded` judges whether the second step is successful, if the condition is met, the step is successfully executed.
+
+## Conditions as expressions
+
+An `if` that is exactly one `$( )` expression is a condition written in CEL, the language of [property expressions](/docs/next/end-user/cel-expressions). Any other `if` is CUE, as above, so existing workflows are unaffected. A condition reads `steps` where CUE reads `status`, and can also read `context`, the Application's `source`s and, in a [forEach](for-each.md) loop, `each`:
+
+| CUE | Condition |
+|---|---|
+| `status.deploy.failed` | `$(steps.deploy.failed)` |
+| `status.deploy.failed \|\| status.deploy.timeout` | `$(steps.deploy.failed \|\| steps.deploy.timeout)` |
+| `context.namespace == "prod"` | `$(context.namespace == "prod")` |
+
+Conditions need expressions turned on: the `EnableCelExpressions` gate, plus the `app.oam.dev/cel-expressions: "true"` annotation where your platform requires opt-in. See [Turning them on](/docs/next/end-user/cel-expressions#turning-them-on).
+
+This step runs only when the ConfigMap the `cfg` source reads has `mode: on`:
+
+```yaml
+apiVersion: core.oam.dev/v1beta1
+kind: Application
+metadata:
+  name: if-bool
+  namespace: default
+  annotations:
+    app.oam.dev/cel-expressions: "true"
+spec:
+  sources:
+    - name: cfg
+      type: configmap-local
+      properties:
+        name: mode-cm
+  components: []
+  workflow:
+    steps:
+      - name: maybe
+        type: suspend
+        if: '$(has(source.cfg.data.mode) && source.cfg.data.mode == "on")'
+```
+
+When you apply an Application, admission checks the conditions whose reads it can type: `context` and `source` reads, `each.index`, and `each.item` when the loop's items are a literal list or come from a source:
+
+- **The result must be a bool.** With `if: '$(source.cfg.data.mode)'`, a string, the Application is refused:
+
+  ```console
+  "spec.workflow.steps[0].if": type mismatch: expression $(source.cfg.data.mode) is string but if expects bool. (requestUID=...)
+  ```
+
+- **A read that may be absent needs a `has()` guard.** A condition decides whether the step runs, so it cannot fall back to a default. Without the guard, `if: '$(source.cfg.data.mode == "on")'` is refused:
+
+  ```console
+  "spec.workflow.steps[0].if": source.cfg.data.mode may be absent and decides the step; guard it with has(source.cfg.data.mode) ? source.cfg.data.mode : <fallback>. (requestUID=...)
+  ```
+
+A `steps` read is not typed when you apply the Application. If it does not give a bool when the step runs, the step fails rather than being skipped. How conditions wait for an answer, behave in loops, and report a skip or a failure is in [Conditions: `$( )` in `if`](expressions.md#conditions).
 
 ## Run a step only when something failed
 

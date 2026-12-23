@@ -133,4 +133,4 @@ spec:
 ## Next steps
 
 * Share `override` policies between Applications: [Reuse Policies and Workflows](./multi-cluster-reuse.md).
-* All the fields of the `override` and `topology` policies: [Built-in Policy Type](./references.md).
+* All the fields of the `override` and `topology` policies: [Built-in Policy Type](/docs/next/reference/definitions/policy/).

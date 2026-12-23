@@ -17,7 +17,7 @@ The local users/accounts feature serves two main use-cases:
 
 ### Get full users list
 
-Users with **User Management** permission see **Admin Dashboard > Users**, which lists every user.
+Users with **User Management** permission see **Users** under **Admin** in the user menu, which lists every user.
 
 ![user list](https://kubevela.io/images/1.3/user-dashboard.jpg)
 
@@ -29,7 +29,13 @@ Click the `New User` button, you can open the drawer page for creating a user. F
 
 ### Enable/disable users
 
-You can click the disable or enable button, it could set the user's status. If a user is disabled, this user can not login.
+Click **Disable** on a user to stop them at once, or **Enable** to let them back. A disabled user:
+
+* can't sign in, with a password or through SSO;
+* is refused on every request with a token they already hold, and their session can't be refreshed, so an open browser tab ends with **Your account is disabled(14012)**;
+* takes every [access key](./access-keys.md) they made down with them, and a disabled service account's keys stop too.
+
+Their roles and project memberships are kept, so **Enable** restores what they had; they sign in again, since disabling ended every session they had. VelaUX won't disable the only administrator who can still sign in.
 
 ### Reset user's password
 

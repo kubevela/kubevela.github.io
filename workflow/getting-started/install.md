@@ -14,12 +14,12 @@ The `vela` CLI is optional for both. Its `vela workflow` commands suspend, resum
 
 ## Install the Helm chart
 
-The chart installs the controller, its CRDs (`WorkflowRun`, `Workflow`, `WorkflowStepDefinition`), the admission webhook and the [built-in step types](../reference/built-in-steps.md). It needs no KubeVela, so it works on any cluster. Workflow 0.8 is a pre-release, so name the version:
+The chart installs the controller, its CRDs (`WorkflowRun`, `Workflow`, `WorkflowStepDefinition`), the admission webhook and the [built-in step types](/workflow/next/reference/definitions/workflowstep/). It needs no KubeVela, so it works on any cluster. The latest release is 0.8.0:
 
 ```shell
 helm repo add kubevela https://kubevela.github.io/charts
 helm repo update
-helm install vela-workflow kubevela/vela-workflow --version 0.8.0-alpha.3 \
+helm install vela-workflow kubevela/vela-workflow --version 0.8.0 \
   --namespace vela-system --create-namespace --wait
 ```
 

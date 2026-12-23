@@ -10,6 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { rewriteMovedLinks } = require('./definition-reference');
 
 const DEST = path.join(__dirname, '..', 'addons', 'catalog');
 const INDEX = path.join(DEST, 'index.json');
@@ -79,6 +80,7 @@ function loadAddonCatalog() {
     let from;
     try {
       from = copyPages();
+      rewriteMovedLinks(DEST);
       addons = readIndex();
     } catch (e) {
       const cause = (e.stderr && e.stderr.toString().trim()) || e.message;

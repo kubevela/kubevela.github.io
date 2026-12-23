@@ -15,6 +15,8 @@ An addon registry is where `vela` discovers addons and installs them from. You c
 
 "Latest only" means `vela` installs whatever the registry holds now; you can't pick an older version. OCI and Helm registries store versioned addon packages, and `vela addon enable <addon> --version <version>` installs a specific one. A Helm repository stores addons as charts, but Helm itself can't install them, since addons contain CUE that only `vela` renders.
 
+From KubeVela v1.12, addon registries and crate registries are one list of names: a crate can come from an addon registry with no extra setup, and an addon from a crate registry of a kind addons read. See [One list with the addon registries](/docs/next/platform-engineers/crate/crate-registry#one-list-with-the-addon-registries).
+
 ## Build an addon registry with an OCI registry
 
 An OCI registry stores each addon as a Helm chart at `<endpoint>/<addon name>`, tagged with the addon's version. When you don't ask for a version, `vela` installs the highest one.
@@ -75,21 +77,31 @@ From KubeVela v1.12, an Application can install an addon from this registry with
 
 ## Where the credentials are kept
 
-`vela addon registry add` and `vela addon registry update` keep each registry in the ConfigMap `vela-addon-registry` in `vela-system`. From KubeVela v1.11, a token is not kept in that ConfigMap:
+`vela addon registry add` and `vela addon registry update` keep each registry in the ConfigMap `vela-addon-registry` in `vela-system`. Its credential is kept in the registry's own Secret, `addon-registry-<name>` in `vela-system`, where `<name>` is the registry's key in that ConfigMap, and the record names the Secret in `tokenSecretRef`:
 
-| Registry type | Credential | Kept in |
-| --- | --- | --- |
-| OCI | The password from `--password` or `--password-stdin` | The Secret `addon-registry-<name>` in `vela-system`. The ConfigMap names the Secret in `tokenSecretRef`. |
-| GitHub, GitLab, Gitee | `--gitToken` | The Secret `addon-registry-<name>` in `vela-system`, as for OCI. |
-| Helm repository | The password from `--password` or `--password-stdin` | The ConfigMap. Anyone who can read ConfigMaps in `vela-system` can read it. |
+| Registry type | Credential |
+| --- | --- |
+| OCI | The password from `--password` or `--password-stdin` |
+| GitHub, GitLab, Gitee | `--gitToken` |
+| Helm repository | The password from `--password` or `--password-stdin` |
 
-`vela addon registry delete` deletes the Secret together with the registry.
+- KubeVela reads a credential only from the registry's own Secret. A record whose `tokenSecretRef` names any other Secret is read without a credential, with a warning:
 
-A registry that was saved before v1.11 still has its token in the ConfigMap. It keeps working after the upgrade, and `vela` prints a warning each time it reads that registry:
+  ```text
+  Warning: registry <name> refers to token Secret "<other>", which is not its own ("addon-registry-<name>"); the reference is ignored.
+  ```
+
+- Saving a registry with a credential needs `create` on Secrets in `vela-system`. Saving it without the credential it had deletes its Secret.
+- `vela addon registry delete` deletes the registry's own Secret, and never another Secret its record names.
+- Use a CLI and VelaUX of the same version as vela-core. A v1.11 client reads a Helm registry saved this way with no password.
+
+A registry saved before v1.11, or a Helm registry saved before v1.12, still has its credential in the ConfigMap. It keeps working, and `vela` warns when it reads that registry, for example:
 
 ```text
-Warning: addon registry my-repo is using an insecure token stored in ConfigMap. Please edit and save this addon registry again to migrate the token to a secret.
+Warning: addon registry my-repo keeps its credential in the registry ConfigMap; save the registry again (or, for a record you manage yourself, put it in Secret addon-registry-my-repo under key token and set tokenSecretRef) to move it out
 ```
+
+Upgrading from v1.11: see [Addon registry credentials](../../upgrade-guides/v1.12/index.md#addon-registries).
 
 To move the token into a Secret, save the registry again with its token. `vela addon registry update` replaces the whole record, so pass every flag that you gave to `vela addon registry add`:
 

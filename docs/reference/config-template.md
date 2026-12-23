@@ -174,8 +174,10 @@ template: {
 ```
 
 - `context.name` and `context.namespace` are the Config's name and namespace.
-- `outputs` objects are always created in the Config's namespace, whatever namespace the template
-  gives them.
+- Namespaced `outputs` objects are always created in the Config's namespace, whatever namespace the
+  template gives them. Outputs must be kinds the cluster serves; only a system template in
+  `vela-system` may output RBAC objects, KubeVela kinds or service account tokens, and cluster-scoped
+  kinds only for a Config in `vela-system`; see [What outputs may be](#what-outputs-may-be).
 - A Nacos block without `group` publishes to `DEFAULT_GROUP`.
 - The Nacos endpoint config is looked up in `vela-system` unless `endpoint.namespace` says
   otherwise. When set, `endpoint.namespace` must be written as a fixed string, not computed from
@@ -235,7 +237,7 @@ the Config.
 |---|---|
 | `spec.templateRef` | `name` and `namespace` of the template; `namespace` defaults to `vela-system`. If no ConfigTemplate of that name exists, a v1.11 `config-template-<name>` ConfigMap is used. Without a `templateRef`, nothing is rendered: the Secret holds the properties, as JSON, in its `input-properties` key. It cannot be changed after the Config is created: delete and recreate the Config to use another template. |
 | `spec.properties` | The properties, inline. |
-| `spec.propertiesFrom.secretRef` | Read the properties from a Secret in the Config's namespace instead: `name`, and `key` (default `properties`) holding a JSON object. A Config that uses it is always sensitive. |
+| `spec.propertiesFrom.secretRef` | Read the properties from a Secret in the Config's namespace instead: `name`, and `key` (default `properties`) holding a JSON object. A Config that uses it is always sensitive. You must be able to `get` that Secret. |
 | `spec.alias`, `spec.description` | Display name and description. |
 
 Set either `properties` or `propertiesFrom`, not both.
@@ -299,6 +301,13 @@ When the properties Secret changes, the Config is rendered again. A Config with 
 always sensitive: its Secret is marked `config.oam.dev/sensitive: "true"`, whatever the template
 says.
 
+To create a Config with `propertiesFrom`, or point an existing one at another Secret, you must be
+able to `get` that Secret. The admission webhook checks this, but does not read the Secret. The
+controller reads it and checks the properties: a Secret that is missing, a missing key, or
+properties that do not match the template show as `Error` in the Config's status, and the Config
+becomes `Available` once the Secret is fixed. `vela config create` writes the Secret before the
+Config, so the Config does not wait in `Error` for it. You still need `get` on that Secret.
+
 ## What the controller writes
 
 For each Config, the controller:
@@ -307,16 +316,49 @@ For each Config, the controller:
 - writes the Secret from `output`. It is labelled
   `config.oam.dev/catalog: velacore-config` and `config.oam.dev/type: <template name>`, and its
   type defaults to `/<template name>`, as in v1.11;
-- writes each `outputs` object into the Config's namespace;
+- writes each namespaced `outputs` object into the Config's namespace, and a cluster-scoped one
+  (from a system template, for a Config in `vela-system`) marked with `config.oam.dev/output-of`;
 - publishes to Nacos when the template has a `nacos` block. It reads Nacos first and publishes only
-  when the content differs.
+  when the content differs. Every Nacos address it connects to (the servers, the address server and
+  what they resolve to) is checked against the workflow HTTP deny lists, and private addresses are
+  refused with `featureGates.blockPrivateHTTPAddresses` on. `NacosSynced` shows what was attempted;
+  the controller log has the server's error.
 
-The Secret and the `outputs` objects are owned by the Config. If a Secret or object of the same
-name already exists and the Config does not own it, the Config goes to `Error` with `already
-exists and is not owned by this Config`; the controller never takes over an object it did not
-create, except the v1.11 Secret that a Config created by `vela config-template migrate` stands for,
-along with the `outputs` objects that Secret recorded. Deleting the Config deletes its Secret, its `outputs` objects and its distribution through
-garbage collection. It does not delete anything from Nacos.
+The Secret and the namespaced `outputs` objects are owned by the Config. A cluster-scoped output is
+not owned, since a namespaced Config cannot own one: it carries the `config.oam.dev/output-of`
+mark instead, and survives the Config's deletion (see [What outputs may be](#what-outputs-may-be)).
+If a Secret or object of the same name already exists and the Config does not own it (or, for a
+cluster-scoped one, it lacks the Config's mark), the Config goes to `Error` with `already exists
+and is not owned by this Config`; the controller never takes over an object it did not create,
+except the v1.11 Secret that a Config created by `vela config-template migrate` stands for, along
+with the `outputs` objects that Secret recorded. Deleting the Config deletes its Secret, its
+namespaced `outputs` objects and its distribution through garbage collection. It does not delete
+anything from Nacos.
+
+### What outputs may be {#what-outputs-may-be}
+
+The controller writes `outputs` with its own rights, so it holds them to what the template's author
+may be trusted with. A Config whose template breaks one of these rules goes to `Error`, with the
+reason in its status, and nothing is written:
+
+| Output | From |
+| --- | --- |
+| A namespaced kind the cluster serves | Any template |
+| RBAC objects (`rbac.authorization.k8s.io`), and kinds in `oam.dev` or any `*.oam.dev` group | A system template in `vela-system` only. A namespace-scoped template, including a v1.11 `config-template-*` ConfigMap outside `vela-system`, gets `only a system template in vela-system may emit <group> objects` |
+| A Secret of type `kubernetes.io/service-account-token`, as `output` or among `outputs` | A system template in `vela-system` only |
+| A cluster-scoped kind | A system template in `vela-system` only, and only for a Config in `vela-system`: `only a system template in vela-system may emit cluster-scoped objects`, or `only a Config in vela-system may have cluster-scoped outputs` |
+| A ConfigMap named `config-template-*`, or a kind the cluster does not serve | No template |
+
+The controller also removes the `app.oam.dev/username`, `app.oam.dev/group` and
+`app.oam.dev/service-account-name` annotations and the `app.oam.dev/namespace` label from every
+output.
+
+A Config cannot own a cluster-scoped output, so the controller marks it with
+`config.oam.dev/output-of: <namespace>/<name>`. A Config of that namespace and name may update it,
+and one created again after a delete takes it back; an existing object without the mark is refused.
+Deleting the Config leaves its cluster-scoped outputs in place, to delete by hand.
+
+Upgrading from v1.11: see [What a template's outputs may create](../upgrade-guides/v1.12/index.md#config-outputs).
 
 ## Scope: who may use a template
 
@@ -356,8 +398,11 @@ admission webhook "validating.config.oam.dev.v1alpha1.configs" denied the reques
   may use only a template in the Application's namespace or a system one.
 
 Cross-namespace uses that existed before an upgrade from v1.11 are kept when the template is
-migrated: they are listed in the template's `config.oam.dev/grandfathered-configs` annotation,
-which can lose entries but not gain them.
+migrated, if migration has evidence that KubeVela made them (an Application's ResourceTracker records
+the config Secret, as a `create-config` step leaves it, and the Secret is unchanged since v1.12
+first started) or the operator vouches for them with `--grandfather-unverified`: they are listed in the template's
+`config.oam.dev/grandfathered-configs` annotation, which can lose entries but not gain them. See
+[Configs in other namespaces](../upgrade-guides/v1.12/config-migration.md#configs-in-other-namespaces).
 
 ## Sensitive templates
 
@@ -438,15 +483,18 @@ is stored when:
 | Config | Inline `properties` on a sensitive template | `is sensitive: spec.properties must not be set, use spec.propertiesFrom instead` |
 | Config | The user may not use a namespace-scoped template in another namespace | `is namespace-scoped: a config in <namespace> may use it only if its author can get it` |
 | Config | A template in another namespace does not exist yet | `is not available yet` |
-| Config | The properties do not match the template's schema | `properties do not match template schema` |
-| Config | The template fails to render with the properties | `failed to render config template` |
-| Config | The `propertiesFrom` Secret or key does not exist | `failed to load spec.propertiesFrom secret`, or `secret <namespace>/<name> has no key "<key>"` |
+| Config | `propertiesFrom` names a Secret the user may not `get` | `spec.propertiesFrom names secret <namespace>/<name>, which <user> may not get` |
+| Config | Inline `properties` do not match the template's schema | `properties do not match template schema` |
+| Config | The template fails to render with the inline `properties` | `failed to render config template` |
 
 For example:
 
 ```console
 admission webhook "validating.config.oam.dev.v1alpha1.configs" denied the request: spec.properties and spec.propertiesFrom are mutually exclusive
 ```
+
+Properties from a Secret are checked by the controller, not at admission: see
+[Properties from a Secret](#properties-from-a-secret).
 
 With the webhooks disabled, the controller applies the same rules where it can and reports a
 violation as `Error` in the status. Some checks only the webhooks can make: that `templateRef` does

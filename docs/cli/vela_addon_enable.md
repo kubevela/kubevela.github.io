@@ -36,6 +36,7 @@ vela addon enable [flags]
 ### Options
 
 ```
+      --acknowledge stringArray       accept crossing a breaking upgrade boundary the addon names; repeat for more than one
   -c, --clusters string               specify the runtime-clusters to enable
       --dry-run                       render all yaml files out without real execute it
   -h, --help                          help for enable
@@ -44,7 +45,7 @@ vela addon enable [flags]
       --scheduling-file string        YAML file with Kubernetes pod scheduling fields (nodeSelector, affinity, tolerations, ...)
   -s, --skip-version-validating       skip validating system version requirement
   -v, --version string                specify the addon version to enable
-  -y, --yes                           all checks will be skipped and the default answer is yes for all validation check.
+  -y, --yes                           answer yes to every prompt and skip the system version check; metadata.cue requirements are still checked (skip them with -s)
 ```
 
 ### Options inherited from parent commands

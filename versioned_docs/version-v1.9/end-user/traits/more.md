@@ -2,7 +2,7 @@
 title:  Get More Traits
 ---
 
-* Refer to [All Trait References](./references.md) for all other trait types.
+* Refer to [All Trait References](/docs/v1.9/reference/definitions/trait/) for all other trait types.
 
 * Get more from [install addons](../components/more.md)
 

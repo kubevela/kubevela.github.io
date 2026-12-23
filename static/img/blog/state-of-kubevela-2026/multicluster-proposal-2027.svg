@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 463" width="1000" height="463" role="img" aria-label="The proposed division of work for 2027"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto"><path fill="#507287" d="M0 0L8 4L0 8Z"/></marker></defs>
+<rect x="1" y="1" width="998" height="461" rx="20" fill="#f5f9fb" stroke="#d8e3e9" stroke-width="1.6"/>
+<text x="32" y="53" font-family="Liberation Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#123450" text-anchor="start">The proposed division of work for 2027</text>
+<text x="965" y="52" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#00665e" text-anchor="end">FIG. 05</text>
+<rect x="30" y="89" width="232" height="104" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="146.0" y="135.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">Application</text>
+<text x="146.0" y="164.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Git, API or VelaUX</text>
+<rect x="308" y="89" width="308" height="104" rx="14" fill="#123450" stroke="#123450" stroke-width="1.6"/>
+<text x="462.0" y="135.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle">KubeVela hub</text>
+<text x="462.0" y="164.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#b7e9e6" text-anchor="middle">Placement and health</text>
+<rect x="662" y="89" width="308" height="104" rx="14" fill="#e5effd" stroke="#99bae0" stroke-width="1.6"/>
+<text x="816.0" y="135.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#17579a" text-anchor="middle">Delivery</text>
+<text x="816.0" y="164.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Direct, gateway or OCM</text>
+<path d="M262 141 H305" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M616 141 H659" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="30" y="272" width="290" height="112" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="175.0" y="308.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">Cluster A</text>
+<text x="175.0" y="337.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Local execution</text>
+<text x="175.0" y="364.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">and health checks</text>
+<path d="M816 193 V230 H175 V269" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="355" y="272" width="290" height="112" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="500.0" y="308.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">Cluster B</text>
+<text x="500.0" y="337.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Local execution</text>
+<text x="500.0" y="364.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">and health checks</text>
+<path d="M816 193 V230 H500 V269" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="680" y="272" width="290" height="112" rx="14" fill="#dff5ef" stroke="#88c9be" stroke-width="1.6"/>
+<text x="825.0" y="308.0" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#00665e" text-anchor="middle">Cluster C</text>
+<text x="825.0" y="337.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Local execution</text>
+<text x="825.0" y="364.0" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">and health checks</text>
+<path d="M816 193 V230 H825 V269" stroke="#507287" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="500" y="426" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#425c72" text-anchor="middle">Target clusters would reconcile their own components and run workflows locally.</text>
+</svg>

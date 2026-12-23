@@ -98,6 +98,8 @@ These settings change how the master schedules Applications to shards:
 | `featureGates.disableWebhookAutoSchedule` | Helm value (`DisableWebhookAutoSchedule` gate) | `false` | The mutating webhook stops assigning shards, so you assign them yourself (see [Extension](#extension)). |
 | `featureGates.validateComponentWhenSharding` | Helm value (`ValidateComponentWhenSharding` gate) | `false` | The validating webhook checks components in sharding mode. It reads ApplicationRevisions from the API server, because the master doesn't cache them in sharding mode, so it costs extra requests. |
 
+With authentication on, give every shard the master's `--authentication-group-pattern`: each shard applies the pattern when it reads an Application's recorded groups, so a shard with a different pattern acts with different groups. Check the args of each shard Deployment, whether the addon made it or you [run it yourself](#run-shards-without-the-addon); the default is `kubevela:*`.
+
 When both `sharding.enabled` and `authentication.enabled` are set, the chart also creates a `shard-scheduler` Role and RoleBinding (`kubevela-vela-core:shard-scheduler` for a release named `kubevela`), which let the controller's ServiceAccount get, list and watch pods in its namespace to discover shards.
 
 ### CLI

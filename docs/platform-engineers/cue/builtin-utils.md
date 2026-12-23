@@ -30,7 +30,7 @@ The packages a template can import depend on the kind of definition, because eac
 | `vela/registry` | `#ReadFile`, `#MustReadFile` | yes | no | yes |
 | `vela/velaconfig` | `#Read`, `#ObjectRef` | yes | no | yes |
 
-"Policy" here means a PolicyDefinition with the default scope. One with `scope: Application` changes the Application before its components render, and has the smaller set in its own column. Workflow steps have their own packages, including a different `vela/util`; see [Workflow step actions](../workflow/cue-actions.md).
+"Policy" here means a PolicyDefinition with the default scope. One with `scope: Application` changes the Application before its components render, and has the smaller set in its own column. Workflow steps have their own packages, including a different `vela/util`; see [Workflow step actions](/docs/next/reference/providers/).
 
 The rest of this page documents `vela/util`.
 

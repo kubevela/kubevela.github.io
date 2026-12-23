@@ -101,7 +101,7 @@ spec:
         clusters: ["hangzhou-2"]
 ```
 
-> In some cases, you might want to restrict the scope for the application to access resources. You can set the `--ref-objects-available-scope` to `namespace` or `cluster` in KubeVela controller's bootstrap parameter, to restrict the application to be only able to refer to the resources inside the same namespace or the same cluster.
+> In some cases, you might want to restrict the scope for the application to access resources. You can set the `--ref-objects-available-scope` to `namespace` or `cluster` in KubeVela controller's bootstrap parameter, to restrict the application to be only able to refer to the resources inside the same namespace or the same cluster. With `namespace`, cluster-scoped kinds are refused, unless `--legacy-ref-objects-cluster-scoped` keeps them. In every scope, an Application outside `vela-system` refers to a Secret in another namespace on the hub only when the Secret's `definition.oam.dev/readable-from` annotation lists the Application's namespace, unless `--legacy-cross-namespace-reads` keeps the v1.11 behaviour. See [Tenant Isolation](../../platform-engineers/auth/tenant-isolation.md).
 
 ## Override Configuration for Reference Objects
 

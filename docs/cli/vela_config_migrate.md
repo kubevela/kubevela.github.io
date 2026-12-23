@@ -16,6 +16,15 @@ legacy Secrets come from: for a GitOps source, commit them to its repository nex
 Secrets; for a Helm chart or release, add them to the chart. Otherwise the tool's next sync or
 upgrade reapplies the legacy Secrets.
 
+The output objects a legacy config lists (objects-reference) are adopted only while the Secret is
+as the 1.12 controller recorded it when it first started (the upgrade record, ConfigMap
+vela-system/config-upgrade-record), and only objects created after the config Secret and before
+the upgrade (the Config CRD's creation dates it): anyone who may write the Secret writes the
+list. A config whose Secret changed since, or whose list names a newer object, is a conflict; if
+you have checked them, --grandfather-unverified adopts them. An object older than the Secret is
+never adopted. Without the upgrade record, a config whose list names an existing object fails
+until the controller has written it, or until --grandfather-unverified is given.
+
 ```
 vela config migrate [flags]
 ```
@@ -26,15 +35,17 @@ vela config migrate [flags]
   vela config migrate my-config -n my-team
   vela config migrate my-config -n my-team --dry-run
   vela config migrate --all -n my-team
+  vela config migrate my-config -n my-team --grandfather-unverified
 ```
 
 ### Options
 
 ```
-      --all                migrate every legacy config in the namespace
-      --dry-run            print the CRs that would be created and the objects that would be adopted, and change nothing
-  -h, --help               help for migrate
-  -n, --namespace string   specify the namespace of the config (default "vela-system")
+      --all                      migrate every legacy config in the namespace
+      --dry-run                  print the CRs that would be created and the objects that would be adopted, and change nothing
+      --grandfather-unverified   adopt the output objects a legacy config lists even where the list, or an object on it, is newer than the upgrade; objects older than the config Secret are still refused; use only after checking them
+  -h, --help                     help for migrate
+  -n, --namespace string         specify the namespace of the config (default "vela-system")
 ```
 
 ### Options inherited from parent commands

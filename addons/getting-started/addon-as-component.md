@@ -154,7 +154,7 @@ To remove the addon, delete the Application that declares it. See [Uninstall the
 | `placement` | Not set | The clusters that the addon installs on. See [Place the addon on clusters](#place-the-addon-on-clusters). |
 | `acknowledge` | Not set | The breaking upgrade boundaries, named in the upgrade rules of the addon, that this upgrade may cross. |
 
-The full field reference is in the [built-in component reference](/docs/next/end-user/components/references#addon).
+The full field reference is in the [built-in component reference](/docs/next/reference/definitions/component/addon/).
 
 This example passes parameters to the `velaux` addon:
 
@@ -205,6 +205,24 @@ A pinned version names a tag in the registry. The controller caches the render o
 Set a new `version` and apply the Application. KubeVela renders the new version and updates the addon Application.
 
 If the addon has upgrade rules and the move crosses a breaking boundary that the rules name, the render fails until you list that boundary in `acknowledge`.
+
+## Addons that install by parameter
+
+From KubeVela v1.12, an addon can declare in its `metadata.cue` which definitions, dependencies and crate lines it installs for which parameters, and which upgrades it allows. See [Conditional Addons](/docs/next/platform-engineers/addon/conditional-addons). Through the component, `properties` are those parameters, so changing them can change what installs as well as how it renders.
+
+To see what a set of `properties` installs before you apply it, plan the addon with the same version and values:
+
+```shell
+vela addon plan crossplane --version 1.0.0 version=2.0.1 installWith=flux
+```
+
+The component applies the same rules as `vela addon enable`:
+
+- A dependency the plan needs must already be enabled; the component does not enable it for you. See [Dependencies](#dependencies).
+- A move the addon's [upgrade rules](/docs/next/platform-engineers/addon/conditional-addons#upgrade-rules) refuse fails the render, and a breaking boundary needs `acknowledge`. See [Upgrade](#upgrade).
+- A definition the new plan no longer installs is kept while Applications use it, marked deprecated. See [What an upgrade does to definitions](/docs/next/platform-engineers/addon/conditional-addons#what-an-upgrade-does-to-definitions).
+
+The component renders only when its Application's workflow runs, so an addon that reads the cluster's versions or feature gates is not re-rendered when the hub changes. [Render drift](/docs/next/platform-engineers/addon/conditional-addons#render-drift) covers how `vela addon status` shows it, and what starts the next render.
 
 ## System requirements
 
@@ -314,7 +332,7 @@ spec:
 
 The trait copies itself onto each component of the addon Application. Each of those components then applies the scheduling fields to its pod template: a `webservice` or `worker` to its workload, a `helmchart` to each chart resource that has a pod template, and a `crate` to the controllers in its auxiliary objects. A `k8s-objects` component also gets the fields on each object that embeds a pod template, such as a Deployment or a CronJob. The trait skips `raw` components, and `k8s-objects` components whose name ends in `-ns` or `-namespace`, which addons use for namespaces.
 
-The trait sets `nodeSelector`, `affinity`, `tolerations`, `schedulerName`, `priorityClassName` and `topologySpreadConstraints`. Instead of `affinity`, you can use the shorter `nodeAffinity`, `podAffinity` and `podAntiAffinity` fields of the trait. The trait ignores them when `affinity` is set. A value that the trait sets wins over the same value that the addon sets, for example a `nodeSelector` key in Helm chart values. See the [affinity trait reference](/docs/next/end-user/traits/references#affinity).
+The trait sets `nodeSelector`, `affinity`, `tolerations`, `schedulerName`, `priorityClassName` and `topologySpreadConstraints`. Instead of `affinity`, you can use the shorter `nodeAffinity`, `podAffinity` and `podAntiAffinity` fields of the trait. The trait ignores them when `affinity` is set. A value that the trait sets wins over the same value that the addon sets, for example a `nodeSelector` key in Helm chart values. See the [affinity trait reference](/docs/next/reference/definitions/trait/affinity/).
 
 The same trait works on a `type: crate` component and on a `helmchart` component.
 

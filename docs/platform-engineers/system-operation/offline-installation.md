@@ -2,7 +2,7 @@
 title: Air-gapped Installation
 ---
 
-`velad` provides the air-gapped installation experience, it's now the [default installation guide](../../install.mdx#1-install-velad).
+`velad` provides the air-gapped installation experience, see the [standalone installation guide](../../installation/standalone.mdx). VelaD ships KubeVela 1.9.5, so read the [installation overview](../../install.mdx) before using it with this version.
 
 ## Images to mirror
 
@@ -11,7 +11,7 @@ If you install the `vela-core` Helm chart yourself, mirror these images and set 
 | Image | Used by | Helm value |
 |---|---|---|
 | `oamdev/vela-core`, at the chart's version | the controller | `image.repository`, `image.tag` |
-| `oamdev/cluster-gateway:v1.10.0-alpha.1` | multi-cluster | `multicluster.clusterGateway.image` |
+| `oamdev/cluster-gateway:v1.10.0` | multi-cluster | `multicluster.clusterGateway.image` |
 | `alpine/k8s:1.34.13` | the Job that applies the built-in definitions | `builtinDefinitions.job.image` |
 | `oamdev/hello-world:v1`, `oamdev/alpine-k8s:1.18.2` | `helm test` | `test.app`, `test.k8s` |
 

@@ -29,7 +29,7 @@ Application ──▶ vela-core ──▶ Configuration ──▶ terraform-cont
 - The [`terraform` addon](install.md) installs the controller. Each provider addon (`terraform-alibaba`, `terraform-aws`, ...) adds that cloud's component types and a config template for its credentials.
 - vela-core is built against the controller's Go API types, so each KubeVela release pins a controller version: the [Versions](../versions.md) page has the table.
 
-This section follows terraform-controller as it is now (v0.9.1, which KubeVela 1.12 pins), and is not versioned with KubeVela.
+This section follows terraform-controller as it is now (v0.9.2, which KubeVela 1.12 pins), and is not versioned with KubeVela.
 
 ## Where to next
 

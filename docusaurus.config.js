@@ -9,6 +9,7 @@ const {
 // Copy release-notes/ and upgrade-guides/ into every docs version before any plugin
 // loads. See scripts/sync-release-pages.js.
 const {syncReleasePages, releasePagesPlugin} = require('./scripts/sync-release-pages.js');
+const { loadDefinitionReference, referenceGuides, MOVED: REFERENCE_MOVED } = require('./scripts/definition-reference');
 const {SECTIONS} = require('./sidebars-releases.js');
 const {sectionItem} = require('./section-icons.js');
 syncReleasePages();
@@ -28,7 +29,21 @@ const MOVED_FROM = Object.fromEntries(
 // Pages moved within a section: {old URL: new URL}. A moved page redirects from its old URL and from the core URL the
 // old one was moved from, if any.
 const SECTION_REDIRECTS = require('./section-redirects.json');
+// Each generated reference index, by section, from the hand-written page it replaced (see REFERENCE_MOVED).
+const REFERENCE_FROM = Object.fromEntries(
+  Object.entries(REFERENCE_MOVED).map(([section, pages]) => [
+    section,
+    Object.fromEntries(Object.entries(pages).map(([from, to]) => [to, from])),
+  ]),
+);
+const REFERENCE_PATH = /^(\/(docs|workflow)(?:\/(?:next|v?[\d.]+))?)\/(reference\/(?:definitions\/\w+|providers))$/;
+
 function redirectsTo(existingPath) {
+  const ref = REFERENCE_PATH.exec(existingPath);
+  const replaced = ref && REFERENCE_FROM[ref[2]][ref[3]];
+  if (replaced) {
+    return [`${ref[1]}/${replaced}`];
+  }
   const from = [MOVED_FROM[existingPath]];
   for (const [oldPath, newPath] of Object.entries(SECTION_REDIRECTS)) {
     if (newPath === existingPath) from.push(oldPath, MOVED_FROM[oldPath]);
@@ -362,6 +377,10 @@ const config = {
           showLastUpdateAuthor: true,
           showLastUpdateTime: true,
           includeCurrentVersion: true,
+          // Lines that still get patch releases; older ones keep the default unmaintained banner.
+          versions: {
+            'v1.11': {banner: 'none'},
+          },
         },
         gtag: {
           trackingID: 'G-5GLR1Y52M7',
@@ -397,8 +416,8 @@ const config = {
     [
       '@docusaurus/plugin-content-docs',
       {
-        // Workflow is versioned by the engine, kubevela/workflow, not by KubeVela. next is 0.8, the engine in KubeVela
-        // 1.12; 0.7 (KubeVela 1.11) is served at /workflow/, as /docs/ serves 1.11.
+        // Workflow is versioned by the engine, kubevela/workflow, not by KubeVela. 0.8, the engine in KubeVela 1.12, is
+        // served at /workflow/, as /docs/ serves 1.12; next is what lands on its main.
         id: 'workflow',
         path: 'workflow',
         routeBasePath: 'workflow',
@@ -406,11 +425,13 @@ const config = {
         editUrl: 'https://github.com/kubevela/kubevela.github.io/edit/main/',
         showLastUpdateAuthor: true,
         showLastUpdateTime: true,
-        lastVersion: '0.7',
+        lastVersion: '0.8',
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
           current: {label: 'Workflow Next', path: 'next'},
-          '0.7': {label: 'Workflow 0.7'},
+          '0.8': {label: 'Workflow 0.8'},
+          // Still gets patch releases: KubeVela 1.11 runs on it.
+          '0.7': {label: 'Workflow 0.7', banner: 'none'},
           '0.6': {label: 'Workflow 0.6'},
         },
       },
@@ -471,8 +492,8 @@ const config = {
     [
       '@docusaurus/plugin-content-docs',
       {
-        // Cluster Gateway is versioned by its own releases; its multi-cluster use stays in the KubeVela docs. 1.9 is the
-        // line KubeVela 1.10 and 1.11 pin; next is 1.10, which KubeVela 1.12 pins.
+        // Cluster Gateway is versioned by its own releases; its multi-cluster use stays in the KubeVela docs. 1.10 is the
+        // line KubeVela 1.12 pins, 1.9 the one KubeVela 1.10 and 1.11 pin; next is what lands on its master.
         id: 'cluster-gateway',
         path: 'cluster-gateway',
         routeBasePath: 'cluster-gateway',
@@ -480,11 +501,13 @@ const config = {
         editUrl: 'https://github.com/kubevela/kubevela.github.io/edit/main/',
         showLastUpdateAuthor: true,
         showLastUpdateTime: true,
-        lastVersion: '1.9',
+        lastVersion: '1.10',
         versions: {
           // The banner reads "<site title> <label>", so the label carries the product name.
           current: {label: 'Cluster Gateway Next', path: 'next'},
-          '1.9': {label: 'Cluster Gateway 1.9'},
+          '1.10': {label: 'Cluster Gateway 1.10'},
+          // Still gets patch releases: KubeVela 1.11 runs on it.
+          '1.9': {label: 'Cluster Gateway 1.9', banner: 'none'},
         },
       },
     ],
@@ -541,8 +564,8 @@ const config = {
     ],
   ],
   // callTime shows the community call in the announcement bar in the reader's
-  // own time zone.
-  clientModules: [require.resolve('./src/clientModules/callTime.js'), require.resolve('./src/clientModules/konami.js')],
+  // own time zone; referenceAnchors follows an old reference anchor to its page.
+  clientModules: [require.resolve('./src/clientModules/callTime.js'), require.resolve('./src/clientModules/konami.js'), require.resolve('./src/clientModules/referenceAnchors.js')],
 };
 
 // The announcement bar and the next community call are read from GitHub at
@@ -558,6 +581,9 @@ module.exports = async function createConfig() {
     config.themeConfig.announcementBar = announcementBar;
   }
   config.customFields = { ...config.customFields, nextCall };
+  loadDefinitionReference();
+  // Where an old reference anchor that became a guide section goes (src/clientModules/referenceAnchors.js).
+  config.customFields = { ...config.customFields, referenceGuides: referenceGuides() };
   const addons = loadAddonCatalog();
   // The catalog the phone menu lists under KubeVela Addons (src/theme/NavbarItem/ProductNavbarItem.jsx).
   config.customFields = {...config.customFields, addonMenu: menuGroups(addons)};

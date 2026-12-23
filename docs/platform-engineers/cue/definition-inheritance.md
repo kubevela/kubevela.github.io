@@ -348,6 +348,8 @@ component team-web adds to output.spec.template.spec.securityContext, which base
 
 The child can still add fields next to the final one, such as a label on `metadata`. A definition in the middle of a chain can also mark its own fields `+final`. In a trait, `+final` works the same way on `patch` fields.
 
+The same holds for a field the child writes under a condition on what the parent rendered, such as `if $super.output.kind == "Deployment" {...}`. When the condition is true, the child is refused with the same error; when it is false, the field is not written and nothing is refused. A condition on constants is checked when you apply the definition. One that depends on parameters or `context` is checked when an Application renders it.
+
 `+final` works on fields reached through structs. It cannot be put on a field inside a list item, such as one container's `securityContext`, because the check cannot enforce it there. A definition that does this is refused when you apply it:
 
 ```
@@ -448,7 +450,7 @@ A parameter that only had its default can be set one time, as for any `+immutabl
 
 KubeVela checks every rule when you apply a definition and again when an Application renders it. The render check catches a parent that changed after the child was applied, such as a newly added `+final` marker. An Application that would break a rule is refused by the admission webhook, and an existing Application reports the error in its status.
 
-`abstract` is the exception: only the admission webhook checks it, so nothing checks it when the webhook is disabled. See [Abstract definitions](#abstract-definitions).
+`abstract` is a rule about Applications, not definitions, so it is checked when an Application is applied and again when it renders: the admission webhook refuses an Application that names an abstract definition, and the controller refuses to render one an Application names directly. See [Abstract definitions](#abstract-definitions).
 
 ## Traits that extend traits
 
@@ -478,7 +480,9 @@ If `labels-base` patches the label `managed: "true"`, a workload with the `label
 These fields of the definition are inherited as well. A child that leaves one of them empty gets the parent's:
 
 - ComponentDefinition: `workload`, `podSpecPath`, `revisionLabel` and `childResourceKinds`.
-- TraitDefinition: `appliesToWorkloads`, `conflictsWith`, `workloadRefPath` and `stage`.
+- TraitDefinition: `appliesToWorkloads`, `appliesToComponents`, `conflictsWith`, `workloadRefPath` and `stage`.
+
+A child ComponentDefinition also counts as each definition it extends for a trait's [`appliesToComponents`](../oam/x-definition.md#specappliestocomponents): a trait that lists `webservice` applies to a component of a type that extends `webservice`, however far down the chain.
 
 The trait flags `podDisruptive`, `revisionEnabled`, `manageWorkload` and `controlPlaneOnly` are on for the child when either the child or the parent turns them on, so a child cannot turn one off. `status` composes as described in [Health and status](#health-and-status).
 
@@ -499,7 +503,9 @@ component base-web is abstract and cannot be used directly; name a component tha
 
 `abstract` is not inherited. A child of an abstract definition can be used, unless the child also sets `abstract: true`. Both component and trait definitions can be abstract.
 
-The admission webhook checks `abstract` when an Application is created or updated. An Application that already used the definition before it was marked abstract keeps rendering until it is next updated.
+The admission webhook checks `abstract` when an Application is created or updated. It checks every type the Application renders with: inline types, and the types an `override` or `env-binding` policy sets, inline or in a Policy object a `deploy` step loads.
+
+The controller checks it too. An Application that already named the definition directly before it was marked abstract stops rendering at its next reconcile, with a condition that names the type. Its resources stay as they were. Change it to a definition that extends the base to render it again. An Application that renders from a published version (`app.oam.dev/publishVersion`) keeps rendering the copy of the definition stored in that version.
 
 ## Chains, revisions and namespaces
 

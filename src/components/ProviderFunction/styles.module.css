@@ -1,0 +1,13 @@
+.fn { border: 1px solid var(--ifm-color-emphasis-200); border-radius: 8px; margin-bottom: .5rem; scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem); }
+.head {
+  display: flex; align-items: baseline; gap: .6rem; width: 100%; padding: .6rem .9rem; text-align: left;
+  background: var(--ifm-background-surface-color); border: 0; border-radius: 8px; cursor: pointer; font: inherit; color: inherit;
+}
+.head:hover { background: var(--ifm-color-emphasis-100); }
+.head:focus-visible { outline: 2px solid var(--ifm-color-primary); outline-offset: -2px; }
+.chevron { flex: none; width: .5rem; height: .5rem; border-right: 2px solid var(--ifm-color-emphasis-600); border-bottom: 2px solid var(--ifm-color-emphasis-600); transform: rotate(-45deg); transition: transform .15s; align-self: center; }
+.open .chevron { transform: rotate(45deg); }
+.open .head { border-bottom: 1px solid var(--ifm-color-emphasis-200); border-radius: 8px 8px 0 0; }
+.name { flex: none; font-weight: 600; }
+.summary { color: var(--ifm-color-emphasis-700); font-size: .9rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.body { padding: 1rem .9rem .25rem; }

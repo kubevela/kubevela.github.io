@@ -14,7 +14,7 @@ vela addon enable terraform
 The addon installs the `terraform-controller` chart into `vela-system` through FluxCD's Helm support (it enables the `fluxcd` addon first if it is missing).
 
 :::note Which controller version the addon installs
-The addon pins its chart version: addon 1.1.3, the current one in the catalog, installs terraform-controller v0.7.12, not the v0.9.1 that KubeVela 1.12 is built against. The addon has no parameter for the chart version. To run v0.9.1, install the chart directly, below. The [Versions](../versions.md) page has the details.
+The addon pins its chart version: addon 1.1.3, the current one in the catalog, installs terraform-controller v0.7.12, not the v0.9.2 that KubeVela 1.12 is built against. The addon has no parameter for the chart version. To run v0.9.1, install the chart directly, below. The [Versions](../versions.md) page has the details.
 :::
 
 The addon takes two parameters:
@@ -83,7 +83,7 @@ helm search repo kubevela/terraform-controller --versions | head -4
 
 ```console
 NAME                         	CHART VERSION	APP VERSION	DESCRIPTION
-kubevela/terraform-controller	0.9.1        	0.9.1      	A Kubernetes Terraform controller
+kubevela/terraform-controller	0.9.2        	0.9.2      	A Kubernetes Terraform controller
 kubevela/terraform-controller	0.9.0        	0.9.0      	A Kubernetes Terraform controller
 kubevela/terraform-controller	0.8.2        	0.8.2      	A Kubernetes Terraform controller
 ```
@@ -92,7 +92,7 @@ Install it, keeping the Terraform state in the controller's own namespace:
 
 ```shell
 helm upgrade --install terraform-controller kubevela/terraform-controller \
-  --version 0.9.1 --namespace terraform --create-namespace \
+  --version 0.9.2 --namespace terraform --create-namespace \
   --set backend.namespace=terraform --wait
 ```
 
