@@ -380,6 +380,7 @@ const config = {
           // Lines that still get patch releases; older ones keep the default unmaintained banner.
           versions: {
             'v1.11': {banner: 'none'},
+            'v1.10': {banner: 'none'},
           },
         },
         gtag: {
