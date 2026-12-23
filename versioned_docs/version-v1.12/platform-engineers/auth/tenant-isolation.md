@@ -17,7 +17,7 @@ Reads follow the same rule for every tier, except for Application-scoped and glo
 
 ## What a definition may read {#reads}
 
-A render or step for an Application in `vela-system` reads anything, Secrets and isolated namespaces included, as it may already write anything. For any other Application, a `vela/kube` get or list from a template, a source or a workflow step is allowed when it is:
+From v1.12.1, a render or step for an Application in `vela-system` reads anything, Secrets and isolated namespaces included, as it may already write anything. For any other Application, a `vela/kube` get or list from a template, a source or a workflow step is allowed when it is:
 
 - on the hub, or, on a managed cluster, in a namespace the Application's topology places it into there;
 - of a namespaced type;
@@ -27,9 +27,9 @@ Some reads no Namespace grant covers:
 
 - **Secrets.** A Secret in another namespace is readable only when the Secret itself lists the Application's namespace in its own `definition.oam.dev/readable-from` annotation. Lists of Secrets across namespaces are refused.
 - **Pod logs** are never read across namespaces.
-- **Configs** are read across namespaces only through [Config sharing](#configs): no object read grant covers a `Config`, through `vela/kube` either.
+- **Configs** (from v1.12.1) are read across namespaces only through [Config sharing](#configs): no object read grant covers a `Config`, through `vela/kube` either. In v1.12.0 a `readable-from` grant covered them.
 - **Lists across every namespace** are refused.
-- **Cluster-scoped objects** are refused unless a [`cluster-scoped-access` rule](#cluster-scoped-access) lets the Application's namespace read the kind. Reading one Namespace counts as a read in the namespace it names, so a definition can read its own Application's Namespace.
+- **Cluster-scoped objects** are refused unless a [`cluster-scoped-access` rule](#cluster-scoped-access) lets the Application's namespace read the kind (from v1.12.1). Reading one Namespace counts as a read in the namespace it names, so a definition can read its own Application's Namespace.
 
 A workflow step's `vela/kube`, `query` and `ql` calls refuse a parameter key that matches a known parameter only in case, such as `Namespace` for `namespace`, so the check and the provider always read the same key. The workflow `query` and `ql` packages follow the same rule, and in vela-core a kube call that is not made for an Application is refused. The `vela` CLI runs as your own identity, so the CLI's own calls are unchanged.
 
@@ -97,7 +97,7 @@ Each admin rule has a `name`, which logs, Events and metrics use, and may set:
 - `expires`: a date (`2027-03-01`, the end of that day in UTC) or an RFC 3339 time, after which the rule is ignored, with a Warning Event on its Config;
 - `report: true`: each use is counted in `kubevela_access_rule_grants_total`, and logged with an `AccessRuleUsed` Event on the Config at most once a minute.
 
-Admission refuses a Config that would grant other than its author meant: an unknown field, a bare `*`, a kind it cannot read, an admin template outside `vela-system`. One that got in some other way (the webhook off, say) grants nothing, with an `AccessRuleIgnored` Warning Event on it. A broken `namespace-access` Config also turns namespace sharing off until it is fixed, since it may have been limiting it.
+Admission refuses a Config that would grant other than its author meant: an unknown field, a bare `*`, a kind it cannot read, an admin template outside `vela-system`. One that got in some other way (the webhook off, say) grants nothing, with an `AccessRuleIgnored` Warning Event on it. A broken `namespace-access` Config in `vela-system` also turns off every `namespace-sharing` Config, for objects and Configs alike, until it is fixed, since it may have been limiting them.
 
 :::caution
 A name glob grants whoever can create a namespace that matches it. Where tenants create their own namespaces, match on labels that only whatever provisions namespaces sets.
@@ -131,7 +131,7 @@ spec:
 - `read` lets the namespace's renders and steps get and list the kind, which no annotation can grant.
 - `refObjects` lets [ref-objects](../../end-user/components/ref-objects.md) components refer to the kind under `--ref-objects-available-scope=namespace`.
 
-An Application may not create an Application in another namespace where a rule gives a cluster-scoped kind, to write, read or refer to, that its own namespace does not hold by a rule or its annotation: it would gain it.
+An Application may not create an Application in another namespace where a rule gives a cluster-scoped kind, to write, read or refer to, that its own namespace does not hold by a rule or its annotation: it would gain it. `--legacy-cross-namespace-writes` lifts this refusal, as it does for the annotation.
 
 ### Other namespaces {#namespace-access}
 
@@ -229,7 +229,7 @@ kubectl annotate namespace payments app.oam.dev/isolated=true
 
 An isolated namespace is closed to every grant into it: access rules that match it, its own `namespace-sharing` Configs (admission refuses a new one), its `readable-from` and `writable-from` annotations, per-Secret grants, ref-objects from other namespaces in every `--ref-objects-available-scope`, and `--legacy-cross-namespace-reads` and `--legacy-cross-namespace-writes`. No other namespace's Application dispatches into it either, whether a topology, an override or the object itself names the namespace. It is the one case where a lock beats a grant.
 
-Any value but an empty or false one (`false`, `0`) isolates, so `True`, or a typo, isolates too. Isolation is inbound only: the namespace's own Applications keep what other namespaces grant them. Applications in `vela-system` still reach it. Namespaces are cluster-scoped, so only someone who can edit Namespace objects can set or remove it.
+Any value isolates except an empty one and those Go's `strconv.ParseBool` reads as false: `false`, `False`, `FALSE`, `f`, `F` and `0`. So `True`, `no`, or a typo, isolates too. Isolation is inbound only: the namespace's own Applications keep what other namespaces grant them. Applications in `vela-system` still reach it. Namespaces are cluster-scoped, so only someone who can edit Namespace objects can set or remove it.
 
 ## What templates may call {#template-providers}
 
@@ -294,7 +294,7 @@ The flags are temporary and will be removed in a later release. To open one of t
 | `--legacy-cluster-scoped-reads` | `legacy.clusterScopedReads` | Kube get and list reaching cluster-scoped objects |
 | `--legacy-cluster-scoped-writes` | `legacy.clusterScopedWrites` | Cluster-scoped writes by tenant definitions, and by Applications outside `vela-system` that their Namespace does not allow |
 | `--legacy-cross-namespace-reads` | `legacy.crossNamespaceReads` | Kube get and list reaching any namespace and other clusters |
-| `--legacy-cross-namespace-writes` | `legacy.crossNamespaceWrites` | Tenant definitions writing to any namespace and other clusters, and Applications outside `vela-system` writing into it |
+| `--legacy-cross-namespace-writes` | `legacy.crossNamespaceWrites` | Tenant definitions writing to any namespace and other clusters, Applications outside `vela-system` writing into it, and an Application writing an Application into a namespace that allows cluster-scoped kinds its own does not |
 | `--legacy-workload-read-providers` | `legacy.workloadReadProviders` | `vela/kube` reads and `vela/velaconfig` `#Read` in component, trait and default-scope policy templates |
 | `--legacy-platform-policy-helm` | `legacy.platformPolicyHelm` | `vela/helm` in Application-scoped and global policies in `vela-system` |
 | `--legacy-namespaced-packages` | `legacy.namespacedPackages` | CueX Packages loaded from every namespace |

@@ -95,8 +95,8 @@ Since v1.12, the steps work with `Config` resources and still read configs creat
   Application's user has the step's verbs on `configs.config.oam.dev` there: `get` for
   `read-config`, `list` for `list-config`, both `create` and `update` for `create-config` (checked
   together on every run, as the step creates or overwrites), and `delete` for `delete-config`. A read or list of a shared system config (one in `vela-system`
-  made from a system-scoped template) is always allowed, and from v1.12.1 so is a read the other
-  namespace shares with a [`namespace-sharing` Config](../../../platform-engineers/auth/tenant-isolation.md#configs) (from v1.12.1).
+  made from a system-scoped template) is always allowed, and so is a read the other namespace
+  shares with a [`namespace-sharing` Config](../../../platform-engineers/auth/tenant-isolation.md#configs) (from v1.12.1).
   The refusal names the grant, here with the feature gate off:
 
   ```console
